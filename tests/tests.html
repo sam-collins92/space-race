@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Space Race – self-checks</title>
+  <style>
+    body { font: 18px -apple-system, system-ui, sans-serif; background: #0B1433; color: #F4F6FF; padding: 24px; }
+    li { margin: 6px 0; }
+    small { opacity: 0.7; }
+  </style>
+</head>
+<body>
+  <h1>Space Race – self-checks</h1>
+  <p id="summary">Running…</p>
+  <ul id="list"></ul>
+  <script type="module">
+    import { loadJSON, checkContent } from '../js/content.js';
+    import { pickVoice } from '../js/voice.js';
+    import { VERSION } from '../js/version.js';
+
+    const results = [];
+    const check = (name, ok, detail = '') => results.push({ name, ok, detail });
+
+    try {
+      const pack = await loadJSON('../content/de/pack1.json');
+      for (const r of checkContent(pack)) check(r.name, r.fails.length === 0, r.fails.join(', '));
+    } catch (e) {
+      check('Content file loads', false, e.message);
+    }
+
+    const ui = await loadJSON('../content/ui-en.json').catch(() => null);
+    check('UI text file loads', !!ui);
+
+    const sw = await fetch('../sw.js').then((r) => r.text());
+    check('Version in sw.js matches js/version.js (' + VERSION + ')', sw.includes(`const VERSION = '${VERSION}';`));
+
+    // Fake check data proves the checker itself catches problems.
+    const broken = { words: [
+      { id: 'a', emoji: '', riddles: [] },
+      { id: 'a', emoji: '🐶', riddles: [{ de: 'Kein Fragezeichen' }] },
+    ] };
+    const caught = checkContent(broken).filter((r) => r.fails.length).length;
+    check('Content checker catches broken data', caught === 4, caught + ' of 4 problems caught');
+
+    const v = (name, lang) => ({ name, lang });
+    check('Voice: prefers Enhanced de-DE', pickVoice([v('Anna', 'de-DE'), v('Anna (Enhanced)', 'de-DE')]).name === 'Anna (Enhanced)');
+    check('Voice: any de-DE before other German', pickVoice([v('Petra', 'de-AT'), v('Anna', 'de_DE')]).name === 'Anna');
+    check('Voice: other German as last resort', pickVoice([v('Sam', 'en-US'), v('Petra', 'de-AT')]).name === 'Petra');
+    check('Voice: none when no German', pickVoice([v('Sam', 'en-US')]) === null);
+
+    const failed = results.filter((r) => !r.ok).length;
+    document.getElementById('summary').textContent = failed ? `❌ ${failed} of ${results.length} checks failed` : `✅ All ${results.length} checks passed`;
+    for (const r of results) {
+      const li = document.createElement('li');
+      li.textContent = (r.ok ? '✅ ' : '❌ ') + r.name + ' ';
+      if (r.detail) li.append(Object.assign(document.createElement('small'), { textContent: r.detail }));
+      document.getElementById('list').append(li);
+    }
+  </script>
+</body>
+</html>
