@@ -5,6 +5,18 @@
   "contentError": "The word list could not be loaded. Please close the game and open it again with internet on.",
   "noGermanVoice": "Parent note: no German voice was found on this iPad, so the game will show text only. For the best German voice: on the iPad, open Settings → Accessibility → Spoken Content → Voices → German, and download an 'Enhanced' voice. (These steps may vary by iPadOS version.)",
   "wordsLoaded": "{n} words ready",
-  "practice": "Practice 12 riddles",
-  "replay": "Hear the riddle again"
+  "replay": "Hear the riddle again",
+  "race": "Race",
+  "recharging": "Die Rakete lädt auf!",
+  "rechargingSub": "Your rocket is recharging – come back tomorrow!",
+  "chooseRocket": "Choose your rocket",
+  "rocketPicked": "This is your rocket now!",
+  "next": "Weiter ▶",
+  "replayLine": "Hear it again",
+  "places": [
+    "1st place!",
+    "2nd place!",
+    "3rd place!"
+  ],
+  "toHangar": "Zurück zum Hangar"
 }

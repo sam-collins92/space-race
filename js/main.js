@@ -1,8 +1,11 @@
 import { VERSION } from './version.js';
 import { loadJSON } from './content.js';
 import { speak, germanVoice } from './voice.js';
-import { isoDate, answer, riddleFor, composeRace, pickChoices } from './engine.js';
+import { isoDate, answer, riddleFor, composeRace, pickChoices, RACE_LEN } from './engine.js';
 import { loadSave, writeSave } from './save.js';
+import { rivalP, place, canRace, countRace, myRocket, pickRivals } from './race.js';
+import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, PLANETS } from './art.js';
+import { sfx } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -12,53 +15,183 @@ if ('serviceWorker' in navigator) {
 }
 
 const state = loadSave();
-let ui, pack;
+let ui, pack, drawings = [], mine;
 const say = (text) => speak(text, state.settings.speechRate);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const tapped = (el) => new Promise((r) => { el.onclick = () => r(); });
+const show = (id) => { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; };
+
+// His drawings that are actually uploaded; a missing file simply isn't offered (SPEC §15).
+const loadDrawings = () => Promise.all([1, 2, 3, 4, 5, 6].map((n) => new Promise((r) => {
+  const img = new Image();
+  img.onload = () => r('rocket-' + n);
+  img.onerror = () => r(null);
+  img.src = `art/rockets/rocket-${n}.png`;
+}))).then((ids) => ids.filter(Boolean));
 
 async function start() {
   $('version').textContent = 'v' + VERSION;
+  document.body.insertAdjacentHTML('beforeend', DEFS);
+  $('planets').innerHTML = PLANETS;
   try {
     ui = await loadJSON('content/ui-en.json');
   } catch {
+    show('hangar');
     $('status').textContent = 'Error: content/ui-en.json'; // the UI text itself is missing, so nothing to translate with
     return;
   }
   for (const el of document.querySelectorAll('[data-ui]')) el.textContent = ui[el.dataset.ui];
   $('replay').setAttribute('aria-label', ui.replay);
+  $('brief-replay').setAttribute('aria-label', ui.replayLine);
 
   try {
     pack = await loadJSON('content/de/pack1.json');
   } catch {
+    show('hangar');
     $('status').textContent = ui.contentError;
     return;
   }
   $('status').textContent = ui.wordsLoaded.replace('{n}', pack.words.length);
+  drawings = await loadDrawings();
+  mine = myRocket(state.rocket, drawings, CODE_ROCKETS);
 
-  const voiceNote = () => { $('voice-note').textContent = germanVoice() ? '' : ui.noGermanVoice; };
-  // shortcut: temporary practice button; Stage 3 replaces it with the Race button.
-  // Enabled only once the German voice is ready: Safari fills its voice list late after launch, which silenced riddle 1.
-  const enablePractice = () => { $('practice').disabled = false; };
-  const onVoices = () => { voiceNote(); if (germanVoice()) enablePractice(); };
-  if (germanVoice()) enablePractice();
-  if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', onVoices);
-  // No German voice after 1.5 s: show the parent note and let him play with text only.
-  setTimeout(() => { voiceNote(); enablePractice(); }, 1500);
+  $('test-voice').onclick = () => say(pack.briefing[0].de).then((ok) => ok || voiceNote());
+  $('race').onclick = race;
+  $('choose-btn').onclick = chooseScreen;
+  $('choose-back').onclick = showHangar;
+  $('to-hangar').onclick = showHangar;
 
+  // Safari fills its voice list late after launch, which silenced the first line; wait up to 1.5 s for it.
+  await new Promise((r) => {
+    if (germanVoice()) return r();
+    if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', () => germanVoice() && r());
+    setTimeout(r, 1500);
+  });
+  voiceNote();
+  if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', voiceNote);
   $('test-voice').disabled = false;
-  $('test-voice').addEventListener('click', () => say(pack.briefing[0].de).then((ok) => ok || voiceNote()));
-  $('practice').addEventListener('click', practice);
+  if (state.briefingSeen) showHangar();
+  else briefing();
 }
 
-async function practice() {
-  const ids = composeRace(pack.words, state.words, isoDate());
-  $('hangar').hidden = true;
-  $('riddle').hidden = false;
-  for (const id of ids) await askRiddle(pack.words.find((w) => w.id === id));
-  $('riddle').hidden = true;
-  $('hangar').hidden = false;
+function voiceNote() { $('voice-note').textContent = germanVoice() ? '' : ui.noGermanVoice; }
+
+function showHangar() {
+  $('my-rocket').innerHTML = rocketSVG(mine, 'cyan');
+  const ok = canRace(state.racesToday, state.settings.racesPerDay, isoDate());
+  $('race').disabled = !ok;
+  $('race-icon').textContent = ok ? '🚀' : '🔋';
+  $('race-label').textContent = ok ? ui.race : ui.recharging;
+  $('race-sub').hidden = ok;
+  show('hangar');
 }
 
+// SPEC §3: shown once. Pictures follow the 6 briefing lines of pack1.json in order.
+async function briefing() {
+  const [a, b] = pickRivals(mine, drawings, CODE_ROCKETS);
+  const pics = [
+    MISSION_CONTROL,
+    rocketSVG(mine, 'cyan'),
+    rocketSVG(a, 'magenta') + rocketSVG(b, 'amber'),
+    '<span class="emoji">👆</span>',
+    `<div class="flying">${rocketSVG(mine, 'cyan')}</div>`,
+    '<span class="emoji">🏁</span>',
+  ];
+  show('briefing');
+  for (const [i, line] of pack.briefing.entries()) {
+    $('brief-pic').innerHTML = pics[i] || '';
+    $('brief-de').textContent = line.de;
+    $('brief-en').textContent = line.en;
+    $('brief-replay').onclick = () => say(line.de);
+    // On the very first launch iPad Safari may stay silent until the first tap; 🔊 or Weiter then speaks.
+    say(line.de);
+    await tapped($('brief-next'));
+  }
+  state.briefingSeen = true;
+  writeSave(state);
+  showHangar();
+}
+
+function chooseScreen() {
+  $('choose-msg').textContent = '';
+  const cards = [...drawings, ...CODE_ROCKETS].map((id) => {
+    const b = document.createElement('button');
+    b.className = 'rocket-card' + (id === mine ? ' picked' : '');
+    b.innerHTML = rocketSVG(id, 'cyan');
+    b.onclick = () => {
+      mine = state.rocket = id;
+      writeSave(state);
+      for (const c of cards) c.classList.toggle('picked', c === b);
+      $('choose-msg').textContent = ui.rocketPicked;
+      b.classList.remove('boost');
+      void b.offsetWidth; // restart the colour-offset animation on a second tap
+      b.classList.add('boost');
+      comic('ZISCH!', $('choose'));
+      sfx('whoosh');
+    };
+    return b;
+  });
+  $('rockets').replaceChildren(...cards);
+  show('choose');
+}
+
+async function race() {
+  const today = isoDate();
+  if (!canRace(state.racesToday, state.settings.racesPerDay, today)) return;
+  const ids = composeRace(pack.words, state.words, today);
+  const [a, b] = pickRivals(mine, drawings, CODE_ROCKETS);
+  const racers = [[mine, 'cyan'], [a, 'magenta'], [b, 'amber']].map(([rocket, color]) => {
+    const el = document.createElement('div');
+    el.className = 'lane ' + color;
+    el.innerHTML = `<div class="racer"><div class="bob">${rocketSVG(rocket, color)}</div></div>`;
+    return { el, dist: 0 };
+  });
+  $('lanes').replaceChildren(...racers.map((r) => r.el));
+  draw(racers);
+  show('race-screen');
+
+  let streak = 0;
+  for (const [i, id] of ids.entries()) {
+    $('finish').classList.toggle('near', i >= RACE_LEN - 3);
+    const word = pack.words.find((w) => w.id === id);
+    const correct = await askRiddle(word);
+    const me = racers[0];
+    if (correct) me.dist++;
+    for (const r of racers.slice(1)) if (Math.random() < rivalP(r.dist, me.dist)) r.dist++;
+    streak = correct ? streak + 1 : 0;
+    await wait(450); // let the effect sound finish before German speech (SPEC §16)
+    draw(racers);
+    if (streak && streak % 3 === 0) comic('SUPER!', $('track'));
+    await say(word.spoken);
+    await wait(900);
+  }
+  state.racesToday = countRace(state.racesToday, today);
+  writeSave(state);
+  results(place(racers[0].dist, racers.slice(1).map((r) => r.dist)));
+}
+
+// Nose at 8% at the start, on the finish line (90%) after 12 steps; further steps stay on the line.
+function draw(racers) {
+  for (const r of racers) r.el.firstChild.style.left = 8 + (82 * Math.min(r.dist, RACE_LEN)) / RACE_LEN + '%';
+}
+
+function results(p) {
+  $('medal').textContent = ['🥇', '🥈', '🥉'][p - 1];
+  $('place').textContent = ui.places[p - 1];
+  $('result-rocket').innerHTML = rocketSVG(mine, 'cyan');
+  show('results');
+  sfx('chime');
+}
+
+function comic(word, parent) {
+  const el = document.createElement('div');
+  el.className = 'comic';
+  el.textContent = word;
+  el.onanimationend = () => el.remove();
+  parent.append(el);
+}
+
+// Resolves on the tap with whether it was right; the race then moves the rockets and speaks the answer.
 function askRiddle(word) {
   const text = riddleFor(word, state.words[word.id]).de;
   showRiddleText(text);
@@ -72,16 +205,15 @@ function askRiddle(word) {
       const b = document.createElement('button');
       b.className = 'pic';
       b.textContent = w.emoji;
-      b.onclick = async () => {
+      b.onclick = () => {
         box.className = 'done';
         const correct = w === word;
         state.words[word.id] = answer(state.words[word.id], correct, isoDate());
         writeSave(state);
         if (!correct) b.classList.add('wobble');
         box.querySelector(`[data-id="${word.id}"]`).classList.add('right');
-        await say(word.spoken);
-        await wait(800);
-        resolve();
+        sfx(correct ? 'chime' : 'low');
+        resolve(correct);
       };
       b.dataset.id = w.id;
       return b;

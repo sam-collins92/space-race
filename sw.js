@@ -1,5 +1,5 @@
 // Bump with js/version.js: a new cache name is what makes the iPad fetch the new files.
-const VERSION = '1.3';
+const VERSION = '1.4';
 const CACHE = 'spacerace-' + VERSION;
 const FILES = [
   './',
@@ -12,18 +12,26 @@ const FILES = [
   'js/voice.js',
   'js/engine.js',
   'js/save.js',
+  'js/race.js',
+  'js/art.js',
+  'js/sound.js',
   'content/ui-en.json',
   'content/de/pack1.json',
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
 ];
+// His drawings: any may be missing (SPEC §15), so one absent file must not stop the install.
+const OPTIONAL = [1, 2, 3, 4, 5, 6].map((n) => `art/rockets/rocket-${n}.png`);
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' skips the browser's HTTP cache, so a new version never stores old files.
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
+      .then((c) => Promise.all([
+        c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))),
+        ...OPTIONAL.map((f) => c.add(new Request(f, { cache: 'reload' })).catch(() => {})),
+      ]))
       .then(() => self.skipWaiting())
   );
 });
