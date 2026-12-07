@@ -40,7 +40,8 @@ Daily race cap reached: the Race button shows "Die Rakete lädt auf!" with the s
 |---|---|
 | **PIN setup** | For the parent. Enter a 4-digit PIN twice. Warning text: "Write this PIN down. If you forget it, the only fix is to reinstall the game, which erases all progress." |
 | **Missionsbriefing** | Shown once, before the first race. Mission control speaks 6 short German lines with English subtitles (from the content file), each with a matching picture. Has a "Weiter ▶" (next) button. |
-| **Hangar (home)** | His rocket with its orbiting items, his Sterntaler balance, a large **Race** button, and buttons for Sternenbank, Sternbild and Shop. A small ⚙️ in a corner opens the parent area. |
+| **Hangar (home)** | His rocket with its orbiting items, his Sterntaler balance, a large **Race** button, buttons for Sternenbank, Sternbild and Shop, and a **"Choose your rocket"** button. A small ⚙️ in a corner opens the parent area. |
+| **Choose your rocket** | All available rockets (his drawings first, then code-drawn ones) shown large as glowing line art. Tapping one makes it his rocket, with a short confirmation and a "ZISCH!". The choice is saved and can be changed at any time. |
 | **Race** | Top 40%: the race track (comic effects allowed). Bottom 60%: the calm riddle area (riddle text, 🔊 replay, 3 picture buttons). |
 | **Speaking step (Funkspruch)** | Appears as an overlay during the race (see section 12). |
 | **Results** | Finishing place (1st/2nd/3rd), Sterntaler earned, any new stars. A "Zurück zum Hangar" (back to the hangar) button. |
@@ -223,14 +224,18 @@ If a word has fewer riddles than the level asks for, use its highest available r
 - **Comic style (Spider-Verse inspired):** thick dark ink outlines on rockets and planets, halftone-dot shading (a repeating dot pattern), and a brief **colour-offset effect** (colour layers slightly misaligned) on impacts and boosts only. **Animation is smooth** (normal frame rate).
 - **German comic words** burst briefly on the track: **ZISCH!** (boost), **BUMM!** (asteroid or missile hit), **KNATTER!** (sputter), **KLING!** (coins), **SUPER!** (correct answer streak of 3).
 - **Where effects are allowed:** on the race track, the Results screen and reward moments only. **The riddle area stays calm:** a plain dark panel, large text, large pictures, no effects.
-- **His drawings:** item images are in `art/items/` with these exact file names: `rocket-booster.png`, `triple-boosters.png`, `double-boosters.png`, `asteroid.png`, `distraction-satellite.png`, `rapid-missile-shooter.png`, `takeaway-satellite.png`, `fuel-boost.png`. Display them as **glowing line art**: invert the colours (pencil on white becomes light on dark), blend them onto the dark background, then add a neon glow tint. **If a file is missing,** show a neon circle with the item's first letter, so the game works before the photos arrive.
-- **Item drawings are retraced by the owner** and uploaded as PNG files (dark lines on white, roughly 512×512 pixels). The letter-circle fallback is only a safety net.
-- **Player rocket:** if `art/player-rocket.png` exists (the child's own rocket, retraced), use it with the same glowing line-art treatment. Otherwise use a code-drawn rocket.
+- **His drawings:** item images are in `art/items/` with these exact file names: `rocket-booster.png`, `triple-boosters.png`, `double-boosters.png`, `asteroid.png`, `distraction-satellite.png`, `rapid-missile-shooter.png`, `takeaway-satellite.png`, `fuel-boost.png`. Display them as **glowing line art**: invert the colours (pencil on white becomes light on dark), blend them onto the dark background, then add a neon glow tint. **If a file is missing,** show a **code-drawn version of that item** in the game's art style (for example, a glowing fuel canister for the Fuel boost). As soon as the drawing is uploaded, it automatically takes over.
+- **Item drawings are retraced by the owner** and uploaded as PNG files (dark lines on white, roughly 512×512 pixels). The code-drawn item versions are only a safety net.
+- **Rockets (his drawings):** the files `art/rockets/rocket-1.png` to `rocket-6.png` (any that exist, retraced by the owner) are shown with the same glowing line-art treatment.
+  - **His rocket** is the one he picked on the Choose-your-rocket screen. By default it's `rocket-1`, or the first code-drawn rocket if there are no drawings.
+  - **The 2 rivals** use 2 *other* rockets, picked at random each race: his drawings first, then code-drawn rockets to fill any gap.
+  - **The glow colour always identifies the racer:** his rocket is cyan, the rivals are magenta and amber, whichever drawing they use.
+  - **Fallback:** provide 3 original code-drawn rockets, so that a race always has 3 different rockets.
 - **Everything else is original artwork drawn in code (SVG),** in one consistent style: the palette above, one shared ink-outline thickness, halftone shading, and bold simple shapes with little fine detail. Create each piece in the stage where it first appears:
 
   | Where | Artwork |
   |---|---|
-  | Race | Player rocket (fallback), 2 rival rockets (magenta, amber), track lanes, finish line, mystery box, the Wreck, planets and space background, ⚠️ warning marker, rival shots (using the asteroid and missile drawings) |
+  | Race | 3 code-drawn fallback rockets, code-drawn fallback versions of all 8 items (used only when a drawing is missing), track lanes, finish line, mystery box, the Wreck, planets and space background, ⚠️ warning marker, rival shots (using the asteroid and missile drawings) |
   | Hangar | Hangar interior, 3-slot orbit ring |
   | Economy | Sterntaler coin, Sternenbank vault, Shop counter |
   | Progress | Star constellation map, star icon |
@@ -255,7 +260,7 @@ If a word has fewer riddles than the level asks for, use its highest available r
 ## 17. Saving progress
 
 - **Where:** `localStorage` under the key `spacerace.save`, as one JSON object with `"version": 1`.
-- **What:** PIN (stored as a hash, never as plain text), settings, Missionsbriefing seen, Sterntaler balance, last interest date, shop unlocks, orbit items, races played today and their date, and per-word progress (`id → {box, due, mastered, timesWrong, lastWrong}`).
+- **What:** PIN (stored as a hash, never as plain text), settings, chosen rocket, Missionsbriefing seen, Sterntaler balance, last interest date, shop unlocks, orbit items, races played today and their date, and per-word progress (`id → {box, due, mastered, timesWrong, lastWrong}`).
 - **When:** after every riddle answer and every purchase, so quitting mid-race loses at most the race in progress (an unfinished race is simply abandoned).
 - **If the save is missing or unreadable:** start fresh, and never crash. If it is unreadable, keep a copy under `spacerace.save.broken` before starting fresh, so data isn't silently destroyed.
 - The parent area states plainly: "Progress is stored only on this iPad. Deleting the game deletes progress."

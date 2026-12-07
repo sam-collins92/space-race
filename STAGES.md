@@ -33,14 +33,15 @@ Build **one stage per session,** in order. Each stage must leave the game **work
 3. Open `<web address>/tests/tests.html` in Safari. **Expected:** all ✅.
 
 ## Stage 3 – The race
-**Build:** the race track with his rocket and 2 rivals (`SPEC.md` section 4, excluding "Rivals fire back"); movement; the catch-up rule; the Results screen; the daily race cap with the recharge message; the Missionsbriefing on first launch; the visual design of section 15 (palette, ink outlines, halftone, colour offset on boosts, German comic words, smooth animation, the calm riddle area); and sounds (section 16). The Race button replaces the practice button.
+**Build:** the race track with his rocket and 2 rivals (`SPEC.md` section 4, excluding "Rivals fire back"); movement; the catch-up rule; the Results screen; the daily race cap with the recharge message; the Missionsbriefing on first launch; the **Choose your rocket** screen and the rocket rules (`SPEC.md` section 15); the visual design of section 15 (palette, ink outlines, halftone, colour offset on boosts, German comic words, smooth animation, the calm riddle area); and sounds (section 16). The Race button replaces the practice button.
 **Done when:** the race and catch-up self-checks pass.
 **Test on the iPad:**
 1. First launch after this update shows the Missionsbriefing. **Expected:** 6 German lines with English subtitles.
 2. Race. **Expected:** correct answers move his rocket, wrong ones make it coast, rivals move, and the finishing place is shown.
 3. Play 3 races. **Expected:** the 4th is blocked with "Die Rakete lädt auf!".
 4. **Look and feel:** does the track feel lively while the riddle area stays calm? (Owner's design judgement.)
-5. **Art check:** rockets, track, finish line, background and mission control. If `art/player-rocket.png` is uploaded, his rocket appears as glowing line art.
+5. **Choose your rocket:** in the Hangar, tap "Choose your rocket". **Expected:** his drawn rockets as glowing line art. Pick one and race. **Expected:** his pick glows cyan, and the 2 rivals use 2 *other* rockets (magenta and amber).
+6. **Art check:** rockets, track, finish line, background and mission control.
 
 ## Stage 4 – Speaking step (Funkspruch)
 **Build:** `SPEC.md` section 12 in full, including the denied-microphone path.
@@ -51,10 +52,10 @@ Build **one stage per session,** in order. Each stage must leave the game **work
 3. In iPad Settings, turn microphone access off for the game, then race. **Expected:** "Say it out loud! 🗣️" appears and the game carries on normally.
 
 ## Stage 5 – Items, mystery boxes, the Wreck and rivals firing back
-**Build:** `SPEC.md` sections 5, 6 and 7, plus "Rivals fire back" from section 4. The orbit of up to 3 items, carried between races. His drawings from `art/items/` shown as glowing line art, with the letter-circle fallback for missing files.
+**Build:** `SPEC.md` sections 5, 6 and 7, plus "Rivals fire back" from section 4. The orbit of up to 3 items, carried between races. His drawings from `art/items/` shown as glowing line art, with code-drawn versions for any missing files (`SPEC.md` section 15).
 **Done when:** the item, mystery-box, Wreck and rival-limit self-checks pass.
 **Test on the iPad:**
-1. Answer the riddle at a mystery box correctly. **Expected:** an item appears in the orbit, shown with his drawing (or a letter circle if the photo isn't uploaded yet).
+1. Answer the riddle at a mystery box correctly. **Expected:** an item appears in the orbit, shown with his drawing (or a code-drawn version if the drawing isn't uploaded yet, as with the Fuel boost).
 2. Tap an item. **Expected:** its effect happens and is explained in one short English line.
 3. Over several races, meet the Wreck. **Expected:** the "Fly past or salvage?" choice; salvaging gives a harder riddle.
 4. **Expected over a few races:** a ⚠️ appears on a rival before it fires; at most 2 hits per race; never in the last 2 riddles.
