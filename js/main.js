@@ -36,14 +36,17 @@ async function start() {
   $('status').textContent = ui.wordsLoaded.replace('{n}', pack.words.length);
 
   const voiceNote = () => { $('voice-note').textContent = germanVoice() ? '' : ui.noGermanVoice; };
-  if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', voiceNote);
-  // Safari fills the voice list late, so wait a moment before declaring "no German voice".
-  setTimeout(voiceNote, 1500);
+  // shortcut: temporary practice button; Stage 3 replaces it with the Race button.
+  // Enabled only once the German voice is ready: Safari fills its voice list late after launch, which silenced riddle 1.
+  const enablePractice = () => { $('practice').disabled = false; };
+  const onVoices = () => { voiceNote(); if (germanVoice()) enablePractice(); };
+  if (germanVoice()) enablePractice();
+  if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', onVoices);
+  // No German voice after 1.5 s: show the parent note and let him play with text only.
+  setTimeout(() => { voiceNote(); enablePractice(); }, 1500);
 
   $('test-voice').disabled = false;
   $('test-voice').addEventListener('click', () => say(pack.briefing[0].de).then((ok) => ok || voiceNote()));
-  // shortcut: temporary practice button; Stage 3 replaces it with the Race button.
-  $('practice').disabled = false;
   $('practice').addEventListener('click', practice);
 }
 
