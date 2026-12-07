@@ -1,0 +1,1458 @@
+{
+ "pack": 1,
+ "language": "de",
+ "words": [
+  {
+   "id": "de-rot",
+   "word": "rot",
+   "article": "",
+   "emoji": "❤️",
+   "block": "1 Riddle toolkit",
+   "theme": "Farben (colours)",
+   "spoken": "rot",
+   "riddles": [
+    {
+     "de": "Wo ist die Farbe Rot?",
+     "en": "Where is the colour red?"
+    },
+    {
+     "de": "Welche Farbe hat eine Erdbeere?",
+     "en": "What colour is a strawberry?"
+    },
+    {
+     "de": "Welche Farbe hat ein Feuerwehrauto?",
+     "en": "What colour is a fire engine?"
+    }
+   ]
+  },
+  {
+   "id": "de-blau",
+   "word": "blau",
+   "article": "",
+   "emoji": "💙",
+   "block": "1 Riddle toolkit",
+   "theme": "Farben (colours)",
+   "spoken": "blau",
+   "riddles": [
+    {
+     "de": "Wo ist die Farbe Blau?",
+     "en": "Where is the colour blue?"
+    },
+    {
+     "de": "Welche Farbe hat der Himmel, wenn die Sonne scheint?",
+     "en": "What colour is the sky when the sun shines?"
+    },
+    {
+     "de": "Welche Farbe hat das Meer?",
+     "en": "What colour is the sea?"
+    }
+   ]
+  },
+  {
+   "id": "de-grun",
+   "word": "grün",
+   "article": "",
+   "emoji": "💚",
+   "block": "1 Riddle toolkit",
+   "theme": "Farben (colours)",
+   "spoken": "grün",
+   "riddles": [
+    {
+     "de": "Wo ist die Farbe Grün?",
+     "en": "Where is the colour green?"
+    },
+    {
+     "de": "Welche Farbe hat das Gras?",
+     "en": "What colour is the grass?"
+    },
+    {
+     "de": "Welche Farbe hat ein Frosch?",
+     "en": "What colour is a frog?"
+    }
+   ]
+  },
+  {
+   "id": "de-gelb",
+   "word": "gelb",
+   "article": "",
+   "emoji": "💛",
+   "block": "1 Riddle toolkit",
+   "theme": "Farben (colours)",
+   "spoken": "gelb",
+   "riddles": [
+    {
+     "de": "Wo ist die Farbe Gelb?",
+     "en": "Where is the colour yellow?"
+    },
+    {
+     "de": "Welche Farbe hat eine Banane?",
+     "en": "What colour is a banana?"
+    },
+    {
+     "de": "Welche Farbe hat die Sonne?",
+     "en": "What colour is the sun?"
+    }
+   ]
+  },
+  {
+   "id": "de-schwarz",
+   "word": "schwarz",
+   "article": "",
+   "emoji": "🖤",
+   "block": "1 Riddle toolkit",
+   "theme": "Farben (colours)",
+   "spoken": "schwarz",
+   "riddles": [
+    {
+     "de": "Wo ist die Farbe Schwarz?",
+     "en": "Where is the colour black?"
+    },
+    {
+     "de": "Welche Farbe hat die Nacht?",
+     "en": "What colour is the night?"
+    },
+    {
+     "de": "Der Marienkäfer ist rot. Welche Farbe haben seine Punkte?",
+     "en": "The ladybird is red. What colour are its dots?"
+    }
+   ]
+  },
+  {
+   "id": "de-wei",
+   "word": "weiß",
+   "article": "",
+   "emoji": "🤍",
+   "block": "1 Riddle toolkit",
+   "theme": "Farben (colours)",
+   "spoken": "weiß",
+   "riddles": [
+    {
+     "de": "Wo ist die Farbe Weiß?",
+     "en": "Where is the colour white?"
+    },
+    {
+     "de": "Welche Farbe hat der Schnee?",
+     "en": "What colour is snow?"
+    },
+    {
+     "de": "Welche Farbe hat die Milch?",
+     "en": "What colour is milk?"
+    }
+   ]
+  },
+  {
+   "id": "de-orange",
+   "word": "orange",
+   "article": "",
+   "emoji": "🧡",
+   "block": "1 Riddle toolkit",
+   "theme": "Farben (colours)",
+   "spoken": "orange",
+   "riddles": [
+    {
+     "de": "Wo ist die Farbe Orange?",
+     "en": "Where is the colour orange?"
+    },
+    {
+     "de": "Welche Farbe hat eine Karotte?",
+     "en": "What colour is a carrot?"
+    },
+    {
+     "de": "Welche Farbe hat ein Kürbis?",
+     "en": "What colour is a pumpkin?"
+    }
+   ]
+  },
+  {
+   "id": "de-braun",
+   "word": "braun",
+   "article": "",
+   "emoji": "🤎",
+   "block": "1 Riddle toolkit",
+   "theme": "Farben (colours)",
+   "spoken": "braun",
+   "riddles": [
+    {
+     "de": "Wo ist die Farbe Braun?",
+     "en": "Where is the colour brown?"
+    },
+    {
+     "de": "Welche Farbe hat Schokolade?",
+     "en": "What colour is chocolate?"
+    },
+    {
+     "de": "Welche Farbe hat ein Teddybär?",
+     "en": "What colour is a teddy bear?"
+    }
+   ]
+  },
+  {
+   "id": "de-grau",
+   "word": "grau",
+   "article": "",
+   "emoji": "🩶",
+   "block": "1 Riddle toolkit",
+   "theme": "Farben (colours)",
+   "spoken": "grau",
+   "riddles": [
+    {
+     "de": "Wo ist die Farbe Grau?",
+     "en": "Where is the colour grey?"
+    },
+    {
+     "de": "Welche Farbe hat ein Elefant?",
+     "en": "What colour is an elephant?"
+    },
+    {
+     "de": "Welche Farbe haben die Wolken, wenn es regnet?",
+     "en": "What colour are the clouds when it rains?"
+    }
+   ]
+  },
+  {
+   "id": "de-eins",
+   "word": "eins",
+   "article": "",
+   "emoji": "1️⃣",
+   "block": "1 Riddle toolkit",
+   "theme": "Zahlen (numbers)",
+   "spoken": "eins",
+   "riddles": [
+    {
+     "de": "Wo ist die Eins?",
+     "en": "Where is the one?"
+    },
+    {
+     "de": "Wie viele Nasen hast du?",
+     "en": "How many noses do you have?"
+    },
+    {
+     "de": "Wie viele Sonnen siehst du am Himmel?",
+     "en": "How many suns do you see in the sky?"
+    }
+   ]
+  },
+  {
+   "id": "de-zwei",
+   "word": "zwei",
+   "article": "",
+   "emoji": "2️⃣",
+   "block": "1 Riddle toolkit",
+   "theme": "Zahlen (numbers)",
+   "spoken": "zwei",
+   "riddles": [
+    {
+     "de": "Wo ist die Zwei?",
+     "en": "Where is the two?"
+    },
+    {
+     "de": "Wie viele Augen hast du?",
+     "en": "How many eyes do you have?"
+    },
+    {
+     "de": "Wie viele Räder hat ein Fahrrad?",
+     "en": "How many wheels does a bicycle have?"
+    }
+   ]
+  },
+  {
+   "id": "de-drei",
+   "word": "drei",
+   "article": "",
+   "emoji": "3️⃣",
+   "block": "1 Riddle toolkit",
+   "theme": "Zahlen (numbers)",
+   "spoken": "drei",
+   "riddles": [
+    {
+     "de": "Wo ist die Drei?",
+     "en": "Where is the three?"
+    },
+    {
+     "de": "Wie viel ist eins und zwei?",
+     "en": "How much is one and two?"
+    },
+    {
+     "de": "Wie viele Räder hat ein Dreirad?",
+     "en": "How many wheels does a tricycle have?"
+    }
+   ]
+  },
+  {
+   "id": "de-vier",
+   "word": "vier",
+   "article": "",
+   "emoji": "4️⃣",
+   "block": "1 Riddle toolkit",
+   "theme": "Zahlen (numbers)",
+   "spoken": "vier",
+   "riddles": [
+    {
+     "de": "Wo ist die Vier?",
+     "en": "Where is the four?"
+    },
+    {
+     "de": "Wie viele Beine hat ein Hund?",
+     "en": "How many legs does a dog have?"
+    },
+    {
+     "de": "Wie viele Räder hat ein Auto?",
+     "en": "How many wheels does a car have?"
+    }
+   ]
+  },
+  {
+   "id": "de-funf",
+   "word": "fünf",
+   "article": "",
+   "emoji": "5️⃣",
+   "block": "1 Riddle toolkit",
+   "theme": "Zahlen (numbers)",
+   "spoken": "fünf",
+   "riddles": [
+    {
+     "de": "Wo ist die Fünf?",
+     "en": "Where is the five?"
+    },
+    {
+     "de": "Wie viele Finger hast du an einer Hand?",
+     "en": "How many fingers do you have on one hand?"
+    },
+    {
+     "de": "Wie viel ist zwei und drei?",
+     "en": "How much is two and three?"
+    }
+   ]
+  },
+  {
+   "id": "de-sechs",
+   "word": "sechs",
+   "article": "",
+   "emoji": "6️⃣",
+   "block": "1 Riddle toolkit",
+   "theme": "Zahlen (numbers)",
+   "spoken": "sechs",
+   "riddles": [
+    {
+     "de": "Wo ist die Sechs?",
+     "en": "Where is the six?"
+    },
+    {
+     "de": "Wie viel ist drei und drei?",
+     "en": "How much is three and three?"
+    },
+    {
+     "de": "Wie viele Seiten hat ein Würfel?",
+     "en": "How many sides does a dice have?"
+    }
+   ]
+  },
+  {
+   "id": "de-sieben",
+   "word": "sieben",
+   "article": "",
+   "emoji": "7️⃣",
+   "block": "1 Riddle toolkit",
+   "theme": "Zahlen (numbers)",
+   "spoken": "sieben",
+   "riddles": [
+    {
+     "de": "Wo ist die Sieben?",
+     "en": "Where is the seven?"
+    },
+    {
+     "de": "Wie viele Tage hat eine Woche?",
+     "en": "How many days does a week have?"
+    },
+    {
+     "de": "Wie viel ist fünf und zwei?",
+     "en": "How much is five and two?"
+    }
+   ]
+  },
+  {
+   "id": "de-acht",
+   "word": "acht",
+   "article": "",
+   "emoji": "8️⃣",
+   "block": "1 Riddle toolkit",
+   "theme": "Zahlen (numbers)",
+   "spoken": "acht",
+   "riddles": [
+    {
+     "de": "Wo ist die Acht?",
+     "en": "Where is the eight?"
+    },
+    {
+     "de": "Wie viele Beine hat eine Spinne?",
+     "en": "How many legs does a spider have?"
+    },
+    {
+     "de": "Wie viele Arme hat ein Krake?",
+     "en": "How many arms does an octopus have?"
+    }
+   ]
+  },
+  {
+   "id": "de-neun",
+   "word": "neun",
+   "article": "",
+   "emoji": "9️⃣",
+   "block": "1 Riddle toolkit",
+   "theme": "Zahlen (numbers)",
+   "spoken": "neun",
+   "riddles": [
+    {
+     "de": "Wo ist die Neun?",
+     "en": "Where is the nine?"
+    },
+    {
+     "de": "Wie viel ist fünf und vier?",
+     "en": "How much is five and four?"
+    },
+    {
+     "de": "Welche Zahl kommt nach acht?",
+     "en": "Which number comes after eight?"
+    }
+   ]
+  },
+  {
+   "id": "de-zehn",
+   "word": "zehn",
+   "article": "",
+   "emoji": "🔟",
+   "block": "1 Riddle toolkit",
+   "theme": "Zahlen (numbers)",
+   "spoken": "zehn",
+   "riddles": [
+    {
+     "de": "Wo ist die Zehn?",
+     "en": "Where is the ten?"
+    },
+    {
+     "de": "Wie viele Finger hast du an beiden Händen?",
+     "en": "How many fingers do you have on both hands?"
+    },
+    {
+     "de": "Wie viele Zehen hast du?",
+     "en": "How many toes do you have?"
+    }
+   ]
+  },
+  {
+   "id": "de-nase",
+   "word": "Nase",
+   "article": "die",
+   "emoji": "👃",
+   "block": "1 Riddle toolkit",
+   "theme": "Körper (body)",
+   "spoken": "die Nase",
+   "riddles": [
+    {
+     "de": "Wo ist die Nase?",
+     "en": "Where is the nose?"
+    },
+    {
+     "de": "Ich bin mitten im Gesicht. Mit mir riechst du. Was bin ich?",
+     "en": "I am in the middle of your face. You smell with me. What am I?"
+    },
+    {
+     "de": "Wenn du Schnupfen hast, laufe ich. Was bin ich?",
+     "en": "When you have a cold, I run. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-auge",
+   "word": "Auge",
+   "article": "das",
+   "emoji": "👁️",
+   "block": "1 Riddle toolkit",
+   "theme": "Körper (body)",
+   "spoken": "das Auge",
+   "riddles": [
+    {
+     "de": "Wo ist das Auge?",
+     "en": "Where is the eye?"
+    },
+    {
+     "de": "Mit mir kannst du sehen. Was bin ich?",
+     "en": "You can see with me. What am I?"
+    },
+    {
+     "de": "Wenn du schläfst, bin ich zu. Was bin ich?",
+     "en": "When you sleep, I am closed. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-ohr",
+   "word": "Ohr",
+   "article": "das",
+   "emoji": "👂",
+   "block": "1 Riddle toolkit",
+   "theme": "Körper (body)",
+   "spoken": "das Ohr",
+   "riddles": [
+    {
+     "de": "Wo ist das Ohr?",
+     "en": "Where is the ear?"
+    },
+    {
+     "de": "Mit mir kannst du hören. Was bin ich?",
+     "en": "You can hear with me. What am I?"
+    },
+    {
+     "de": "Beim Hasen bin ich sehr lang. Was bin ich?",
+     "en": "On a rabbit I am very long. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-mund",
+   "word": "Mund",
+   "article": "der",
+   "emoji": "👄",
+   "block": "1 Riddle toolkit",
+   "theme": "Körper (body)",
+   "spoken": "der Mund",
+   "riddles": [
+    {
+     "de": "Wo ist der Mund?",
+     "en": "Where is the mouth?"
+    },
+    {
+     "de": "Mit mir kannst du essen und sprechen. Was bin ich?",
+     "en": "You can eat and speak with me. What am I?"
+    },
+    {
+     "de": "Wenn du lachst, bin ich ganz breit. Was bin ich?",
+     "en": "When you laugh, I am very wide. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-zahn",
+   "word": "Zahn",
+   "article": "der",
+   "emoji": "🦷",
+   "block": "1 Riddle toolkit",
+   "theme": "Körper (body)",
+   "spoken": "der Zahn",
+   "riddles": [
+    {
+     "de": "Wo ist der Zahn?",
+     "en": "Where is the tooth?"
+    },
+    {
+     "de": "Ich bin weiß und wohne im Mund. Du putzt mich jeden Tag. Was bin ich?",
+     "en": "I am white and live in your mouth. You brush me every day. What am I?"
+    },
+    {
+     "de": "Erst wackle ich, dann falle ich raus. Was bin ich?",
+     "en": "First I wobble, then I fall out. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-bein",
+   "word": "Bein",
+   "article": "das",
+   "emoji": "🦵",
+   "block": "1 Riddle toolkit",
+   "theme": "Körper (body)",
+   "spoken": "das Bein",
+   "riddles": [
+    {
+     "de": "Wo ist das Bein?",
+     "en": "Where is the leg?"
+    },
+    {
+     "de": "Ein Hund hat vier von mir, ein Vogel hat zwei. Was bin ich?",
+     "en": "A dog has four of me, a bird has two. What am I?"
+    },
+    {
+     "de": "Ich bin lang und habe ein Knie. Was bin ich?",
+     "en": "I am long and have a knee. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-fu",
+   "word": "Fuß",
+   "article": "der",
+   "emoji": "🦶",
+   "block": "1 Riddle toolkit",
+   "theme": "Körper (body)",
+   "spoken": "der Fuß",
+   "riddles": [
+    {
+     "de": "Wo ist der Fuß?",
+     "en": "Where is the foot?"
+    },
+    {
+     "de": "Du hast zwei von mir. Mit mir gehst du überall hin. Manchmal stinke ich! Was bin ich?",
+     "en": "You have two of me. You go everywhere with me. Sometimes I smell! What am I?"
+    },
+    {
+     "de": "Ich stecke in deinem Schuh und habe fünf Zehen. Was bin ich?",
+     "en": "I am inside your shoe and have five toes. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-hand",
+   "word": "Hand",
+   "article": "die",
+   "emoji": "✋",
+   "block": "1 Riddle toolkit",
+   "theme": "Körper (body)",
+   "spoken": "die Hand",
+   "riddles": [
+    {
+     "de": "Wo ist die Hand?",
+     "en": "Where is the hand?"
+    },
+    {
+     "de": "Ich habe fünf Finger. Was bin ich?",
+     "en": "I have five fingers. What am I?"
+    },
+    {
+     "de": "Mit mir winkst du Hallo. Was bin ich?",
+     "en": "You wave hello with me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-flugel",
+   "word": "Flügel",
+   "article": "der",
+   "emoji": "🪽",
+   "block": "1 Riddle toolkit",
+   "theme": "Körper (body)",
+   "spoken": "der Flügel",
+   "riddles": [
+    {
+     "de": "Wo ist der Flügel?",
+     "en": "Where is the wing?"
+    },
+    {
+     "de": "Mit mir kann der Vogel fliegen. Was bin ich?",
+     "en": "The bird can fly with me. What am I?"
+    },
+    {
+     "de": "Ein Flugzeug hat zwei von mir. Was bin ich?",
+     "en": "An aeroplane has two of me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-wasser",
+   "word": "Wasser",
+   "article": "das",
+   "emoji": "💧",
+   "block": "1 Riddle toolkit",
+   "theme": "Natur (nature)",
+   "spoken": "das Wasser",
+   "riddles": [
+    {
+     "de": "Wo ist das Wasser?",
+     "en": "Where is the water?"
+    },
+    {
+     "de": "Fische schwimmen in mir. Was bin ich?",
+     "en": "Fish swim in me. What am I?"
+    },
+    {
+     "de": "Du trinkst mich, wenn du Durst hast, und badest in mir. Was bin ich?",
+     "en": "You drink me when you are thirsty, and you bathe in me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-baum",
+   "word": "Baum",
+   "article": "der",
+   "emoji": "🌳",
+   "block": "1 Riddle toolkit",
+   "theme": "Natur (nature)",
+   "spoken": "der Baum",
+   "riddles": [
+    {
+     "de": "Wo ist der Baum?",
+     "en": "Where is the tree?"
+    },
+    {
+     "de": "Ich bin groß und grün und habe viele Blätter. Was bin ich?",
+     "en": "I am big and green and have lots of leaves. What am I?"
+    },
+    {
+     "de": "Vögel bauen ein Nest in mir, und Affen klettern auf mich. Was bin ich?",
+     "en": "Birds build a nest in me, and monkeys climb me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-hund",
+   "word": "Hund",
+   "article": "der",
+   "emoji": "🐕",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Hund",
+   "riddles": [
+    {
+     "de": "Wo ist der Hund?",
+     "en": "Where is the dog?"
+    },
+    {
+     "de": "Ich sage: Wau wau! Wer bin ich?",
+     "en": "I say: Woof woof! Who am I?"
+    },
+    {
+     "de": "Ich wedle mit dem Schwanz, wenn ich mich freue, und hole gern den Ball. Wer bin ich?",
+     "en": "I wag my tail when I'm happy, and I love fetching the ball. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-katze",
+   "word": "Katze",
+   "article": "die",
+   "emoji": "🐈",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "die Katze",
+   "riddles": [
+    {
+     "de": "Wo ist die Katze?",
+     "en": "Where is the cat?"
+    },
+    {
+     "de": "Ich sage: Miau! Wer bin ich?",
+     "en": "I say: Meow! Who am I?"
+    },
+    {
+     "de": "Ich trinke gern Milch und jage Mäuse. Wer bin ich?",
+     "en": "I like drinking milk and I chase mice. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-maus",
+   "word": "Maus",
+   "article": "die",
+   "emoji": "🐭",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "die Maus",
+   "riddles": [
+    {
+     "de": "Wo ist die Maus?",
+     "en": "Where is the mouse?"
+    },
+    {
+     "de": "Ich bin klein und esse gern Käse. Wer bin ich?",
+     "en": "I am small and I love eating cheese. Who am I?"
+    },
+    {
+     "de": "Ich bin klein und grau, und die Katze jagt mich. Wer bin ich?",
+     "en": "I am small and grey, and the cat chases me. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-elefant",
+   "word": "Elefant",
+   "article": "der",
+   "emoji": "🐘",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Elefant",
+   "riddles": [
+    {
+     "de": "Wo ist der Elefant?",
+     "en": "Where is the elephant?"
+    },
+    {
+     "de": "Ich habe einen Rüssel. Wer bin ich?",
+     "en": "I have a trunk. Who am I?"
+    },
+    {
+     "de": "Ich bin sehr groß und grau und habe große Ohren. Wer bin ich?",
+     "en": "I am very big and grey and have big ears. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-giraffe",
+   "word": "Giraffe",
+   "article": "die",
+   "emoji": "🦒",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "die Giraffe",
+   "riddles": [
+    {
+     "de": "Wo ist die Giraffe?",
+     "en": "Where is the giraffe?"
+    },
+    {
+     "de": "Ich habe einen sehr langen Hals. Wer bin ich?",
+     "en": "I have a very long neck. Who am I?"
+    },
+    {
+     "de": "Ich bin so groß, dass ich die Blätter ganz oben vom Baum esse. Wer bin ich?",
+     "en": "I am so tall that I eat the leaves from the very top of the tree. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-lowe",
+   "word": "Löwe",
+   "article": "der",
+   "emoji": "🦁",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Löwe",
+   "riddles": [
+    {
+     "de": "Wo ist der Löwe?",
+     "en": "Where is the lion?"
+    },
+    {
+     "de": "Ich bin der König der Tiere. Wer bin ich?",
+     "en": "I am the king of the animals. Who am I?"
+    },
+    {
+     "de": "Ich habe eine große Mähne und brülle laut. Wer bin ich?",
+     "en": "I have a big mane and roar loudly. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-tiger",
+   "word": "Tiger",
+   "article": "der",
+   "emoji": "🐯",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Tiger",
+   "riddles": [
+    {
+     "de": "Wo ist der Tiger?",
+     "en": "Where is the tiger?"
+    },
+    {
+     "de": "Ich bin eine große Katze mit Streifen. Wer bin ich?",
+     "en": "I am a big cat with stripes. Who am I?"
+    },
+    {
+     "de": "Ich bin orange mit schwarzen Streifen. Wer bin ich?",
+     "en": "I am orange with black stripes. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-affe",
+   "word": "Affe",
+   "article": "der",
+   "emoji": "🐒",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Affe",
+   "riddles": [
+    {
+     "de": "Wo ist der Affe?",
+     "en": "Where is the monkey?"
+    },
+    {
+     "de": "Ich esse gern Bananen. Wer bin ich?",
+     "en": "I love eating bananas. Who am I?"
+    },
+    {
+     "de": "Ich klettere von Baum zu Baum und sage: U-u-a-a! Wer bin ich?",
+     "en": "I climb from tree to tree and say: Ooh-ooh-ah-ah! Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-fisch",
+   "word": "Fisch",
+   "article": "der",
+   "emoji": "🐟",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Fisch",
+   "riddles": [
+    {
+     "de": "Wo ist der Fisch?",
+     "en": "Where is the fish?"
+    },
+    {
+     "de": "Ich schwimme im Wasser und habe Flossen. Wer bin ich?",
+     "en": "I swim in the water and have fins. Who am I?"
+    },
+    {
+     "de": "Ich kann nicht laufen und nicht fliegen, nur schwimmen. Wer bin ich?",
+     "en": "I can't walk and I can't fly, I can only swim. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-vogel",
+   "word": "Vogel",
+   "article": "der",
+   "emoji": "🐦",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Vogel",
+   "riddles": [
+    {
+     "de": "Wo ist der Vogel?",
+     "en": "Where is the bird?"
+    },
+    {
+     "de": "Ich habe Flügel und sage: Piep piep! Wer bin ich?",
+     "en": "I have wings and say: Tweet tweet! Who am I?"
+    },
+    {
+     "de": "Ich baue ein Nest im Baum und lege Eier. Wer bin ich?",
+     "en": "I build a nest in the tree and lay eggs. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-ente",
+   "word": "Ente",
+   "article": "die",
+   "emoji": "🦆",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "die Ente",
+   "riddles": [
+    {
+     "de": "Wo ist die Ente?",
+     "en": "Where is the duck?"
+    },
+    {
+     "de": "Ich sage: Quak quak! Ich kann schwimmen und fliegen. Wer bin ich?",
+     "en": "I say: Quack quack! I can swim and fly. Who am I?"
+    },
+    {
+     "de": "Mich gibt es auch aus Gummi in der Badewanne. Wer bin ich?",
+     "en": "There is also a rubber one of me in the bath. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-pferd",
+   "word": "Pferd",
+   "article": "das",
+   "emoji": "🐴",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "das Pferd",
+   "riddles": [
+    {
+     "de": "Wo ist das Pferd?",
+     "en": "Where is the horse?"
+    },
+    {
+     "de": "Du kannst auf mir reiten. Ich sage: Wieher! Wer bin ich?",
+     "en": "You can ride on me. I say: Neigh! Who am I?"
+    },
+    {
+     "de": "Ich trage Hufeisen an den Füßen. Wer bin ich?",
+     "en": "I wear horseshoes on my feet. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-kuh",
+   "word": "Kuh",
+   "article": "die",
+   "emoji": "🐄",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "die Kuh",
+   "riddles": [
+    {
+     "de": "Wo ist die Kuh?",
+     "en": "Where is the cow?"
+    },
+    {
+     "de": "Ich sage: Muh! Wer bin ich?",
+     "en": "I say: Moo! Who am I?"
+    },
+    {
+     "de": "Ich stehe auf der Wiese und gebe Milch. Wer bin ich?",
+     "en": "I stand in the meadow and give milk. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-schwein",
+   "word": "Schwein",
+   "article": "das",
+   "emoji": "🐷",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "das Schwein",
+   "riddles": [
+    {
+     "de": "Wo ist das Schwein?",
+     "en": "Where is the pig?"
+    },
+    {
+     "de": "Ich sage: Grunz grunz! Wer bin ich?",
+     "en": "I say: Oink oink! Who am I?"
+    },
+    {
+     "de": "Ich bin rosa und spiele gern im Schlamm. Wer bin ich?",
+     "en": "I am pink and I love playing in the mud. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-schaf",
+   "word": "Schaf",
+   "article": "das",
+   "emoji": "🐑",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "das Schaf",
+   "riddles": [
+    {
+     "de": "Wo ist das Schaf?",
+     "en": "Where is the sheep?"
+    },
+    {
+     "de": "Ich sage: Mäh! Wer bin ich?",
+     "en": "I say: Baa! Who am I?"
+    },
+    {
+     "de": "Aus meiner Wolle macht man Pullover. Wer bin ich?",
+     "en": "Jumpers are made from my wool. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-hase",
+   "word": "Hase",
+   "article": "der",
+   "emoji": "🐰",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Hase",
+   "riddles": [
+    {
+     "de": "Wo ist der Hase?",
+     "en": "Where is the rabbit / hare?"
+    },
+    {
+     "de": "Ich habe lange Ohren und esse gern Karotten. Wer bin ich?",
+     "en": "I have long ears and love eating carrots. Who am I?"
+    },
+    {
+     "de": "Zu Ostern verstecke ich Eier. Wer bin ich?",
+     "en": "At Easter I hide eggs. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-bar",
+   "word": "Bär",
+   "article": "der",
+   "emoji": "🐻",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Bär",
+   "riddles": [
+    {
+     "de": "Wo ist der Bär?",
+     "en": "Where is the bear?"
+    },
+    {
+     "de": "Ich esse gern Honig. Wer bin ich?",
+     "en": "I love eating honey. Who am I?"
+    },
+    {
+     "de": "Ich schlafe im Winter, und als Teddy schlafe ich in deinem Bett. Wer bin ich?",
+     "en": "I sleep through winter, and as a teddy I sleep in your bed. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-schlange",
+   "word": "Schlange",
+   "article": "die",
+   "emoji": "🐍",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "die Schlange",
+   "riddles": [
+    {
+     "de": "Wo ist die Schlange?",
+     "en": "Where is the snake?"
+    },
+    {
+     "de": "Ich bin sehr lang und habe keine Beine. Wer bin ich?",
+     "en": "I am very long and have no legs. Who am I?"
+    },
+    {
+     "de": "Ich habe keine Beine und sage: Zisch! Wer bin ich?",
+     "en": "I have no legs and say: Hiss! Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-frosch",
+   "word": "Frosch",
+   "article": "der",
+   "emoji": "🐸",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Frosch",
+   "riddles": [
+    {
+     "de": "Wo ist der Frosch?",
+     "en": "Where is the frog?"
+    },
+    {
+     "de": "Ich bin grün und springe gern. Wer bin ich?",
+     "en": "I am green and I love jumping. Who am I?"
+    },
+    {
+     "de": "Ich sitze am Teich und sage: Quak! Vielleicht küsst mich eine Prinzessin. Wer bin ich?",
+     "en": "I sit by the pond and say: Croak! Maybe a princess will kiss me. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-spinne",
+   "word": "Spinne",
+   "article": "die",
+   "emoji": "🕷️",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "die Spinne",
+   "riddles": [
+    {
+     "de": "Wo ist die Spinne?",
+     "en": "Where is the spider?"
+    },
+    {
+     "de": "Ich habe acht Beine. Wer bin ich?",
+     "en": "I have eight legs. Who am I?"
+    },
+    {
+     "de": "Ich baue ein Netz und fange Fliegen. Wer bin ich?",
+     "en": "I build a web and catch flies. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-marienkafer",
+   "word": "Marienkäfer",
+   "article": "der",
+   "emoji": "🐞",
+   "block": "2 Tiere (animals)",
+   "theme": "Tiere (animals)",
+   "spoken": "der Marienkäfer",
+   "riddles": [
+    {
+     "de": "Wo ist der Marienkäfer?",
+     "en": "Where is the ladybird?"
+    },
+    {
+     "de": "Ich bin rot mit schwarzen Punkten. Wer bin ich?",
+     "en": "I am red with black dots. Who am I?"
+    },
+    {
+     "de": "Ich bin ein kleiner Käfer und bringe Glück. Wer bin ich?",
+     "en": "I am a little beetle and I bring good luck. Who am I?"
+    }
+   ]
+  }
+ ],
+ "hints": {
+  "als": "as",
+  "am": "on the / by the",
+  "an": "on",
+  "arme": "arms",
+  "auch": "also",
+  "auf": "on",
+  "aus": "made of / out of",
+  "auto": "car",
+  "badest": "bathe",
+  "badewanne": "bath",
+  "ball": "ball",
+  "banane": "banana",
+  "bananen": "bananas",
+  "baue": "build",
+  "bauen": "build",
+  "beiden": "both",
+  "beim": "on (a)",
+  "bett": "bed",
+  "bin": "am",
+  "blätter": "leaves",
+  "breit": "wide",
+  "bringe": "bring",
+  "brülle": "roar",
+  "dann": "then",
+  "das": "the",
+  "dass": "that",
+  "deinem": "your",
+  "dem": "the",
+  "den": "the",
+  "der": "the",
+  "die": "the",
+  "dreirad": "tricycle",
+  "du": "you",
+  "durst": "thirsty (thirst)",
+  "eier": "eggs",
+  "ein": "a",
+  "eine": "a / one",
+  "einen": "a",
+  "einer": "one",
+  "erdbeere": "strawberry",
+  "erst": "first",
+  "es": "it",
+  "esse": "eat",
+  "essen": "to eat",
+  "fahrrad": "bicycle",
+  "falle": "fall",
+  "fange": "catch",
+  "farbe": "colour",
+  "feuerwehrauto": "fire engine",
+  "finger": "finger(s)",
+  "fliegen": "flies / to fly",
+  "flossen": "fins",
+  "flugzeug": "aeroplane",
+  "freue": "am happy",
+  "füßen": "feet",
+  "ganz": "very / quite",
+  "gebe": "give",
+  "gehst": "go",
+  "gern": "like to / love to",
+  "gesicht": "face",
+  "gibt": "there is",
+  "glück": "luck",
+  "gras": "grass",
+  "groß": "big / tall",
+  "große": "big",
+  "gummi": "rubber",
+  "habe": "have",
+  "haben": "have",
+  "hallo": "hello",
+  "hals": "neck",
+  "hast": "have",
+  "hat": "has",
+  "himmel": "sky",
+  "hin": "(to) there",
+  "hole": "fetch",
+  "honig": "honey",
+  "hufeisen": "horseshoes",
+  "händen": "hands",
+  "hören": "to hear",
+  "ich": "I",
+  "im": "in the",
+  "in": "in",
+  "ist": "is",
+  "jage": "chase",
+  "jagt": "chases",
+  "jeden": "every",
+  "kann": "can",
+  "kannst": "can",
+  "karotte": "carrot",
+  "karotten": "carrots",
+  "keine": "no / not any",
+  "klein": "small",
+  "kleiner": "little",
+  "klettere": "climb",
+  "klettern": "climb",
+  "knie": "knee",
+  "kommt": "comes",
+  "krake": "octopus",
+  "käfer": "beetle",
+  "käse": "cheese",
+  "könig": "king",
+  "kürbis": "pumpkin",
+  "küsst": "kisses",
+  "lachst": "laugh",
+  "lang": "long",
+  "lange": "long",
+  "langen": "long",
+  "laufe": "run",
+  "laufen": "to walk / run",
+  "laut": "loud",
+  "lege": "lay",
+  "macht": "make",
+  "man": "people / you",
+  "manchmal": "sometimes",
+  "meer": "sea",
+  "meiner": "my",
+  "mich": "me",
+  "milch": "milk",
+  "mir": "me",
+  "mit": "with",
+  "mitten": "in the middle",
+  "mähne": "mane",
+  "nach": "after",
+  "nacht": "night",
+  "nest": "nest",
+  "netz": "web",
+  "nicht": "not",
+  "nur": "only",
+  "oben": "at the top",
+  "ohren": "ears",
+  "ostern": "Easter",
+  "prinzessin": "princess",
+  "pullover": "jumper",
+  "punkte": "dots",
+  "punkten": "dots",
+  "putzt": "brush",
+  "raus": "out",
+  "regnet": "rains",
+  "reiten": "to ride",
+  "riechst": "smell",
+  "rosa": "pink",
+  "räder": "wheels",
+  "rüssel": "trunk",
+  "sage": "say",
+  "scheint": "shines",
+  "schlafe": "sleep",
+  "schlamm": "mud",
+  "schläfst": "sleep",
+  "schnee": "snow",
+  "schnupfen": "a cold",
+  "schokolade": "chocolate",
+  "schuh": "shoe",
+  "schwanz": "tail",
+  "schwarzen": "black",
+  "schwimme": "swim",
+  "schwimmen": "to swim",
+  "sehen": "to see",
+  "sehr": "very",
+  "seine": "its",
+  "seiten": "sides",
+  "siehst": "see",
+  "sitze": "sit",
+  "so": "so",
+  "sonne": "sun",
+  "sonnen": "suns",
+  "spiele": "play",
+  "sprechen": "to speak",
+  "springe": "jump",
+  "stecke": "am (stuck) inside",
+  "stehe": "stand",
+  "stinke": "smell / stink",
+  "streifen": "stripes",
+  "tag": "day",
+  "tage": "days",
+  "teddy": "teddy",
+  "teddybär": "teddy bear",
+  "teich": "pond",
+  "tiere": "animals",
+  "trage": "wear",
+  "trinke": "drink",
+  "trinkst": "drink",
+  "und": "and",
+  "verstecke": "hide",
+  "viel": "much",
+  "viele": "many",
+  "vielleicht": "maybe",
+  "vom": "from the",
+  "von": "of / from",
+  "wackle": "wobble",
+  "was": "what",
+  "wedle": "wag",
+  "welche": "which / what",
+  "wenn": "when",
+  "wer": "who",
+  "wie": "how",
+  "wieher": "neigh",
+  "wiese": "meadow",
+  "winkst": "wave",
+  "winter": "winter",
+  "wo": "where",
+  "woche": "week",
+  "wohne": "live",
+  "wolken": "clouds",
+  "wolle": "wool",
+  "würfel": "dice",
+  "zahl": "number",
+  "zehen": "toes",
+  "zu": "to / closed",
+  "überall": "everywhere"
+ },
+ "sounds": [
+  {
+   "de": "Wau wau",
+   "en": "woof woof (dog)"
+  },
+  {
+   "de": "Miau",
+   "en": "meow (cat)"
+  },
+  {
+   "de": "Muh",
+   "en": "moo (cow)"
+  },
+  {
+   "de": "Mäh",
+   "en": "baa (sheep)"
+  },
+  {
+   "de": "Quak / Quak quak",
+   "en": "croak (frog) / quack (duck)"
+  },
+  {
+   "de": "Grunz grunz",
+   "en": "oink oink (pig)"
+  },
+  {
+   "de": "Piep piep",
+   "en": "tweet tweet (bird)"
+  },
+  {
+   "de": "U-u-a-a",
+   "en": "ooh-ooh-ah-ah (monkey)"
+  },
+  {
+   "de": "Zisch",
+   "en": "hiss (snake)"
+  },
+  {
+   "de": "Wieher",
+   "en": "neigh (horse)"
+  }
+ ],
+ "briefing": [
+  {
+   "de": "Hallo! Ich bin Mission Control.",
+   "en": "Hello! I am Mission Control."
+  },
+  {
+   "de": "Das ist deine Rakete.",
+   "en": "This is your rocket."
+  },
+  {
+   "de": "Das sind die anderen Raketen.",
+   "en": "Those are the other rockets."
+  },
+  {
+   "de": "Hör gut zu und tippe auf das Bild.",
+   "en": "Listen carefully and tap the picture."
+  },
+  {
+   "de": "Ist es richtig? Dann fliegt deine Rakete!",
+   "en": "Is it right? Then your rocket flies!"
+  },
+  {
+   "de": "Bist du bereit? Los geht's!",
+   "en": "Are you ready? Let's go!"
+  }
+ ]
+}
