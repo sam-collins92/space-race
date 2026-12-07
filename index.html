@@ -15,21 +15,52 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <main id="hangar">
+  <main id="hangar" class="screen" hidden>
     <h1>Space Race</h1>
-    <p class="sub" data-ui="hangar"></p>
-    <button id="practice" class="big" disabled><span aria-hidden="true">🚀</span> <span data-ui="practice"></span></button>
-    <button id="test-voice" class="big" disabled><span aria-hidden="true">🔊</span> <span data-ui="testVoice"></span></button>
+    <div id="my-rocket" class="hangar-rocket"></div>
+    <button id="race" class="big" disabled><span id="race-icon" aria-hidden="true">🚀</span> <span id="race-label" data-ui="race"></span></button>
+    <p id="race-sub" class="sub" data-ui="rechargingSub" hidden></p>
+    <div class="row">
+      <button id="choose-btn" class="big alt"><span aria-hidden="true">🛠️</span> <span data-ui="chooseRocket"></span></button>
+      <button id="test-voice" class="big alt" disabled><span aria-hidden="true">🔊</span> <span data-ui="testVoice"></span></button>
+    </div>
     <p id="status" class="sub"></p>
     <p id="voice-note" class="note"></p>
     <span id="version"></span>
   </main>
-  <section id="riddle" hidden>
+  <section id="briefing" class="screen" hidden>
+    <div id="brief-pic" class="brief-pic"></div>
     <div class="riddle-row">
-      <p id="riddle-text" lang="de"></p>
-      <button id="replay" class="round"><span aria-hidden="true">🔊</span></button>
+      <p id="brief-de" class="brief-de" lang="de"></p>
+      <button id="brief-replay" class="round"><span aria-hidden="true">🔊</span></button>
     </div>
-    <div id="choices"></div>
+    <p id="brief-en" class="sub"></p>
+    <button id="brief-next" class="big" data-ui="next"></button>
+  </section>
+  <section id="choose" class="screen" hidden>
+    <div id="rockets"></div>
+    <p id="choose-msg" class="sub"></p>
+    <button id="choose-back" class="big alt"><span aria-hidden="true">🏠</span> <span data-ui="hangar"></span></button>
+  </section>
+  <section id="race-screen" class="screen" hidden>
+    <div id="track">
+      <div id="planets"></div>
+      <div id="finish"></div>
+      <div id="lanes"></div>
+    </div>
+    <div id="riddle">
+      <div class="riddle-row">
+        <p id="riddle-text" lang="de"></p>
+        <button id="replay" class="round"><span aria-hidden="true">🔊</span></button>
+      </div>
+      <div id="choices"></div>
+    </div>
+  </section>
+  <section id="results" class="screen" hidden>
+    <div id="medal" class="medal"></div>
+    <p id="place" class="place"></p>
+    <div id="result-rocket" class="hangar-rocket"></div>
+    <button id="to-hangar" class="big"><span aria-hidden="true">🏠</span> <span data-ui="toHangar"></span></button>
   </section>
   <div id="bubble" hidden></div>
   <div id="rotate"><span data-ui="rotate"></span></div>

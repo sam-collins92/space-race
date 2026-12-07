@@ -20,6 +20,7 @@
     import { VERSION } from '../js/version.js';
     import { answer, riddleFor, composeRace, pickChoices, addDays, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
     import { loadSave, writeSave, freshSave, SAVE_KEY } from '../js/save.js';
+    import { rivalP, place, canRace, countRace, myRocket, pickRivals } from '../js/race.js';
 
     const results = [];
     const check = (name, ok, detail = '') => results.push({ name, ok, detail });
@@ -108,6 +109,37 @@
       const fallback = pickChoices(cow, words, { 'de-rot': at(1) });
       check('Choices: falls back to other words when too few are met', fallback.length === 3 && fallback.includes(cow));
     }
+
+    // ---- Race (SPEC §4) ----
+    check('Catch-up: p = 0.7 when within 1 step', rivalP(5, 5) === 0.7 && rivalP(6, 5) === 0.7 && rivalP(4, 5) === 0.7);
+    check('Catch-up: p = 0.5 when the rival is 2+ steps ahead', rivalP(7, 5) === 0.5 && rivalP(12, 0) === 0.5);
+    check('Catch-up: p = 0.85 when the rival is 2+ steps behind', rivalP(3, 5) === 0.85 && rivalP(0, 9) === 0.85);
+    check('Place: ranked by distance, ties go to the player',
+      place(8, [5, 6]) === 1 && place(6, [6, 6]) === 1 && place(6, [7, 6]) === 2 && place(2, [7, 3]) === 3);
+    const D = '2027-01-05';
+    check('Daily cap: 3 races allowed, the 4th is blocked', (() => {
+      let r = { date: null, count: 0 }, n = 0;
+      while (canRace(r, 3, D) && n < 10) { r = countRace(r, D); n++; }
+      return n === 3;
+    })());
+    check('Daily cap: a new day starts again at 0', canRace({ date: D, count: 3 }, 3, addDays(D, 1)) && countRace({ date: D, count: 3 }, addDays(D, 1)).count === 1);
+    check('Daily cap: Unlimited never blocks', canRace({ date: D, count: 99 }, null, D));
+
+    // ---- Rockets (SPEC §15) ----
+    const DR = ['rocket-1', 'rocket-2', 'rocket-3'], CR = ['code-1', 'code-2', 'code-3'];
+    check('Rocket: default is rocket-1, or code-drawn when no drawings', myRocket(null, DR, CR) === 'rocket-1' && myRocket(null, [], CR) === 'code-1');
+    check('Rocket: his pick is kept, a missing drawing falls back', myRocket('rocket-3', DR, CR) === 'rocket-3' && myRocket('rocket-6', DR, CR) === 'rocket-1');
+    check('Rocket: rivals are 2 other, different rockets, drawings first', (() => {
+      for (let i = 0; i < 200; i++) {
+        const r = pickRivals('rocket-2', DR, CR);
+        if (r.length !== 2 || r.includes('rocket-2') || r[0] === r[1] || !r.every((x) => DR.includes(x))) return false;
+      }
+      return true;
+    })());
+    check('Rocket: code-drawn rockets fill any gap', (() => {
+      const one = pickRivals('rocket-1', ['rocket-1', 'rocket-2'], CR), none = pickRivals('code-2', [], CR);
+      return one.join() === 'rocket-2,code-1' && none.join() === 'code-1,code-3';
+    })());
 
     // ---- Saving (SPEC §17), on a fake store so the real save is never touched ----
     const fakeStore = (init = {}) => ({ data: { ...init }, getItem(k) { return k in this.data ? this.data[k] : null; }, setItem(k, v) { this.data[k] = String(v); } });
