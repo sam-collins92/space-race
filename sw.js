@@ -1,5 +1,5 @@
 // Bump with js/version.js: a new cache name is what makes the iPad fetch the new files.
-const VERSION = '1.1';
+const VERSION = '1.2';
 const CACHE = 'spacerace-' + VERSION;
 const FILES = [
   './',
@@ -10,6 +10,8 @@ const FILES = [
   'js/version.js',
   'js/content.js',
   'js/voice.js',
+  'js/engine.js',
+  'js/save.js',
   'content/ui-en.json',
   'content/de/pack1.json',
   'icons/icon-180.png',
