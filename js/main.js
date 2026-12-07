@@ -1,6 +1,6 @@
 import { VERSION } from './version.js';
 import { loadJSON } from './content.js';
-import { speak, germanVoice } from './voice.js';
+import { speak, germanVoice, voiceReady } from './voice.js';
 import { isoDate, answer, riddleFor, composeRace, pickChoices, RACE_LEN } from './engine.js';
 import { loadSave, writeSave } from './save.js';
 import { rivalP, place, canRace, countRace, myRocket, pickRivals } from './race.js';
@@ -55,21 +55,15 @@ async function start() {
   drawings = await loadDrawings();
   mine = myRocket(state.rocket, drawings, CODE_ROCKETS);
 
-  $('test-voice').onclick = () => say(pack.briefing[0].de).then((ok) => ok || voiceNote());
   $('race').onclick = race;
   $('choose-btn').onclick = chooseScreen;
   $('choose-back').onclick = showHangar;
   $('to-hangar').onclick = showHangar;
 
-  // Safari fills its voice list late after launch, which silenced the first line; wait up to 1.5 s for it.
-  await new Promise((r) => {
-    if (germanVoice()) return r();
-    if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', () => germanVoice() && r());
-    setTimeout(r, 1500);
-  });
+  // Don't keep him waiting long for a slow voice; the briefing speaks each line as soon as the voice is there.
+  await Promise.race([voiceReady(), wait(1500)]);
   voiceNote();
-  if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', voiceNote);
-  $('test-voice').disabled = false;
+  voiceReady().then(voiceNote);
   if (state.briefingSeen) showHangar();
   else briefing();
 }
@@ -98,13 +92,16 @@ async function briefing() {
     '<span class="emoji">🏁</span>',
   ];
   show('briefing');
+  let current;
   for (const [i, line] of pack.briefing.entries()) {
+    current = line;
     $('brief-pic').innerHTML = pics[i] || '';
     $('brief-de').textContent = line.de;
     $('brief-en').textContent = line.en;
     $('brief-replay').onclick = () => say(line.de);
-    // On the very first launch iPad Safari may stay silent until the first tap; 🔊 or Weiter then speaks.
-    say(line.de);
+    // Line 1 often appears before the iPad's voice has loaded: speak it as soon as the voice arrives,
+    // unless he has already moved on.
+    voiceReady().then(() => current === line && say(line.de));
     await tapped($('brief-next'));
   }
   state.briefingSeen = true;
@@ -150,12 +147,12 @@ async function race() {
   draw(racers);
   show('race-screen');
 
+  const me = racers[0];
   let streak = 0;
   for (const [i, id] of ids.entries()) {
     $('finish').classList.toggle('near', i >= RACE_LEN - 3);
     const word = pack.words.find((w) => w.id === id);
     const correct = await askRiddle(word);
-    const me = racers[0];
     if (correct) me.dist++;
     for (const r of racers.slice(1)) if (Math.random() < rivalP(r.dist, me.dist)) r.dist++;
     streak = correct ? streak + 1 : 0;
@@ -165,9 +162,15 @@ async function race() {
     await say(word.spoken);
     await wait(900);
   }
+  // Race over: the rockets fly over the finish line in finishing order (ties: his first), then Results.
+  for (const r of [...racers].sort((x, y) => y.dist - x.dist || (y === me) - (x === me))) {
+    r.el.firstChild.style.left = '115%';
+    await wait(450);
+  }
+  await wait(1000);
   state.racesToday = countRace(state.racesToday, today);
   writeSave(state);
-  results(place(racers[0].dist, racers.slice(1).map((r) => r.dist)));
+  results(place(me.dist, racers.slice(1).map((r) => r.dist)));
 }
 
 // Nose at 8% at the start, on the finish line (90%) after 12 steps; further steps stay on the line.

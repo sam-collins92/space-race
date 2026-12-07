@@ -1,7 +1,8 @@
 // SPEC §15 code-drawn art: one shared ink width, halftone dots, the night palette.
 export const COLORS = { cyan: '#2DE2E6', magenta: '#FF3EA5', amber: '#FFB000' };
 const INK = '#05081A';
-const W = 4; // the shared ink-outline thickness
+const W = 4; // the shared ink-outline thickness of code-drawn scenery
+const LINE = 1.6; // rocket line width, matched to his pencil lines so all rockets look alike
 
 // Glowing line art: dark lines become light in the racer's colour with a neon glow; white paper becomes see-through.
 // Alpha = 6·(opacity − brightness) − 3: anything brighter than mid-grey (paper, even in shadow) vanishes; pencil stays.
@@ -37,7 +38,7 @@ export const CODE_ROCKETS = Object.keys(CODE);
 // One rocket for any racer: his drawing or a code-drawn one, glowing in the racer's colour.
 export function rocketSVG(id, color) {
   const body = CODE[id]
-    ? `<g fill="none" stroke="#000" stroke-width="${W}" stroke-linejoin="round">${CODE[id]}</g>`
+    ? `<g fill="none" stroke="#000" stroke-width="${LINE}" stroke-linejoin="round">${CODE[id]}</g>`
     : `<image href="art/rockets/${id}.png" x="4" y="4" width="92" height="92"/>`;
   return `<svg class="rocket" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#glow-${color})">${body}</g></svg>`;
 }

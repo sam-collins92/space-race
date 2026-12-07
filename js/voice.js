@@ -12,6 +12,17 @@ export function germanVoice() {
   return 'speechSynthesis' in window ? pickVoice(speechSynthesis.getVoices()) : null;
 }
 
+// Safari fills its voice list late after launch (sometimes seconds), and doesn't always say so with
+// 'voiceschanged', so poll. Resolves true once a German voice is there, false after `ms` without one.
+export function voiceReady(ms = 10000) {
+  const end = Date.now() + ms;
+  return new Promise((r) => (function poll() {
+    if (germanVoice()) r(true);
+    else if (Date.now() > end) r(false);
+    else setTimeout(poll, 200);
+  })());
+}
+
 // speechSynthesis queues utterances itself, so speech never overlaps (SPEC §13).
 // Resolves when this utterance has finished (false at once if there is no German voice).
 export function speak(text, rate = 0.8) {
