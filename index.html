@@ -18,11 +18,20 @@
   <main id="hangar">
     <h1>Space Race</h1>
     <p class="sub" data-ui="hangar"></p>
+    <button id="practice" class="big" disabled><span aria-hidden="true">🚀</span> <span data-ui="practice"></span></button>
     <button id="test-voice" class="big" disabled><span aria-hidden="true">🔊</span> <span data-ui="testVoice"></span></button>
     <p id="status" class="sub"></p>
     <p id="voice-note" class="note"></p>
     <span id="version"></span>
   </main>
+  <section id="riddle" hidden>
+    <div class="riddle-row">
+      <p id="riddle-text" lang="de"></p>
+      <button id="replay" class="round"><span aria-hidden="true">🔊</span></button>
+    </div>
+    <div id="choices"></div>
+  </section>
+  <div id="bubble" hidden></div>
   <div id="rotate"><span data-ui="rotate"></span></div>
 </body>
 </html>

@@ -18,16 +18,110 @@
     import { loadJSON, checkContent } from '../js/content.js';
     import { pickVoice } from '../js/voice.js';
     import { VERSION } from '../js/version.js';
+    import { answer, riddleFor, composeRace, pickChoices, addDays, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
+    import { loadSave, writeSave, freshSave, SAVE_KEY } from '../js/save.js';
 
     const results = [];
     const check = (name, ok, detail = '') => results.push({ name, ok, detail });
 
+    let pack;
     try {
-      const pack = await loadJSON('../content/de/pack1.json');
+      pack = await loadJSON('../content/de/pack1.json');
       for (const r of checkContent(pack)) check(r.name, r.fails.length === 0, r.fails.join(', '));
     } catch (e) {
       check('Content file loads', false, e.message);
     }
+
+    // ---- Boxes (SPEC §9) ----
+    const T = '2026-12-31';
+    const at = (box, mastered = false) => ({ box, mastered, due: T, timesWrong: 0, lastWrong: null });
+    check('Box: brand-new word answered right goes to Box 2, due in 1 day', (() => { const p = answer(undefined, true, T); return p.box === 2 && p.due === '2027-01-01'; })());
+    check('Box: brand-new word answered wrong stays in Box 1, due next race', (() => { const p = answer(undefined, false, T); return p.box === 1 && p.due === T && p.timesWrong === 1; })());
+    check('Box: right answer moves up, due dates 1/2/4/7 days', [[1, 1], [2, 2], [3, 4], [4, 7]].every(([b, d]) => { const p = answer(at(b), true, T); return p.box === b + 1 && p.due === addDays(T, d); }));
+    check('Box: Box 5 right → Mastered, due in 14 days', (() => { const p = answer(at(5), true, T); return p.mastered && p.due === addDays(T, 14); })());
+    check('Box: Mastered right stays Mastered, due in 14 days', (() => { const p = answer(at(5, true), true, T); return p.mastered && p.due === addDays(T, 14); })());
+    check('Box: wrong moves down one box, due next race', [2, 3, 4, 5].every((b) => { const p = answer(at(b), false, T); return p.box === b - 1 && p.due === T; }));
+    check('Box: Mastered wrong → Box 5', (() => { const p = answer(at(5, true), false, T); return !p.mastered && p.box === 5; })());
+    check('Box: Box 1 is the floor', answer(at(1), false, T).box === 1);
+    check('Box: counts times wrong and the date', (() => { const p = answer(answer(at(3), false, T), false, '2027-01-02'); return p.timesWrong === 2 && p.lastWrong === '2027-01-02'; })());
+    check('Dates: month and year roll over', addDays('2026-12-31', 1) === '2027-01-01' && addDays('2028-02-28', 1) === '2028-02-29');
+
+    // ---- Riddle level (SPEC §10) ----
+    const w3 = { riddles: [{ de: 'A?' }, { de: 'B?' }, { de: 'C?' }] };
+    const w1 = { riddles: [{ de: 'A?' }] };
+    check('Riddle level: new/Box 1 → 1, Box 2–3 → 2, Box 4/5/Mastered → 3',
+      riddleFor(w3).de === 'A?' && riddleFor(w3, at(1)).de === 'A?' && riddleFor(w3, at(2)).de === 'B?' && riddleFor(w3, at(3)).de === 'B?'
+      && riddleFor(w3, at(4)).de === 'C?' && riddleFor(w3, at(5)).de === 'C?' && riddleFor(w3, at(5, true)).de === 'C?');
+    check('Riddle level: falls back to highest available riddle', riddleFor(w1, at(5)).de === 'A?' && riddleFor({ riddles: [{ de: 'A?' }, { de: 'B?' }] }, at(4)).de === 'B?');
+
+    // ---- Race composition (SPEC §9), simulated over many races with random answers ----
+    if (pack) {
+      const words = pack.words;
+      let problems = [], maxNew = 0, firstRaceNew = 0;
+      for (let run = 0; run < 20; run++) {
+        const prog = {};
+        let day = '2027-01-01';
+        for (let race = 0; race < 40; race++) {
+          const ids = composeRace(words, prog, day);
+          const newIds = [...new Set(ids.filter((id) => !prog[id]))];
+          const box1 = Object.values(prog).filter((p) => p.box === 1 && !p.mastered).length;
+          if (race === 0) firstRaceNew = newIds.length;
+          maxNew = Math.max(maxNew, newIds.length);
+          if (ids.length !== RACE_LEN || ids.some((id) => !words.some((w) => w.id === id))) problems.push('length/ids');
+          for (const id of newIds) {
+            const pos = ids.flatMap((x, i) => (x === id ? [i] : []));
+            if (pos.length !== 2 || pos[1] - pos[0] < NEW_GAP) problems.push('new word ' + id + ' at ' + pos);
+          }
+          if (box1 > 10 && newIds.length) problems.push('brake ignored');
+          for (const id of ids) prog[id] = answer(prog[id], Math.random() < 0.7, day);
+          if (race % 2) day = addDays(day, 1);
+        }
+      }
+      check('Race: always 12 riddles, each new word exactly twice, at least 3 apart, brake respected', !problems.length, problems.slice(0, 3).join('; '));
+      check('Race: early races hold at most 6 new words (first race: 6)', maxNew <= MAX_NEW && firstRaceNew === MAX_NEW, 'max ' + maxNew + ', first ' + firstRaceNew);
+
+      const full = {};
+      words.slice(0, 15).forEach((w) => { full[w.id] = at(1); });
+      const braked = composeRace(words, full, T);
+      check('Race: brake gives 0 new words with more than 10 words in Box 1', braked.every((id) => full[id]) && braked.length === RACE_LEN);
+      const ten = {};
+      words.slice(0, 10).forEach((w) => { ten[w.id] = at(1); });
+      check('Race: 10 words in Box 1 still adds 3 new words', new Set(composeRace(words, ten, T).filter((id) => !ten[id])).size === 3);
+
+      // Words 0–9 are due (boxes 2,3,4,5,2,3,…), words 10–19 are in Box 2 but not due yet.
+      const prog = {};
+      words.slice(0, 20).forEach((w, i) => { prog[w.id] = i < 10 ? at(2 + (i % 4)) : { ...at(2), due: '2027-02-01' }; });
+      const picked = composeRace(words, prog, T).filter((id) => prog[id]).map((id) => words.findIndex((w) => w.id === id)).sort((x, y) => x - y);
+      check('Race: due words come first, lowest box first', picked.join() === '0,1,4,5,8,9', picked.join());
+
+      // ---- Picture choices (SPEC §10) ----
+      const cow = words.find((w) => w.id === 'de-kuh');
+      const metAnimals = { 'de-hund': at(1), 'de-katze': at(1), 'de-rot': at(1) };
+      let ok = true, sameTheme = true;
+      for (let i = 0; i < 200; i++) {
+        const c = pickChoices(cow, words, metAnimals);
+        ok &&= c.length === 3 && new Set(c.map((w) => w.emoji)).size === 3 && c.filter((w) => w === cow).length === 1;
+        sameTheme &&= c.every((w) => ['de-kuh', 'de-hund', 'de-katze'].includes(w.id));
+      }
+      check('Choices: 3 different pictures, exactly one correct', ok);
+      check('Choices: others are met words from the same theme when possible', sameTheme);
+      const fallback = pickChoices(cow, words, { 'de-rot': at(1) });
+      check('Choices: falls back to other words when too few are met', fallback.length === 3 && fallback.includes(cow));
+    }
+
+    // ---- Saving (SPEC §17), on a fake store so the real save is never touched ----
+    const fakeStore = (init = {}) => ({ data: { ...init }, getItem(k) { return k in this.data ? this.data[k] : null; }, setItem(k, v) { this.data[k] = String(v); } });
+    let st = fakeStore();
+    check('Save: missing save starts fresh (version 1)', JSON.stringify(loadSave(st)) === JSON.stringify(freshSave()) && freshSave().version === 1);
+    const s1 = freshSave();
+    s1.words['de-rot'] = answer(undefined, true, T);
+    writeSave(s1, st);
+    check('Save: progress survives a reload', loadSave(st).words['de-rot'].box === 2);
+    st = fakeStore({ [SAVE_KEY]: '{not json' });
+    const s2 = loadSave(st);
+    check('Save: unreadable save starts fresh and keeps a .broken copy', Object.keys(s2.words).length === 0 && st.data[SAVE_KEY + '.broken'] === '{not json');
+    const throwing = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('full'); } };
+    check('Save: storage errors never crash', loadSave(throwing).version === 1 && writeSave(s1, throwing) === false);
 
     const ui = await loadJSON('../content/ui-en.json').catch(() => null);
     check('UI text file loads', !!ui);
