@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
+  <!-- Source for the app icon PNGs. Original design: a chunky ink-outlined rocket on night blue. -->
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="3.5" fill="#0B1433" opacity="0.35"/>
+    </pattern>
+    <g id="shape">
+      <path d="M216 380 L256 480 L296 380 Z"/>
+      <path d="M226 280 L130 390 L226 375 Z"/>
+      <path d="M286 280 L382 390 L286 375 Z"/>
+      <path d="M256 40 C335 115 335 300 306 390 L206 390 C177 300 177 115 256 40 Z"/>
+    </g>
+  </defs>
+  <rect width="512" height="512" fill="#0B1433"/>
+  <circle cx="80" cy="100" r="5" fill="#F4F6FF" opacity="0.7"/>
+  <circle cx="430" cy="430" r="5" fill="#F4F6FF" opacity="0.7"/>
+  <circle cx="60" cy="400" r="3" fill="#F4F6FF" opacity="0.5"/>
+  <circle cx="450" cy="70" r="3" fill="#F4F6FF" opacity="0.5"/>
+  <g transform="translate(256 256) scale(0.85) rotate(45) translate(-256 -260)" stroke-linejoin="round">
+    <!-- Light halo so the dark ink outline still reads on the night-blue background. -->
+    <use xlink:href="#shape" fill="#F4F6FF" stroke="#F4F6FF" stroke-width="40"/>
+    <g stroke="#0B1433" stroke-width="14">
+      <path d="M216 380 L256 480 L296 380 Z" fill="#FFB000"/>
+      <path d="M226 280 L130 390 L226 375 Z" fill="#FF3EA5"/>
+      <path d="M286 280 L382 390 L286 375 Z" fill="#FF3EA5"/>
+      <path d="M256 40 C335 115 335 300 306 390 L206 390 C177 300 177 115 256 40 Z" fill="#2DE2E6"/>
+      <path d="M256 40 C335 115 335 300 306 390 L256 390 Z" fill="url(#dots)" stroke="none"/>
+      <circle cx="256" cy="200" r="42" fill="#F4F6FF"/>
+    </g>
+  </g>
+</svg>
