@@ -1,5 +1,5 @@
 {
-  "rotate": "Turn your iPad sideways 🔄",
+  "rotate": "Turn your iPad sideways",
   "hangar": "Hangar",
   "contentError": "The word list could not be loaded. Please close the game and open it again with internet on.",
   "noGermanVoice": "Parent note: no German voice was found on this iPad, so the game will show text only. For the best German voice: on the iPad, open Settings → Accessibility → Spoken Content → Voices → German, and download an 'Enhanced' voice. (These steps may vary by iPadOS version.)",
@@ -20,7 +20,7 @@
   "toHangar": "Zurück zum Hangar",
   "sayIt": "Say it!",
   "hearBoth": "Hear both again",
-  "sayAloud": "Say it out loud! 🗣️",
+  "sayAloud": "Say it out loud!",
   "hearWord": "Hear the word again",
   "items": {
     "rocket-booster": {
@@ -75,11 +75,15 @@
   "interestPaid": "Today's interest: +{n} Sterntaler ✓",
   "interestNext": "Race today and the bank pays you +{n} Sterntaler!",
   "earned": "+{n} Sterntaler",
-  "interestWin": "+{n} Sterntaler interest from the Sternenbank! 🏦",
+  "interestWin": "+{n} Sterntaler interest from the Sternenbank!",
   "newStars": "New stars:",
   "buy": "Buy",
   "unlocked": "Unlocked ✓",
   "needMore": "Save {n} more",
   "boughtMsg": "{name} unlocked! Now it can come out of mystery boxes.",
-  "noStars": "Every word you master lights up a star. Keep racing!"
+  "noStars": "Every word you master lights up a star. Keep racing!",
+  "quit": "Quit race",
+  "quitAsk": "Quit this race?",
+  "quitNote": "You can't come back to it, but you can start a new race.",
+  "keepRacing": "Keep racing"
 }

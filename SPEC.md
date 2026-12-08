@@ -42,7 +42,8 @@ Daily race cap reached: the Race button shows "Die Rakete lädt auf!" with the s
 | **Missionsbriefing** | Shown once, before the first race. Mission control speaks 6 short German lines with English subtitles (from the content file), each with a matching picture. Has a "Weiter ▶" (next) button. |
 | **Hangar (home)** | His rocket with its orbiting items, his Sterntaler balance, a large **Race** button, buttons for Sternenbank, Sternbild and Shop, and a **"Space Dock"** button (where he chooses his rocket). A small ⚙️ in a corner opens the parent area. |
 | **Space Dock** (choose your rocket) | All available rockets (his drawings first, then code-drawn ones) shown large as glowing line art. Tapping one makes it his rocket, with a short confirmation and a "ZISCH!". The choice is saved and can be changed at any time. |
-| **Race** | Top 40%: the race track (comic effects allowed). Bottom 60%: the calm riddle area (riddle text, 🔊 replay, 3 picture buttons). |
+| **Race** | Top 40%: the race track (comic effects allowed). Bottom 60%: the calm riddle area (riddle text, 🔊 replay, 3 picture buttons, and a small "Quit race" button in the corner). |
+| **Quit race** | Asks "Quit this race?" with "Keep racing" and "Quit race". Quitting returns to the Hangar; the race can't be resumed, and it **doesn't count** towards the daily race limit. Answers already given still count for learning, and Sterntaler and items already won are kept. |
 | **Speaking step (Funkspruch)** | Appears as an overlay during the race (see section 12). |
 | **Results** | Finishing place (1st/2nd/3rd), Sterntaler earned, any new stars. A "Zurück zum Hangar" (back to the hangar) button. |
 | **Sternenbank** | A vault of glowing coins, the balance, and today's interest. Explains in English: "The bank pays you 10% each day you race!" |
