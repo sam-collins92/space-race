@@ -279,6 +279,7 @@ If a word has fewer riddles than the level asks for, use its highest available r
 | Speech speed | Slow (default) / Normal |
 | Word packs | Lists "Pack 1 – 51 words – installed". Download controls are **not built in version 1** |
 | Progress report | Words mastered, words in each box, his **10 most-missed words** (emoji, word, times wrong), races played |
+| Change PIN | Choose a new 4-digit PIN (entered twice), with the same warning as PIN setup. Progress and settings are kept |
 | Reset progress | Erases all game progress (Sterntaler, unlocks, words, stars) but **keeps the PIN and settings.** Needs two confirmations: "Are you sure?", then type **RESET** |
 
 **One-off help text** in the parent area: "For the best German voice: on the iPad, open Settings → Accessibility → Spoken Content → Voices → German, and download an 'Enhanced' voice." Mark this as *may vary by iPadOS version*.

@@ -336,6 +336,8 @@ export const ICONS = {
   // Salvage: an open-ended wrench.
   salvage: icon(`<g transform="rotate(45 50 50)">${ht(`<rect x="41" y="40" width="18" height="58" rx="9" fill="#FFB000"/>`)}
     ${ht(`<circle cx="50" cy="28" r="25" fill="#FFB000"/>`)}<path d="M40 2V26H60V2" fill="#1E2A55"/></g>`),
+  // Change PIN: a key.
+  key: icon(`${ht(`<path d="M46 42H94V58H86V72H74V58H46Z" fill="#FFB000"/>`)}${ht(`<circle cx="28" cy="50" r="24" fill="#FFB000"/>`)}<circle cx="24" cy="50" r="8" fill="#1E2A55"/>`),
   // Parent area (SPEC §18): a gear, a cross for Cancel, and the PIN keypad's delete key.
   gear: icon(`${[0, 45, 90, 135].map((a) => `<rect x="41" y="4" width="18" height="92" rx="4" fill="#8A9BD0" transform="rotate(${a} 50 50)"/>`).join('')}
     ${ht(`<circle cx="50" cy="50" r="32" fill="#8A9BD0"/>`)}<circle cx="50" cy="50" r="13" fill="#0B1433"/>`),

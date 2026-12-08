@@ -90,6 +90,9 @@ async function start() {
   $('parent-btn').onclick = parentLock;
   $('pin-back').onclick = showHangar;
   $('reset-btn').onclick = askReset;
+  $('pin-change').onclick = changePin;
+  setInterval(raceButton, 60000);
+  document.addEventListener('visibilitychange', raceButton);
   $('keypad').replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 'del'].map((k) => {
     const b = Object.assign(document.createElement('button'), { className: 'key' });
     b.dataset.k = k;
@@ -126,12 +129,18 @@ function showHangar() {
   showBalance();
   $('my-rocket').innerHTML = rocketSVG(mine, 'cyan');
   $('my-rocket').append(orbitEl());
+  raceButton();
+  show('hangar');
+}
+
+// The daily limit resets at midnight (iPad clock), so this also runs every minute and whenever the game
+// comes back on screen: a Hangar left open overnight then unlocks the Race button by itself.
+function raceButton() {
   const ok = canRace(state.racesToday, state.settings.racesPerDay, isoDate());
   $('race').disabled = !ok;
   $('race-icon').innerHTML = ok ? ICONS.race : ICONS.charge;
   $('race-label').textContent = ok ? ui.race : ui.recharging;
   $('race-sub').hidden = ok;
-  show('hangar');
 }
 
 // SPEC §3: shown once. Pictures follow the 6 briefing lines of pack1.json in order.
@@ -580,9 +589,20 @@ function typePin(title, msg = '') {
   });
 }
 
-// Entered twice so a slip of the finger can't lock the parent out.
 async function pinSetup() {
   $('pin-back').hidden = true;
+  await choosePin();
+}
+
+// Owner request: a new PIN from inside the parent area, keeping all progress. Hangar cancels and keeps the old PIN.
+async function changePin() {
+  $('pin-back').hidden = false;
+  await choosePin();
+  parentScreen('pin-done');
+}
+
+// Entered twice so a slip of the finger can't lock the parent out.
+async function choosePin() {
   $('pin-note').textContent = ui.pinWarn;
   for (let msg = ''; ; msg = ui.pinMismatch) {
     const pin = await typePin(ui.pinChoose, msg);
@@ -603,7 +623,8 @@ async function parentLock() {
   }
 }
 
-function parentScreen(resetDone = false) {
+// done: the id of a confirmation to show (reset or PIN changed).
+function parentScreen(done = '') {
   const options = (el, list, current, set) => el.replaceChildren(...list.map(([value, label]) => {
     const b = Object.assign(document.createElement('button'), { className: 'opt' + (value === current ? ' picked' : ''), textContent: label });
     b.onclick = () => { set(value); save(); parentScreen(); };
@@ -622,7 +643,7 @@ function parentScreen(resetDone = false) {
     ${missed.length ? `<ol class="missed">${missed.map((w) => `<li><span class="miss-emoji">${w.emoji}</span>
       <span lang="de">${w.article ? `<span class="art ${w.article}">${w.article}</span> ` : ''}${w.word}</span>
       <span class="miss-n">${ui.repWrong.replace('{n}', state.words[w.id].timesWrong)}</span></li>`).join('')}</ol>` : `<p>${ui.repNoMissed}</p>`}`;
-  $('reset-done').hidden = !resetDone;
+  for (const id of ['reset-done', 'pin-done']) $(id).hidden = id !== done;
   show('parent');
 }
 
@@ -648,7 +669,7 @@ function askReset() {
     Object.assign(state, resetProgress(state));
     save();
     $('reset-ask').hidden = true;
-    parentScreen(true);
+    parentScreen('reset-done');
   };
 }
 
