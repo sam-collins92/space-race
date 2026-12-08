@@ -37,3 +37,91 @@ export function myRocket(saved, drawings, code) {
 export function pickRivals(mine, drawings, code) {
   return [...shuffle(drawings.filter((r) => r !== mine)), ...code.filter((r) => r !== mine)].slice(0, 2);
 }
+
+// ---- SPEC §4 "Rivals fire back", §5 items, §6 mystery boxes, §7 the Wreck: starting values, to be tuned after testing ----
+export const FIRE_CHANCE = 0.25; // a rival that may warn does so with this chance
+export const FIRE_GAP = 3; // riddles that must pass since the last hit before a new warning
+export const LAST_HIT = 10; // no hit lands after this riddle
+export const ORBIT_MAX = 3;
+export const BOX_AT = [3, 7, 11]; // riddles 4, 8 and 12 (counted from 0)
+export const BOX_FULL_REWARD = 5; // Sterntaler when the orbit is full
+export const CATCH_UP_ITEM = 0.7; // chance of a helpful item type in last or first place
+export const WRECK_CHANCE = 0.5;
+export const WRECK_AT = [1, 2, 4, 5, 6, 8, 9, 10]; // riddles 2, 3, 5, 6, 7, 9, 10, 11
+export const FUEL = 3;
+
+export const BOOSTS = { 'rocket-booster': 1, 'triple-boosters': 3, 'double-boosters': 2 }; // correct answers that move +2
+export const BASE_ITEMS = ['rocket-booster', 'triple-boosters', 'asteroid', 'distraction-satellite'];
+export const SHOP_ITEMS = ['double-boosters', 'rapid-missile-shooter', 'takeaway-satellite'];
+
+export const itemPool = (unlocks) => [...BASE_ITEMS, ...SHOP_ITEMS.filter((id) => unlocks.includes(id))];
+
+// Last place: 70% a booster; first place: 70% a rival-slowing item; otherwise all equally likely.
+export function boxItem(pool, myPlace) {
+  const boosts = pool.filter((id) => BOOSTS[id]), slows = pool.filter((id) => !BOOSTS[id]);
+  const [good, other] = myPlace === 3 ? [boosts, slows] : myPlace === 1 ? [slows, boosts] : [pool, []];
+  const list = other.length && Math.random() >= CATCH_UP_ITEM ? other : good;
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+// Racers are { dist, skip, boost, warn, fired }. Returns the rivals the item hits (none for a booster).
+export function useItem(id, me, rivals) {
+  if (BOOSTS[id]) {
+    me.boost = BOOSTS[id]; // replaces any active booster, never stacks
+    return [];
+  }
+  const ahead = rivals.filter((r) => r.dist > me.dist).sort((a, b) => a.dist - b.dist);
+  const behind = rivals.filter((r) => r.dist <= me.dist).sort((a, b) => b.dist - a.dist);
+  const nearest = [...rivals].sort((a, b) => Math.abs(a.dist - me.dist) - Math.abs(b.dist - me.dist))[0];
+  const hit = {
+    asteroid: [ahead[0] || behind[0]],
+    'rapid-missile-shooter': ahead.length ? ahead : [nearest],
+    'distraction-satellite': rivals,
+    'takeaway-satellite': rivals,
+  }[id];
+  for (const r of hit) r.skip = (r.skip || 0) + (id === 'takeaway-satellite' ? 2 : 1);
+  return hit;
+}
+
+// SPEC §4: may this rival start a warning now, with n riddles answered? Its shot lands after riddle n + 1.
+export const mayWarn = (rival, me, n, lastHit) =>
+  rival.dist < me.dist && !rival.fired && n - lastHit >= FIRE_GAP && n + 1 <= LAST_HIT && Math.random() < FIRE_CHANCE;
+
+// One answered riddle, in order: his move (in full, boosted or not), the Wreck's result, a warned hit,
+// the rivals' moves, then perhaps a new warning for the next riddle.
+// race = { racers: [me, rival, rival], n, lastHit }.
+export function afterRiddle(race, correct, salvage = false) {
+  const [me, ...rivals] = race.racers;
+  race.n++;
+  const moved = correct ? (me.boost ? 2 : 1) : 0;
+  if (correct && me.boost) me.boost--;
+  me.dist += moved;
+  if (salvage) me.dist = correct ? me.dist + FUEL : Math.max(0, me.dist - 1);
+  const pre = me.dist; // where he is before any hit, so the game can show his move in full first
+  const hit = rivals.find((r) => r.warn);
+  if (hit) {
+    hit.warn = false;
+    me.dist = Math.max(0, me.dist - 1);
+    race.lastHit = race.n;
+  }
+  for (const r of rivals) {
+    if (r.skip) r.skip--;
+    else if (Math.random() < rivalP(r.dist, me.dist)) r.dist++;
+  }
+  // A hit always lands one riddle after its warning, so no warning is pending here.
+  const warn = shuffle(rivals).find((r) => mayWarn(r, me, race.n, race.lastHit));
+  if (warn) warn.warn = warn.fired = true;
+  return { moved, pre, hit, warn };
+}
+
+// SPEC §7: half the races, at one random allowed riddle. Only on a review word without a Funkspruch,
+// so a new word still appears twice and keeps its Funkspruch. -1 = no Wreck this race.
+export function wreckSlot(ids, progress, speakAt) {
+  const ok = WRECK_AT.filter((i) => progress[ids[i]] && !speakAt.has(i));
+  return ok.length && Math.random() < WRECK_CHANCE ? ok[Math.floor(Math.random() * ok.length)] : -1;
+}
+
+// The harder riddle's word: Box 1–2, most-missed first (ties at random); undefined if there is none.
+export const salvageWord = (words, progress) =>
+  shuffle(words.filter((w) => progress[w.id] && !progress[w.id].mastered && progress[w.id].box <= 2))
+    .sort((a, b) => progress[b.id].timesWrong - progress[a.id].timesWrong)[0];

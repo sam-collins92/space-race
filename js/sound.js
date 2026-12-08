@@ -2,8 +2,9 @@
 let ctx;
 const audio = () => (ctx ??= new (window.AudioContext || window.webkitAudioContext)());
 
-const tone = (freq, at, dur, vol = 0.15) => {
+const tone = (freq, at, dur, vol = 0.15, type = 'sine') => {
   const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+  o.type = type;
   o.frequency.value = freq;
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
@@ -25,11 +26,11 @@ function whoosh() {
   src.start();
 }
 
-// shortcut: sputter (hits) is added in Stage 5, when that moment exists.
 const SOUNDS = {
   plink: () => { tone(1568, 0, 0.15, 0.1); tone(2093, 0.08, 0.3, 0.1); }, // coin
   chime: () => { tone(880, 0, 0.35); tone(1320, 0.12, 0.45); }, // correct
   low: () => tone(196, 0, 0.4, 0.12), // wrong: soft, never harsh
+  sputter: () => [0, 0.1, 0.18, 0.3, 0.38].forEach((at, i) => tone(110 - i * 8, at, 0.08, 0.08, 'triangle')),
   whoosh,
 };
 

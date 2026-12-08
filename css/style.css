@@ -183,7 +183,7 @@ button.pic.wobble { animation: wobble 0.6s ease-in-out; }
 
 /* ---- Rockets: glowing line art (the glow filters live in js/art.js) ---- */
 svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
-.hangar-rocket { width: 200px; height: 200px; }
+.hangar-rocket { position: relative; width: 200px; height: 200px; }
 
 /* ---- Race track (top 40%): the only lively part of the race ---- */
 #race-screen { padding: 0; display: block; }
@@ -345,7 +345,7 @@ button.rocket-card.picked::after {
 @keyframes burst-in { from { transform: scale(0.3) rotate(-15deg); } }
 
 /* ---- Funkspruch (SPEC §12): an overlay over the race; KLING! bursts on it as a reward moment ---- */
-#funk { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0B1433F5; }
+.overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0B1433F5; }
 .funk-card { display: flex; flex-direction: column; align-items: center; gap: 20px; }
 .funk-emoji { font-size: 150px; line-height: 1; filter: drop-shadow(0 0 10px #2DE2E688); }
 .funk-word { margin: 0; font-size: 56px; font-weight: 800; }
@@ -360,3 +360,69 @@ button.rocket-card.picked::after {
 .ring circle { fill: none; stroke: var(--cyan); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 277; }
 .ring.go circle { animation: ring 3s linear forwards; }
 @keyframes ring { to { stroke-dashoffset: 277; } }
+
+/* ---- Items orbit his rocket (SPEC §5): the ring turns, each item stays upright ---- */
+.orbit { position: absolute; left: 50%; top: 50%; animation: spin 18s linear infinite; }
+.slot { position: absolute; transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a))); }
+.slot > * {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: -44px;
+  padding: 8px;
+  background: #141F48CC;
+  border: 3px solid var(--cyan);
+  border-radius: 50%;
+  animation: spin 18s linear infinite reverse;
+}
+.slot > .empty { border-style: dashed; border-color: #2DE2E666; background: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hangar-rocket .orbit { --r: 150px; }
+.hangar-rocket { margin: 50px 0; }
+.racer .orbit { --r: 78px; }
+/* In a race the circles are see-through, so rivals stay visible; his lane sits on top so taps reach his items. */
+.racer .slot > * { background: none; border-width: 2px; }
+.lane.cyan { z-index: 2; }
+.orbit.off .slot > * { opacity: 0.5; }
+.slot > .new { animation: spin 18s linear infinite reverse, pop 0.6s ease-out; }
+@keyframes pop { from { scale: 0.2; } 60% { scale: 1.3; } }
+svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* The item label, on the track only: the riddle area stays calm. */
+#banner {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  z-index: 3;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 20px 4px 6px;
+  font-size: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #0B1433E6;
+  border: 3px solid var(--cyan);
+  border-radius: 40px;
+  pointer-events: none;
+}
+#banner-art { width: 44px; height: 44px; }
+
+/* Mystery box and the Wreck sit in his lane, one step ahead of him. */
+.ahead { position: absolute; top: 15%; height: 70%; aspect-ratio: 1; transform: translateX(-100%); transition: left 1.2s ease-in, opacity 1.2s; }
+.ahead svg { width: 100%; height: 100%; }
+.ahead.drift { left: -20% !important; opacity: 0; }
+.ahead.open { animation: open 0.6s ease-out forwards; }
+@keyframes open { 50% { scale: 1.5; opacity: 1; } to { scale: 2; opacity: 0; } }
+
+/* Blinking ⚠️ on a rival one riddle before it fires. */
+.warn { position: absolute; left: 45%; top: 4%; width: 40px; z-index: 2; animation: blink 0.5s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.15; } }
+
+.shot { position: absolute; left: 0; top: 0; width: 60px; height: 60px; z-index: 3; pointer-events: none; }
+.lane.blur .racer { filter: blur(4px); }
+.shake .bob { animation: bob 1.6s ease-in-out infinite, shake 0.5s linear; }
+@keyframes shake { 20%, 60% { translate: -6px 3px; } 40%, 80% { translate: 6px -3px; } }
+
+.wreck-art { width: 220px; height: 220px; }
