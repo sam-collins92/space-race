@@ -20,6 +20,7 @@
     import { VERSION } from '../js/version.js';
     import { answer, riddleFor, composeRace, pickChoices, addDays, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
     import { loadSave, writeSave, freshSave, SAVE_KEY } from '../js/save.js';
+    import { interior } from '../js/art.js';
     import { rivalP, place, canRace, countRace, myRocket, pickRivals } from '../js/race.js';
 
     const results = [];
@@ -140,6 +141,17 @@
       const one = pickRivals('rocket-1', ['rocket-1', 'rocket-2'], CR), none = pickRivals('code-2', [], CR);
       return one.join() === 'rocket-2,code-1' && none.join() === 'code-1,code-3';
     })());
+
+    // ---- Rocket fill (SPEC §15): a 20×20 box outline on a 30×30 picture ----
+    const box = (opening) => {
+      const d = new Uint8Array(900);
+      for (let i = 5; i < 25; i++) { d[5 * 30 + i] = d[24 * 30 + i] = d[i * 30 + 5] = d[i * 30 + 24] = 1; }
+      for (let i = 0; i < opening; i++) d[24 * 30 + 12 + i] = 0; // gap in the bottom line
+      return interior(d, 30, 30, 2);
+    };
+    check('Fill: the inside of a closed outline is filled, the outside is not', box(0)[15 * 30 + 15] === 1 && box(0)[2 * 30 + 2] === 0);
+    check('Fill: a small pencil gap is closed', box(3)[15 * 30 + 15] === 1);
+    check('Fill: a big gap leaves the drawing hollow instead of leaking', box(8).every((v, i) => !v || [5, 24].includes(i % 30) || [5, 24].includes(Math.floor(i / 30))));
 
     // ---- Saving (SPEC §17), on a fake store so the real save is never touched ----
     const fakeStore = (init = {}) => ({ data: { ...init }, getItem(k) { return k in this.data ? this.data[k] : null; }, setItem(k, v) { this.data[k] = String(v); } });

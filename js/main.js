@@ -4,7 +4,7 @@ import { speak, germanVoice, voiceReady } from './voice.js';
 import { isoDate, answer, riddleFor, composeRace, pickChoices, RACE_LEN } from './engine.js';
 import { loadSave, writeSave } from './save.js';
 import { rivalP, place, canRace, countRace, myRocket, pickRivals } from './race.js';
-import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, PLANETS } from './art.js';
+import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, SCENES, addFill } from './art.js';
 import { sfx } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -24,7 +24,10 @@ const show = (id) => { for (const s of document.querySelectorAll('.screen')) s.h
 // His drawings that are actually uploaded; a missing file simply isn't offered (SPEC §15).
 const loadDrawings = () => Promise.all([1, 2, 3, 4, 5, 6].map((n) => new Promise((r) => {
   const img = new Image();
-  img.onload = () => r('rocket-' + n);
+  img.onload = () => {
+    try { addFill('rocket-' + n, img); } catch {} // without its fill the rocket is still shown, just hollow
+    r('rocket-' + n);
+  };
   img.onerror = () => r(null);
   img.src = `art/rockets/rocket-${n}.png`;
 }))).then((ids) => ids.filter(Boolean));
@@ -32,7 +35,6 @@ const loadDrawings = () => Promise.all([1, 2, 3, 4, 5, 6].map((n) => new Promise
 async function start() {
   $('version').textContent = 'v' + VERSION;
   document.body.insertAdjacentHTML('beforeend', DEFS);
-  $('planets').innerHTML = PLANETS;
   try {
     ui = await loadJSON('content/ui-en.json');
   } catch {
@@ -140,9 +142,10 @@ async function race() {
   const racers = [[mine, 'cyan'], [a, 'magenta'], [b, 'amber']].map(([rocket, color]) => {
     const el = document.createElement('div');
     el.className = 'lane ' + color;
-    el.innerHTML = `<div class="racer"><div class="bob">${rocketSVG(rocket, color)}</div></div>`;
+    el.innerHTML = `<div class="racer"><div class="bob"><i class="flame"></i>${rocketSVG(rocket, color)}</div></div>`;
     return { el, dist: 0 };
   });
+  $('planets').innerHTML = SCENES[Math.floor(Math.random() * SCENES.length)];
   $('lanes').replaceChildren(...racers.map((r) => r.el));
   draw(racers);
   show('race-screen');
@@ -165,6 +168,7 @@ async function race() {
   // Race over: the rockets fly over the finish line in finishing order (ties: his first), then Results.
   for (const r of [...racers].sort((x, y) => y.dist - x.dist || (y === me) - (x === me))) {
     r.el.firstChild.style.left = '115%';
+    surge(r.el.firstChild);
     await wait(450);
   }
   await wait(1000);
@@ -173,9 +177,21 @@ async function race() {
   results(place(me.dist, racers.slice(1).map((r) => r.dist)));
 }
 
-// Nose at 8% at the start, on the finish line (90%) after 12 steps; further steps stay on the line.
+// Nose at 13% at the start, on the finish line (90%) after 12 steps; further steps stay on the line.
+// A rocket that moved gets a burst of flame while it glides forward.
 function draw(racers) {
-  for (const r of racers) r.el.firstChild.style.left = 8 + (82 * Math.min(r.dist, RACE_LEN)) / RACE_LEN + '%';
+  for (const r of racers) {
+    const el = r.el.firstChild;
+    el.style.left = 13 + (77 * Math.min(r.dist, RACE_LEN)) / RACE_LEN + '%';
+    if (r.dist !== r.shown) surge(el);
+    r.shown = r.dist;
+  }
+}
+
+function surge(el) {
+  el.classList.remove('surge');
+  void el.offsetWidth; // restart the animation if it moves twice in a row
+  el.classList.add('surge');
 }
 
 function results(p) {
