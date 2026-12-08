@@ -18,7 +18,7 @@
     import { loadJSON, checkContent } from '../js/content.js';
     import { pickVoice } from '../js/voice.js';
     import { VERSION } from '../js/version.js';
-    import { answer, riddleFor, composeRace, pickChoices, addDays, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
+    import { answer, riddleFor, composeRace, pickChoices, speakingSlots, addDays, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
     import { loadSave, writeSave, freshSave, SAVE_KEY } from '../js/save.js';
     import { interior } from '../js/art.js';
     import { rivalP, place, canRace, countRace, myRocket, pickRivals } from '../js/race.js';
@@ -95,6 +95,31 @@
       words.slice(0, 20).forEach((w, i) => { prog[w.id] = i < 10 ? at(2 + (i % 4)) : { ...at(2), due: '2027-02-01' }; });
       const picked = composeRace(words, prog, T).filter((id) => prog[id]).map((id) => words.findIndex((w) => w.id === id)).sort((x, y) => x - y);
       check('Race: due words come first, lowest box first', picked.join() === '0,1,4,5,8,9', picked.join());
+
+      // ---- Speaking step selection (SPEC §12) ----
+      let allNew = true, oneReview = true, reviewOk = true;
+      for (let run = 0; run < 200; run++) {
+        const p = {};
+        // Words 0–3 in Box 1–2 (so speakable), 4–7 in Box 3–5 or Mastered (never speakable).
+        words.slice(0, 8).forEach((w, i) => { p[w.id] = i < 4 ? at(1 + (i % 2)) : at(3 + (i % 3), i === 7); });
+        const ids = composeRace(words, p, T), slots = speakingSlots(ids, p);
+        const newFirsts = ids.flatMap((id, i) => (!p[id] && ids.indexOf(id) === i ? [i] : []));
+        const reviews = [...slots].filter((i) => p[ids[i]]);
+        allNew &&= newFirsts.length > 0 && newFirsts.every((i) => slots.has(i)) && slots.size === newFirsts.length + reviews.length;
+        oneReview &&= reviews.length === 1;
+        reviewOk &&= reviews.every((i) => p[ids[i]].box <= 2 && !p[ids[i]].mastered && ids.indexOf(ids[i]) === i);
+      }
+      check('Speaking: every new word gets a Funkspruch at its first appearance', allNew);
+      check('Speaking: exactly 1 review word per race', oneReview);
+      check('Speaking: the review word is from Box 1–2, at its first appearance', reviewOk);
+      const noLow = {};
+      words.slice(0, 8).forEach((w) => { noLow[w.id] = at(4); });
+      const idsNoLow = composeRace(words, noLow, T);
+      check('Speaking: no review Funkspruch when no Box 1–2 word is in the race', [...speakingSlots(idsNoLow, noLow)].every((i) => !noLow[idsNoLow[i]]));
+      check('Speaking: first race (all new) speaks each new word once', (() => {
+        const ids = composeRace(words, {}, T), slots = speakingSlots(ids, {});
+        return slots.size === new Set(ids).size && [...slots].every((i) => ids.indexOf(ids[i]) === i);
+      })());
 
       // ---- Picture choices (SPEC §10) ----
       const cow = words.find((w) => w.id === 'de-kuh');
