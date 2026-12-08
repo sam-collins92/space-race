@@ -329,6 +329,13 @@ export const ICONS = {
   dock: icon(`${ht(`<path d="M8 92V50A42 42 0 0 1 92 50V92H76V52A26 26 0 0 0 24 52V92Z" fill="#FF3EA5"/>`)}
     <path d="M50 34C60 44 60 60 58 74H42C40 60 40 44 50 34Z" fill="#2DE2E6"/><path d="M44 74L50 88L56 74Z" fill="#FFB000"/>
     <path d="M4 92H96" fill="none"/>`),
+  // The Wreck's choice (owner request: drawn, not emoji). Fly past: an arrow swooping over a wreck chunk.
+  flyPast: icon(`${ht(`<path d="M24 92L32 66L56 62L68 84L50 96Z" fill="#8A9BD0"/>`)}<path d="M40 70L48 78" fill="none"/>
+    <path d="M8 62Q22 14 72 26" fill="none" stroke-width="17"/><path d="M8 62Q22 14 72 26" fill="none" stroke="#2DE2E6" stroke-width="9"/>
+    <path d="M66 10L96 32L62 44Z" fill="#2DE2E6"/>`),
+  // Salvage: an open-ended wrench.
+  salvage: icon(`<g transform="rotate(45 50 50)">${ht(`<rect x="41" y="40" width="18" height="58" rx="9" fill="#FFB000"/>`)}
+    ${ht(`<circle cx="50" cy="28" r="25" fill="#FFB000"/>`)}<path d="M40 2V26H60V2" fill="#1E2A55"/></g>`),
   // Parent area (SPEC §18): a gear, a cross for Cancel, and the PIN keypad's delete key.
   gear: icon(`${[0, 45, 90, 135].map((a) => `<rect x="41" y="4" width="18" height="92" rx="4" fill="#8A9BD0" transform="rotate(${a} 50 50)"/>`).join('')}
     ${ht(`<circle cx="50" cy="50" r="32" fill="#8A9BD0"/>`)}<circle cx="50" cy="50" r="13" fill="#0B1433"/>`),
