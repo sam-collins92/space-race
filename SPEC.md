@@ -65,7 +65,7 @@ All buttons are icon plus text. There are no text-only buttons.
   - base `p = 0.7`
   - **catch-up rule:** if the rival is **2 or more steps ahead** of him, `p = 0.5`; if it is **2 or more steps behind**, `p = 0.85`.
   - A rival hit by an item skips its next move(s) instead.
-- **Track display:** the 3 rockets on horizontal lanes. The finish line appears near the end, and rocket positions are scaled to the expected race length.
+- **Track display:** the 3 rockets on horizontal lanes. The finish line appears near the end, and rocket positions are scaled to the expected race length. The lanes are always straight; the **scenery around them changes each race** (different planets, colours and space features), all in the style of section 15. The track is full of motion (moving stars, speed lines, flickering engine flames), while the riddle area stays calm. After the last riddle, the rockets fly over the finish line in finishing order.
 - **A wrong answer is never punished beyond coasting:** the correct picture is highlighted, the iPad speaks the spoken answer, and the race continues.
 
 **Rivals fire back (never overwhelming):**
@@ -226,7 +226,7 @@ If a word has fewer riddles than the level asks for, use its highest available r
 - **Where effects are allowed:** on the race track, the Results screen and reward moments only. **The riddle area stays calm:** a plain dark panel, large text, large pictures, no effects.
 - **His drawings:** item images are in `art/items/` with these exact file names: `rocket-booster.png`, `triple-boosters.png`, `double-boosters.png`, `asteroid.png`, `distraction-satellite.png`, `rapid-missile-shooter.png`, `takeaway-satellite.png`, `fuel-boost.png`. Display them as **glowing line art**: invert the colours (pencil on white becomes light on dark), blend them onto the dark background, then add a neon glow tint. **If a file is missing,** show a **code-drawn version of that item** in the game's art style (for example, a glowing fuel canister for the Fuel boost). As soon as the drawing is uploaded, it automatically takes over.
 - **Item drawings are retraced by the owner** and uploaded as PNG files (dark lines on white, roughly 512×512 pixels). The code-drawn item versions are only a safety net.
-- **Rockets (his drawings):** the files `art/rockets/rocket-1.png` to `rocket-6.png` (any that exist, retraced by the owner) are shown with the same glowing line-art treatment.
+- **Rockets (his drawings):** the files `art/rockets/rocket-1.png` to `rocket-6.png` (any that exist, retraced by the owner) are shown with the same glowing line-art treatment. So they don't look hollow, the **inside of each outline is filled** with a soft glow in the racer's colour and **very fine dots.** The code-drawn rockets are filled the same way and use the same line thickness as his drawings. If a drawing's outline has a gap too big to close, it stays hollow rather than the fill leaking out.
   - **His rocket** is the one he picked on the Choose-your-rocket screen. By default it's `rocket-1`, or the first code-drawn rocket if there are no drawings.
   - **The 2 rivals** use 2 *other* rockets, picked at random each race: his drawings first, then code-drawn rockets to fill any gap.
   - **The glow colour always identifies the racer:** his rocket is cyan, the rivals are magenta and amber, whichever drawing they use.

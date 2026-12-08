@@ -17,30 +17,85 @@ const glow = (name, hex) => {
   </filter>`;
 };
 
-// Hidden <svg> with the shared filters and halftone patterns, added to the page once.
-export const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  ${Object.entries(COLORS).map(([n, h]) => glow(n, h)).join('')}
-  <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#000"/></pattern>
-  <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4" cy="4" r="1.8" fill="${INK}" fill-opacity="0.45"/></pattern>
-</defs></svg>`;
-
 // 3 original fallback rockets, pointing up, drawn as black line art so the glow filter colours them.
 const CODE = {
-  'code-1': `<path d="M50 8C64 22 66 44 64 70H36C34 44 36 22 50 8Z" fill="url(#dots)"/><path d="M50 8C64 22 66 44 64 70H36C34 44 36 22 50 8Z"/>
+  'code-1': `<path d="M50 8C64 22 66 44 64 70H36C34 44 36 22 50 8Z"/>
     <circle cx="50" cy="38" r="8"/><path d="M36 50L22 76L36 70ZM64 50L78 76L64 70ZM42 70L50 90L58 70"/>`,
-  'code-2': `<path d="M50 10C62 15 67 22 69 28H31C33 22 38 15 50 10Z" fill="url(#dots)"/><path d="M50 10C70 18 72 40 70 72H30C28 40 30 18 50 10ZM31 28H69"/>
+  'code-2': `<path d="M50 10C70 18 72 40 70 72H30C28 40 30 18 50 10ZM31 28H69"/>
     <circle cx="50" cy="40" r="6"/><circle cx="50" cy="56" r="6"/><path d="M30 56L16 82L30 76ZM70 56L84 82L70 76ZM40 72Q50 98 60 72"/>`,
-  'code-3': `<rect x="42" y="44" width="16" height="12" fill="url(#dots)"/><path d="M50 4L58 24V74H42V24ZM42 24H58M42 44H58M42 56H58"/>
+  'code-3': `<path d="M50 4L58 24V74H42V24ZM42 24H58M42 44H58M42 56H58"/>
     <path d="M42 58L26 88L42 78ZM58 58L74 88L58 78ZM45 74L50 95L55 74"/>`,
 };
 export const CODE_ROCKETS = Object.keys(CODE);
+
+// Very fine dots for the inside of every rocket, in each racer's colour.
+const fine = (name, hex) => `<pattern id="fine-${name}" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx="0.8" cy="0.8" r="0.4" fill="${hex}"/></pattern>`;
+
+// Hidden <svg> with the shared filters, patterns and fill masks, added to the page once.
+// Not display:none, because masks and filters inside a hidden element stop working.
+export const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="art-defs">
+  ${Object.entries(COLORS).map(([n, h]) => glow(n, h) + fine(n, h)).join('')}
+  <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4" cy="4" r="1.8" fill="${INK}" fill-opacity="0.45"/></pattern>
+  ${Object.entries(CODE).map(([id, d]) => `<mask id="fill-${id}"><g fill="#fff" stroke="#fff" stroke-width="${LINE}">${d}</g></mask>`).join('')}
+</defs></svg>`;
+const filled = new Set(CODE_ROCKETS);
+
+// SPEC §15 fill: the inside of an outline is whatever the outside can't reach. Lines are first thickened by
+// `gap` pixels so small pencil gaps close; a bigger gap lets the outside in, and the drawing simply stays hollow.
+// dark: 1 = pencil pixel. Returns 1 = inside (lines included).
+export function interior(dark, w, h, gap) {
+  const grow = (m) => {
+    const out = new Uint8Array(m.length);
+    for (let i = 0; i < m.length; i++) {
+      if (!m[i]) continue;
+      const x = i % w, y = (i - x) / w;
+      for (let yy = Math.max(0, y - gap); yy <= Math.min(h - 1, y + gap); yy++) out.fill(1, yy * w + Math.max(0, x - gap), yy * w + Math.min(w - 1, x + gap) + 1);
+    }
+    return out;
+  };
+  const wall = grow(dark), outside = new Uint8Array(w * h), todo = [];
+  for (let x = 0; x < w; x++) todo.push(x, (h - 1) * w + x);
+  for (let y = 0; y < h; y++) todo.push(y * w, y * w + w - 1);
+  while (todo.length) {
+    const i = todo.pop();
+    if (outside[i] || wall[i]) continue;
+    outside[i] = 1;
+    const x = i % w;
+    if (x > 0) todo.push(i - 1);
+    if (x < w - 1) todo.push(i + 1);
+    if (i >= w) todo.push(i - w);
+    if (i < w * (h - 1)) todo.push(i + w);
+  }
+  // Growing the outside back by `gap` undoes the thickening, so the fill doesn't spill past his lines.
+  return grow(outside).map((v) => 1 - v);
+}
+
+// Turns a loaded drawing into a fill mask (white inside the outline) for rocketSVG.
+export function addFill(id, img) {
+  const k = Math.min(1, 300 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  const w = (c.width = Math.round(img.width * k)), h = (c.height = Math.round(img.height * k));
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, w, h);
+  const px = g.getImageData(0, 0, w, h);
+  const dark = new Uint8Array(w * h).map((_, i) => (px.data[i * 4] + px.data[i * 4 + 1] + px.data[i * 4 + 2] < 384 ? 1 : 0));
+  const inside = interior(dark, w, h, 3);
+  if (!inside.some((v, i) => v && !dark[i])) return; // nothing enclosed: leave it hollow
+  inside.forEach((v, i) => px.data.set(v ? [255, 255, 255, 255] : [0, 0, 0, 0], i * 4));
+  g.putImageData(px, 0, 0);
+  document.getElementById('art-defs').insertAdjacentHTML('beforeend',
+    `<mask id="fill-${id}"><image href="${c.toDataURL()}" x="4" y="4" width="92" height="92"/></mask>`);
+  filled.add(id);
+}
 
 // One rocket for any racer: his drawing or a code-drawn one, glowing in the racer's colour.
 export function rocketSVG(id, color) {
   const body = CODE[id]
     ? `<g fill="none" stroke="#000" stroke-width="${LINE}" stroke-linejoin="round">${CODE[id]}</g>`
     : `<image href="art/rockets/${id}.png" x="4" y="4" width="92" height="92"/>`;
-  return `<svg class="rocket" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#glow-${color})">${body}</g></svg>`;
+  const fill = filled.has(id) ? `<g mask="url(#fill-${id})"><rect width="100" height="100" fill="${COLORS[color]}" fill-opacity="0.18"/>
+    <rect width="100" height="100" fill="url(#fine-${color})" fill-opacity="0.6"/></g>` : '';
+  return `<svg class="rocket" viewBox="0 0 100 100" aria-hidden="true">${fill}<g filter="url(#glow-${color})">${body}</g></svg>`;
 }
 
 // Mission control: a friendly radio dish (SPEC §15: not a character).
@@ -52,10 +107,18 @@ export const MISSION_CONTROL = `<svg viewBox="0 0 200 200" aria-hidden="true" st
   <g fill="none" stroke="#2DE2E6" stroke-width="5"><path d="M150 34A26 26 0 0 1 152 62"/><path d="M164 22A44 44 0 0 1 168 74"/></g>
 </svg>`;
 
-// Race-track backdrop: planets with ink outlines and halftone shading.
-export const PLANETS = `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="${INK}" stroke-width="${W}">
-  <circle cx="820" cy="70" r="56" fill="#FF3EA5"/><circle cx="820" cy="70" r="56" fill="url(#ht)"/>
-  <ellipse cx="820" cy="74" rx="96" ry="18" fill="none" stroke="#FFB000" stroke-width="6"/>
-  <circle cx="230" cy="250" r="90" fill="#2DE2E6" fill-opacity="0.55"/><circle cx="230" cy="250" r="90" fill="url(#ht)"/>
-  <circle cx="560" cy="40" r="20" fill="#FFB000"/><circle cx="560" cy="40" r="20" fill="url(#ht)"/>
-</svg>`;
+// Race-track scenery (SPEC §4): straight lanes, a different scene each race. Ink outlines and halftone throughout.
+const scene = (body) => `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="${INK}" stroke-width="${W}">${body}</svg>`;
+const planet = (x, y, r, color, op = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="${op}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ht)"/>`;
+export const SCENES = [
+  scene(`${planet(820, 70, 56, '#FF3EA5')}<ellipse cx="820" cy="74" rx="96" ry="18" fill="none" stroke="#FFB000" stroke-width="6"/>
+    ${planet(230, 250, 90, '#2DE2E6', 0.55)}${planet(560, 40, 20, '#FFB000')}`),
+  // Nebula with a moon and an asteroid belt.
+  scene(`<ellipse cx="420" cy="150" rx="380" ry="110" fill="#FF3EA5" fill-opacity="0.12" stroke="none"/>
+    <ellipse cx="560" cy="120" rx="260" ry="70" fill="#2DE2E6" fill-opacity="0.1" stroke="none"/>
+    ${planet(140, 60, 40, '#F4F6FF', 0.8)}
+    <g fill="#8A7BA8">${[[600, 250, 12], [660, 270, 8], [720, 245, 15], [790, 275, 9], [850, 252, 11], [930, 268, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`),
+  // A huge amber gas giant with two cyan moons.
+  scene(`${planet(900, 260, 200, '#FFB000', 0.85)}<path d="M700 200Q900 150 1000 190M710 250Q900 205 1000 245" fill="none" stroke="#FF3EA5" stroke-width="6"/>
+    ${planet(520, 50, 24, '#2DE2E6')}${planet(300, 230, 14, '#2DE2E6')}`),
+];
