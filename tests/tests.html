@@ -21,7 +21,8 @@
     import { answer, riddleFor, composeRace, pickChoices, speakingSlots, addDays, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
     import { loadSave, writeSave, freshSave, SAVE_KEY } from '../js/save.js';
     import { interior } from '../js/art.js';
-    import { rivalP, place, canRace, countRace, myRocket, pickRivals } from '../js/race.js';
+    import { rivalP, place, canRace, countRace, myRocket, pickRivals, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
+      BOX_AT, WRECK_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP } from '../js/race.js';
 
     const results = [];
     const check = (name, ok, detail = '') => results.push({ name, ok, detail });
@@ -166,6 +167,105 @@
       const one = pickRivals('rocket-1', ['rocket-1', 'rocket-2'], CR), none = pickRivals('code-2', [], CR);
       return one.join() === 'rocket-2,code-1' && none.join() === 'code-1,code-3';
     })());
+
+    // ---- Items (SPEC §5) ----
+    const R = (dist, more = {}) => ({ dist, skip: 0, ...more });
+    const newRace = (d0 = 0, d1 = 0, d2 = 0) => ({ racers: [R(d0), R(d1), R(d2)], n: 0, lastHit: -Infinity });
+    check('Items: boosters make the next 1 / 3 / 2 correct answers move +2, then +1', Object.entries(BOOSTS).every(([id, n]) => {
+      const race = newRace(), [me, ...riv] = race.racers;
+      useItem(id, me, riv);
+      const steps = [];
+      for (let i = 0; i <= n; i++) steps.push(afterRiddle(race, true).moved);
+      return steps.join() === [...Array(n).fill(2), 1].join();
+    }));
+    check('Items: a wrong answer keeps the booster for the next correct one', (() => {
+      const race = newRace(), [me, ...riv] = race.racers;
+      useItem('rocket-booster', me, riv);
+      return afterRiddle(race, false).moved === 0 && afterRiddle(race, true).moved === 2;
+    })());
+    check('Items: a new booster replaces the active one (no stacking)', (() => {
+      const me = R(0), riv = [R(0), R(0)];
+      useItem('triple-boosters', me, riv);
+      useItem('rocket-booster', me, riv);
+      return me.boost === 1;
+    })());
+    const hits = (id, d0, d1, d2) => { const me = R(d0), riv = [R(d1), R(d2)]; useItem(id, me, riv); return riv.map((r) => r.skip).join(); };
+    check('Items: Asteroid hits the rival directly ahead, else the nearest behind', hits('asteroid', 5, 9, 7) === '0,1' && hits('asteroid', 5, 2, 4) === '0,1' && hits('asteroid', 5, 3, 8) === '0,1');
+    check('Items: Rapid missile shooter hits each rival ahead, else the nearest', hits('rapid-missile-shooter', 5, 9, 7) === '1,1' && hits('rapid-missile-shooter', 5, 2, 4) === '0,1');
+    check('Items: Distraction satellite → all skip 1; Takeaway satellite → all skip 2', hits('distraction-satellite', 5, 2, 9) === '1,1' && hits('takeaway-satellite', 5, 2, 9) === '2,2');
+    check('Items: a rival that was hit skips its move(s), then moves again', (() => {
+      for (let i = 0; i < 50; i++) {
+        const race = newRace(0, 0, 0), [me, ...riv] = race.racers;
+        useItem('takeaway-satellite', me, riv);
+        afterRiddle(race, true);
+        afterRiddle(race, true);
+        if (riv.some((r) => r.dist !== 0 || r.skip !== 0)) return false;
+      }
+      return true;
+    })());
+    check('Items: the orbit holds 3, a full orbit gives 5 Sterntaler', ORBIT_MAX === 3 && BOX_FULL_REWARD === 5);
+
+    // ---- Mystery boxes (SPEC §6) ----
+    check('Box: at riddles 4, 8 and 12', BOX_AT.map((i) => i + 1).join() === '4,8,12');
+    check('Box: shop items only after they are bought', (() => {
+      for (let i = 0; i < 300; i++) if (SHOP_ITEMS.includes(boxItem(itemPool([]), 2))) return false;
+      return itemPool(['takeaway-satellite']).includes('takeaway-satellite') && !itemPool(['takeaway-satellite']).includes('double-boosters');
+    })());
+    const share = (myPlace, pool, n = 4000) => { let b = 0; for (let i = 0; i < n; i++) b += BOOSTS[boxItem(pool, myPlace)] ? 1 : 0; return b / n; };
+    const all = itemPool(SHOP_ITEMS), lastS = share(3, all), firstS = share(1, all), midS = share(2, itemPool([]));
+    check('Box: last place → about 70% boosters', lastS > 0.65 && lastS < 0.75, (lastS * 100).toFixed(1) + '%');
+    check('Box: first place → about 70% rival-slowing items', firstS > 0.25 && firstS < 0.35, (100 - firstS * 100).toFixed(1) + '% slowing');
+    check('Box: 2nd place → every item equally likely', midS > 0.45 && midS < 0.55, (midS * 100).toFixed(1) + '% boosters of 2 in 4');
+
+    // ---- The Wreck (SPEC §7) ----
+    if (pack) {
+      const words = pack.words, prog = {};
+      words.slice(0, 20).forEach((w, i) => { prog[w.id] = at(1 + (i % 5)); });
+      let inSet = true, onReview = true, n = 0;
+      for (let i = 0; i < 2000; i++) {
+        const ids = composeRace(words, prog, T), speak = speakingSlots(ids, prog), w = wreckSlot(ids, prog, speak);
+        if (w < 0) continue;
+        n++;
+        inSet &&= WRECK_AT.includes(w) && !BOX_AT.includes(w);
+        onReview &&= !!prog[ids[w]] && !speak.has(w);
+      }
+      check('Wreck: only at riddles 2, 3, 5, 6, 7, 9, 10 or 11, never on a box', inSet && WRECK_AT.map((i) => i + 1).join() === '2,3,5,6,7,9,10,11');
+      check('Wreck: never replaces a new word or a Funkspruch', onReview);
+      check('Wreck: appears in about half the races', n > 900 && n < 1100, (n / 20).toFixed(1) + '%');
+      const p2 = { 'de-rot': { ...at(2), timesWrong: 1 }, 'de-blau': { ...at(1), timesWrong: 4 }, 'de-gelb': { ...at(3), timesWrong: 9 }, 'de-gruen': { ...at(5, true), timesWrong: 9 } };
+      check('Wreck: harder riddle word is from Box 1–2, most-missed first', salvageWord(words, p2)?.id === 'de-blau', salvageWord(words, p2)?.id);
+      check('Wreck: no harder word when nothing is in Box 1–2', salvageWord(words, { 'de-gelb': at(3) }) === undefined);
+    }
+    check('Wreck: salvage right = his move + 3 (Fuel boost); wrong = −1, never below 0', (() => {
+      const r1 = newRace(4), r2 = newRace(4), r3 = newRace(0);
+      afterRiddle(r1, true, true); afterRiddle(r2, false, true); afterRiddle(r3, false, true);
+      return r1.racers[0].dist === 8 && r2.racers[0].dist === 3 && r3.racers[0].dist === 0;
+    })());
+
+    // ---- Rivals fire back (SPEC §4), simulated over many races ----
+    {
+      let bad = [], total = 0;
+      for (let run = 0; run < 3000; run++) {
+        const race = newRace(), [me, ...riv] = race.racers, warned = new Map(), landed = [];
+        for (let i = 1; i <= 12; i++) {
+          const correct = Math.random() < 0.8, before = me.dist, out = afterRiddle(race, correct);
+          if (out.pre - before !== out.moved || (correct && out.moved < 1)) bad.push('correct answer cut');
+          if (me.dist < 0) bad.push('below 0');
+          if (out.hit) { landed.push(i); total++; }
+          if (out.warn) {
+            if (out.warn.dist >= me.dist) bad.push('rival ahead warned');
+            warned.set(out.warn, (warned.get(out.warn) || 0) + 1);
+          }
+        }
+        if ([...warned.values()].some((v) => v > 1)) bad.push('rival fired twice');
+        if (landed.some((h) => h > LAST_HIT)) bad.push('hit after riddle 10');
+        if (landed.some((h, k) => k && h - landed[k - 1] <= FIRE_GAP)) bad.push('hits too close: ' + landed);
+      }
+      check('Rivals: at most 1 shot per rival, 3+ riddles between hits, none after riddle 10', !bad.some((b) => /twice|close|after/.test(b)) && total > 0, total + ' hits; ' + bad.slice(0, 2).join('; '));
+      check('Rivals: a rival ahead never fires', !bad.includes('rival ahead warned'));
+      check('Rivals: a hit never takes him below 0', !bad.includes('below 0'));
+      check('Rivals: a correct answer on the same riddle still counts in full', !bad.includes('correct answer cut'));
+    }
 
     // ---- Rocket fill (SPEC §15): a 20×20 box outline on a 30×30 picture ----
     const box = (opening) => {

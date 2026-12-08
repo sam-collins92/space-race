@@ -3,8 +3,9 @@ import { loadJSON } from './content.js';
 import { speak, germanVoice, voiceReady, hasSpoken } from './voice.js';
 import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, RACE_LEN } from './engine.js';
 import { loadSave, writeSave } from './save.js';
-import { rivalP, place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD } from './race.js';
-import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, SCENES, addFill } from './art.js';
+import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
+  BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS } from './race.js';
+import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING } from './art.js';
 import { sfx, unlockAudio, playBlob } from './sound.js';
 import { record, micOff } from './mic.js';
 
@@ -33,6 +34,14 @@ const loadDrawings = () => Promise.all([1, 2, 3, 4, 5, 6].map((n) => new Promise
   img.src = `art/rockets/rocket-${n}.png`;
 }))).then((ids) => ids.filter(Boolean));
 
+// His item drawings: one that isn't uploaded yet keeps its code-drawn version (SPEC §15).
+const loadItems = () => Promise.all(ITEM_IDS.map((id) => new Promise((r) => {
+  const img = new Image();
+  img.onload = () => r(addItemDrawing(id, img));
+  img.onerror = () => r();
+  img.src = `art/items/${id}.png`;
+})));
+
 async function start() {
   $('version').textContent = 'v' + VERSION;
   document.body.insertAdjacentHTML('beforeend', DEFS);
@@ -56,7 +65,7 @@ async function start() {
     return;
   }
   $('status').textContent = ui.wordsLoaded.replace('{n}', pack.words.length);
-  drawings = await loadDrawings();
+  [drawings] = await Promise.all([loadDrawings(), loadItems()]);
   mine = myRocket(state.rocket, drawings, CODE_ROCKETS);
 
   $('race').onclick = race;
@@ -76,6 +85,7 @@ function voiceNote() { $('voice-note').textContent = germanVoice() ? '' : ui.noG
 
 function showHangar() {
   $('my-rocket').innerHTML = rocketSVG(mine, 'cyan');
+  $('my-rocket').append(orbitEl());
   const ok = canRace(state.racesToday, state.settings.racesPerDay, isoDate());
   $('race').disabled = !ok;
   $('race-icon').textContent = ok ? '🚀' : '🔋';
@@ -131,9 +141,7 @@ function chooseScreen() {
       writeSave(state);
       for (const c of cards) c.classList.toggle('picked', c === b);
       $('choose-msg').textContent = ui.rocketPicked;
-      b.classList.remove('boost');
-      void b.offsetWidth; // restart the colour-offset animation on a second tap
-      b.classList.add('boost');
+      flash(b, 'boost');
       comic('ZISCH!', $('choose'));
       sfx('whoosh');
     };
@@ -148,29 +156,110 @@ async function race() {
   if (!canRace(state.racesToday, state.settings.racesPerDay, today)) return;
   const ids = composeRace(pack.words, state.words, today);
   const speakAt = speakingSlots(ids, state.words);
+  const wreckAt = wreckSlot(ids, state.words, speakAt);
   const [a, b] = pickRivals(mine, drawings, CODE_ROCKETS);
   const racers = [[mine, 'cyan'], [a, 'magenta'], [b, 'amber']].map(([rocket, color]) => {
     const el = document.createElement('div');
     el.className = 'lane ' + color;
     el.innerHTML = `<div class="racer"><div class="bob">${rocketSVG(rocket, color, true)}</div></div>`;
-    return { el, dist: 0 };
+    return { el, color, dist: 0, skip: 0 };
   });
+  const [me, ...rivals] = racers;
+  const run = { racers, n: 0, lastHit: -Infinity };
+  const myRacer = me.el.firstChild;
   $('planets').innerHTML = SCENES[Math.floor(Math.random() * SCENES.length)];
-  $('lanes').replaceChildren(...racers.map((r) => r.el));
+  $('lanes').replaceChildren(rivals[0].el, me.el, rivals[1].el); // his lane in the middle, so his orbit fits on the track
   draw(racers);
   show('race-screen');
 
-  const me = racers[0];
+  // SPEC §5: items are tapped between riddles, i.e. while a riddle waits for his answer.
+  let itemsOn = false;
+  const showOrbit = (fresh) => {
+    myRacer.querySelector('.orbit')?.remove();
+    const o = orbitEl(useOrbit, fresh);
+    o.classList.toggle('off', !itemsOn);
+    myRacer.append(o);
+  };
+  const itemsAllowed = (on) => { itemsOn = on; myRacer.querySelector('.orbit').classList.toggle('off', !on); };
+  async function useOrbit(k) {
+    if (!itemsOn) return;
+    const [id] = state.orbit.splice(k, 1);
+    writeSave(state);
+    showOrbit();
+    banner(id);
+    const hit = useItem(id, me, rivals);
+    if (BOOSTS[id]) zisch(myRacer);
+    else if (id === 'distraction-satellite') for (const r of rivals) r.el.classList.add('blur');
+    else if (id === 'takeaway-satellite') {
+      for (const r of hit) flash(r.el, 'shake');
+      comic('KNATTER!', $('track'));
+      sfx('sputter');
+    } else {
+      for (const r of hit) { // one hit after another, as in his sketch
+        await shot(myRacer, r.el.firstChild, id, 'cyan');
+        comic('BUMM!', r.el.firstChild);
+        flash(r.el, 'shake');
+      }
+    }
+  }
+  showOrbit();
+
   let streak = 0;
   for (const [i, id] of ids.entries()) {
     $('finish').classList.toggle('near', i >= RACE_LEN - 3);
-    const word = pack.words.find((w) => w.id === id);
-    const correct = await askRiddle(word);
-    if (correct) me.dist++;
-    for (const r of racers.slice(1)) if (Math.random() < rivalP(r.dist, me.dist)) r.dist++;
+    let word = pack.words.find((w) => w.id === id), text, salvage = false, thing = null;
+    if (i === wreckAt) {
+      thing = ahead(me, WRECK);
+      salvage = await wreckChoice();
+      if (salvage) {
+        word = salvageWord(pack.words, state.words) || word;
+        text = word.riddles[word.riddles.length - 1].de; // its highest riddle level
+      }
+    }
+    const isBox = BOX_AT.includes(i);
+    if (isBox) thing = ahead(me, MYSTERY_BOX);
+
+    itemsAllowed(true);
+    const correct = await askRiddle(word, text);
+    itemsAllowed(false);
+    const out = afterRiddle(run, correct, salvage);
+    for (const r of rivals) r.el.classList.remove('blur');
     streak = correct ? streak + 1 : 0;
     await wait(450); // let the effect sound finish before German speech (SPEC §16)
+
+    // His answer always shows in full first; a rival's hit then knocks him back.
+    const end = me.dist;
+    me.dist = out.pre;
     draw(racers);
+    if (out.moved === 2) zisch(myRacer);
+    if (salvage && correct) { banner('fuel-boost'); zisch(myRacer); }
+    if (salvage && !correct) knatter(me);
+    if (thing) {
+      thing.classList.add(isBox && correct ? 'open' : 'drift');
+      setTimeout(() => thing.remove(), 1300);
+    }
+    if (isBox && correct) {
+      const item = boxItem(itemPool(state.unlocks), place(me.dist, rivals.map((r) => r.dist)));
+      if (state.orbit.length < ORBIT_MAX) {
+        state.orbit.push(item);
+        showOrbit(state.orbit.length - 1);
+        banner(item, ui.newItem.replace('{name}', ui.items[item].name));
+      } else {
+        state.balance += BOX_FULL_REWARD;
+        banner(null, ui.orbitFull.replace('{n}', BOX_FULL_REWARD));
+        comic('KLING!', $('track'));
+      }
+      writeSave(state);
+      sfx('plink');
+    }
+    if (out.hit) {
+      out.hit.el.querySelector('.warn')?.remove();
+      await shot(out.hit.el.firstChild, myRacer, Math.random() < 0.5 ? 'asteroid' : 'rapid-missile-shooter', out.hit.color);
+      knatter(me);
+      me.dist = end;
+      draw(racers);
+    }
+    if (out.warn) out.warn.el.firstChild.insertAdjacentHTML('beforeend', `<div class="warn">${WARNING}</div>`);
     if (streak && streak % 3 === 0) comic('SUPER!', $('track'));
     if (speakAt.has(i)) await funkspruch(word); // it speaks the answer itself
     else await say(word.spoken);
@@ -179,30 +268,107 @@ async function race() {
   // Race over: the rockets fly over the finish line in finishing order (ties: his first), then Results.
   for (const r of [...racers].sort((x, y) => y.dist - x.dist || (y === me) - (x === me))) {
     r.el.firstChild.style.left = '115%';
-    surge(r.el.firstChild);
+    flash(r.el.firstChild);
     await wait(450);
   }
   await wait(1000);
   state.racesToday = countRace(state.racesToday, today);
   writeSave(state);
-  results(place(me.dist, racers.slice(1).map((r) => r.dist)));
+  results(place(me.dist, rivals.map((r) => r.dist)));
 }
 
-// Nose at 13% at the start, on the finish line (90%) after 12 steps; further steps stay on the line.
+// SPEC §5: up to 3 items circling his rocket. In a race they're buttons (tap → use); in the Hangar the
+// 3 slots are pictures, empty ones shown as dashed rings.
+function orbitEl(tap, fresh) {
+  const o = document.createElement('div');
+  o.className = 'orbit';
+  const n = tap ? state.orbit.length : ORBIT_MAX;
+  for (let k = 0; k < n; k++) {
+    const id = state.orbit[k], slot = document.createElement('div'), el = document.createElement(tap ? 'button' : 'div');
+    slot.className = 'slot';
+    slot.style.setProperty('--a', (360 / n) * k + 'deg');
+    if (id) {
+      el.innerHTML = itemSVG(id);
+      el.setAttribute('aria-label', ui.items[id].name);
+      if (k === fresh) el.className = 'new';
+      if (tap) el.onclick = () => tap(k);
+    } else el.className = 'empty';
+    slot.append(el);
+    o.append(slot);
+  }
+  return o;
+}
+
+// The mystery box or the Wreck, in his lane one step ahead of him.
+function ahead(racer, svg) {
+  const el = Object.assign(document.createElement('div'), { className: 'ahead', innerHTML: svg });
+  el.style.left = pos(racer.dist + 1) + '%';
+  racer.el.append(el);
+  return el;
+}
+
+function wreckChoice() {
+  $('wreck-art').innerHTML = WRECK;
+  $('wreck').hidden = false;
+  return new Promise((r) => {
+    const pick = (salvage) => () => { $('wreck').hidden = true; r(salvage); };
+    $('fly-past').onclick = pick(false);
+    $('salvage').onclick = pick(true);
+  });
+}
+
+// An asteroid or missile (his drawings) flying from one rocket to another on the track.
+function shot(from, to, id, color) {
+  const t = $('track').getBoundingClientRect();
+  const at = (e) => {
+    const r = e.getBoundingClientRect();
+    return `translate(${r.left - t.left + r.width / 2 - 30}px, ${r.top - t.top + r.height / 2 - 30}px)`;
+  };
+  const el = Object.assign(document.createElement('div'), { className: 'shot', innerHTML: itemSVG(id, color) });
+  $('track').append(el);
+  sfx('whoosh');
+  const done = () => el.remove();
+  return el.animate([{ transform: at(from) }, { transform: at(to) }], { duration: 700, easing: 'ease-in' }).finished.then(done, done);
+}
+
+function zisch(el) {
+  comic('ZISCH!', el);
+  flash(el, 'boost');
+  sfx('whoosh');
+}
+
+function knatter(racer) {
+  comic('KNATTER!', racer.el.firstChild);
+  flash(racer.el, 'shake');
+  sfx('sputter');
+}
+
+let bannerTimer;
+function banner(id, text = ui.items[id].use) {
+  $('banner-art').innerHTML = id ? itemSVG(id) : '';
+  $('banner-art').hidden = !id;
+  $('banner-text').textContent = text;
+  $('banner').hidden = false;
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => { $('banner').hidden = true; }, 3000);
+}
+
+// Nose at 18% at the start (room for his orbit), on the finish line (90%) after 12 steps; further steps stay on the line.
+const pos = (dist) => 18 + (72 * Math.min(dist, RACE_LEN)) / RACE_LEN;
+
 // A rocket that moved gets a burst of flame while it glides forward.
 function draw(racers) {
   for (const r of racers) {
-    const el = r.el.firstChild;
-    el.style.left = 13 + (77 * Math.min(r.dist, RACE_LEN)) / RACE_LEN + '%';
-    if (r.dist !== r.shown) surge(el);
+    r.el.firstChild.style.left = pos(r.dist) + '%';
+    if (r.dist !== r.shown) flash(r.el.firstChild);
     r.shown = r.dist;
   }
 }
 
-function surge(el) {
-  el.classList.remove('surge');
-  void el.offsetWidth; // restart the animation if it moves twice in a row
-  el.classList.add('surge');
+function flash(el, cls = 'surge') {
+  el.classList.remove(cls);
+  void el.offsetWidth; // restart the animation if it happens twice in a row
+  el.classList.add(cls);
 }
 
 function results(p) {
@@ -275,8 +441,8 @@ function comic(word, parent) {
 }
 
 // Resolves on the tap with whether it was right; the race then moves the rockets and speaks the answer.
-function askRiddle(word) {
-  const text = riddleFor(word, state.words[word.id]).de;
+// text: the Wreck's harder riddle replaces the usual one.
+function askRiddle(word, text = riddleFor(word, state.words[word.id]).de) {
   showRiddleText(text);
   $('replay').onclick = () => say(text);
   say(text);

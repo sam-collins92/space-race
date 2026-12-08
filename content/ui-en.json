@@ -21,5 +21,45 @@
   "sayIt": "Say it!",
   "hearBoth": "Hear both again",
   "sayAloud": "Say it out loud! 🗣️",
-  "hearWord": "Hear the word again"
+  "hearWord": "Hear the word again",
+  "items": {
+    "rocket-booster": {
+      "name": "Rocket booster",
+      "use": "Rocket booster! Next answer counts double."
+    },
+    "triple-boosters": {
+      "name": "Triple boosters",
+      "use": "Triple boosters! Next 3 answers count double."
+    },
+    "double-boosters": {
+      "name": "Double boosters",
+      "use": "Double boosters! Next 2 answers count double."
+    },
+    "asteroid": {
+      "name": "Asteroid",
+      "use": "Asteroid! A rival skips its next move."
+    },
+    "distraction-satellite": {
+      "name": "Distraction satellite",
+      "use": "Distraction satellite! All rivals skip their next move."
+    },
+    "rapid-missile-shooter": {
+      "name": "Rapid missile shooter",
+      "use": "Rapid missile shooter! Rivals ahead skip their next move."
+    },
+    "takeaway-satellite": {
+      "name": "Takeaway satellite",
+      "use": "Takeaway satellite! All rivals skip their next 2 moves."
+    },
+    "fuel-boost": {
+      "name": "Fuel boost",
+      "use": "Fuel boost! +3 steps."
+    }
+  },
+  "newItem": "New item: {name}!",
+  "orbitFull": "Your orbit is full! +{n} Sterntaler",
+  "wreckTitle": "Das Wrack!",
+  "wreckAsk": "Fly past or salvage?",
+  "flyPast": "Fly past",
+  "salvage": "Salvage"
 }

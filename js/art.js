@@ -155,3 +155,66 @@ export const SCENES = [
   scene(`${planet(900, 260, 200, '#FFB000', 0.85)}<path d="M700 200Q900 150 1000 190M710 250Q900 205 1000 245" fill="none" stroke="#FF3EA5" stroke-width="6"/>
     ${planet(520, 50, 24, '#2DE2E6')}${planet(300, 230, 14, '#2DE2E6')}`),
 ];
+
+// ---- Items (SPEC §15): his drawings from art/items/ as glowing line art; code-drawn ones when a file is missing ----
+const ITEM_ART = {
+  'rocket-booster': `<path d="M40 22Q50 6 60 22V70H40ZM40 40H60"/><path d="M40 70L34 80H66L60 70M44 80Q50 96 56 80"/>`,
+  'double-boosters': [30, 70].map((x) => `<path d="M${x - 9} 30Q${x} 14 ${x + 9} 30V72H${x - 9}ZM${x - 4} 82Q${x} 94 ${x + 4} 82"/>`).join('') + '<path d="M39 50H61"/>',
+  'triple-boosters': [22, 50, 78].map((x) => `<path d="M${x - 8} 30Q${x} 14 ${x + 8} 30V72H${x - 8}ZM${x - 4} 82Q${x} 94 ${x + 4} 82"/>`).join('') + '<path d="M30 50H42M58 50H70"/>',
+  asteroid: `<path d="M18 52Q16 30 38 26Q56 12 74 28Q92 40 84 60Q80 82 56 80Q28 86 18 52Z"/><circle cx="40" cy="46" r="7"/><circle cx="62" cy="60" r="8"/><circle cx="60" cy="36" r="4"/>`,
+  'distraction-satellite': `<path d="M40 42H60V62H40ZM40 52H28M60 52H72M8 42H28V62H8ZM72 42H92V62H72ZM50 42V30M40 24Q50 34 60 24"/><path d="M18 20Q24 14 30 20M70 20Q76 14 82 20M26 80Q32 74 38 80M62 80Q68 74 74 80"/>`,
+  'rapid-missile-shooter': `<path d="M30 70L66 26L82 18L76 36L40 78ZM58 36L66 44M50 46L58 54"/><path d="M30 70L22 66L18 84L36 80L34 74M34 74L44 94"/>`,
+  'takeaway-satellite': `<path d="M38 14H62V36H38ZM38 25H24M62 25H76M14 16H24V34H14ZM76 16H86V34H76ZM50 36V64"/><path d="M50 64L34 70V86M50 64L66 70V86M34 86L42 80M66 86L58 80"/>`,
+  'fuel-boost': `<path d="M30 30H70V88H30ZM40 30V22H60V30M45 22V14H55V22"/><path d="M53 42L42 60H52L47 78L62 54H52L57 42Z"/>`,
+};
+export const ITEM_IDS = Object.keys(ITEM_ART);
+// Each uploaded drawing → [x, y, w, h] of the drawn part, then the photo's full size.
+const drawnItems = new Map();
+
+// His photos have lots of empty paper around the drawing: crop to the pencil lines so the item fills its circle.
+export function addItemDrawing(id, img) {
+  const W = img.width, H = img.height;
+  drawnItems.set(id, [0, 0, W, H, W, H]); // uncropped, in case the canvas fails
+  const k = Math.min(1, 200 / Math.max(W, H)), c = document.createElement('canvas');
+  const w = (c.width = Math.round(W * k)), h = (c.height = Math.round(H * k));
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let i = 0; i < w * h; i++) {
+    if (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2] >= 384) continue; // same pencil test as the rocket fill
+    const x = i % w, y = (i - x) / w;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  if (x1 > x0 && y1 > y0) drawnItems.set(id, [x0 / k, y0 / k, (x1 - x0 + 1) / k, (y1 - y0 + 1) / k, W, H]);
+}
+
+export function itemSVG(id, color = 'cyan') {
+  const d = drawnItems.get(id);
+  const body = d
+    ? `<svg x="4" y="4" width="92" height="92" viewBox="${d.slice(0, 4).join(' ')}"><image href="art/items/${id}.png" width="${d[4]}" height="${d[5]}"/></svg>`
+    : `<g fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ITEM_ART[id]}</g>`;
+  return `<svg class="item-art" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#glow-${color})">${body}</g></svg>`;
+}
+
+// Mystery box (SPEC §6): an amber crate with a big question mark.
+export const MYSTERY_BOX = `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="10" y="10" width="80" height="80" rx="12" fill="#FFB000"/><rect x="10" y="10" width="80" height="80" rx="12" fill="url(#ht)"/>
+  <path d="M10 30H90" fill="none"/><path d="M36 50Q36 38 50 38Q64 38 64 50Q64 58 52 62V68" fill="none" stroke-width="9"/>
+  <circle cx="52" cy="80" r="4" fill="${INK}"/>
+</svg>`;
+
+// The Wreck (SPEC §7): a broken, tilted rocket hull with loose bolts.
+export const WRECK = `<svg viewBox="0 0 200 200" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="rotate(-35 100 100)">
+    <path d="M100 20C130 44 134 90 130 140L118 128L108 146L96 130L84 148L70 134C66 90 70 44 100 20Z" fill="#8A7BA8"/>
+    <path d="M100 20C130 44 134 90 130 140L118 128L108 146L96 130L84 148L70 134C66 90 70 44 100 20Z" fill="url(#ht)"/>
+    <circle cx="100" cy="70" r="14" fill="#2DE2E6"/><path d="M92 64L106 78M96 84L104 92" fill="none"/>
+    <path d="M70 110L46 140L66 136ZM130 112L148 132" fill="#FF3EA5"/>
+  </g>
+  <g fill="#FFB000"><circle cx="40" cy="60" r="6"/><circle cx="164" cy="150" r="5"/><path d="M150 40L160 52L148 56Z"/></g>
+</svg>`;
+
+// ⚠️ marker on a rival about to fire (SPEC §4): a shape, so colour is not the only signal.
+export const WARNING = `<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6L94 84H6Z" fill="#FFB000" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M50 32V56" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="70" r="6" fill="${INK}"/></svg>`;
