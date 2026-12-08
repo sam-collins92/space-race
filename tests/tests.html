@@ -18,8 +18,8 @@
     import { loadJSON, checkContent } from '../js/content.js';
     import { pickVoice } from '../js/voice.js';
     import { VERSION } from '../js/version.js';
-    import { answer, riddleFor, composeRace, pickChoices, speakingSlots, addDays, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
-    import { loadSave, writeSave, freshSave, SAVE_KEY } from '../js/save.js';
+    import { answer, riddleFor, composeRace, pickChoices, speakingSlots, addDays, progressReport, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
+    import { loadSave, writeSave, freshSave, SAVE_KEY, resetProgress, hashPin } from '../js/save.js';
     import { interior, CONSTELLATIONS } from '../js/art.js';
     import { rivalP, place, canRace, countRace, myRocket, pickRivals, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
       BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
@@ -353,6 +353,26 @@
     check('Save: storage errors never crash', loadSave(throwing).version === 1 && writeSave(s1, throwing) === false);
 
     const ui = await loadJSON('../content/ui-en.json').catch(() => null);
+    // ---- Parent area (SPEC §17–18) ----
+    const h1 = await hashPin('1234');
+    check('PIN: stored as a hash, never as the digits', /^[0-9a-f]{64}$/.test(h1) && !h1.includes('1234') && h1 === await hashPin('1234') && h1 !== await hashPin('1235'));
+    check('Reset: erases Sterntaler, unlocks, items, words and stars; keeps PIN and settings', (() => {
+      const s = { ...freshSave(), pin: h1, settings: { racesPerDay: 1, speechRate: 1 }, rocket: 'rocket-2', briefingSeen: true, balance: 99,
+        lastInterest: { date: T, amount: 5 }, unlocks: ['double-boosters'], orbit: ['asteroid'], racesPlayed: 7, words: { 'de-rot': at(5, true) } };
+      const r = resetProgress(s);
+      return r.pin === h1 && r.settings.racesPerDay === 1 && r.settings.speechRate === 1 && r.balance === 0 && !r.unlocks.length
+        && !r.orbit.length && !Object.keys(r.words).length && r.lastInterest === null && r.racesPlayed === 0 && r.version === 1;
+    })());
+    check('Settings: races per day 1 blocks the 2nd race', !canRace(countRace({ date: null, count: 0 }, T), 1, T));
+    check('Save: an older save without races played still loads', loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify({ version: 1, words: {} }) })).racesPlayed === 0);
+    if (pack) {
+      const ws = pack.words.slice(0, 14), prog = {};
+      ws.forEach((w, i) => { prog[w.id] = { ...at(1 + (i % 5), i === 13), timesWrong: i }; });
+      const r = progressReport(ws, prog);
+      check('Report: words per box, mastered, and the 10 most-missed (most first)',
+        r.mastered === 1 && r.boxes.join() === '3,3,3,2,2' && r.missed.length === 10 && r.missed[0] === ws[13] && r.missed[9] === ws[4]);
+    }
+
     check('UI text file loads', !!ui);
 
     const sw = await fetch('../sw.js').then((r) => r.text());

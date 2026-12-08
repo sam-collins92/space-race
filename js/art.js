@@ -329,6 +329,11 @@ export const ICONS = {
   dock: icon(`${ht(`<path d="M8 92V50A42 42 0 0 1 92 50V92H76V52A26 26 0 0 0 24 52V92Z" fill="#FF3EA5"/>`)}
     <path d="M50 34C60 44 60 60 58 74H42C40 60 40 44 50 34Z" fill="#2DE2E6"/><path d="M44 74L50 88L56 74Z" fill="#FFB000"/>
     <path d="M4 92H96" fill="none"/>`),
+  // Parent area (SPEC §18): a gear, a cross for Cancel, and the PIN keypad's delete key.
+  gear: icon(`${[0, 45, 90, 135].map((a) => `<rect x="41" y="4" width="18" height="92" rx="4" fill="#8A9BD0" transform="rotate(${a} 50 50)"/>`).join('')}
+    ${ht(`<circle cx="50" cy="50" r="32" fill="#8A9BD0"/>`)}<circle cx="50" cy="50" r="13" fill="#0B1433"/>`),
+  cross: icon(`<path d="M22 22L78 78M78 22L22 78" fill="none" stroke-width="24"/><path d="M22 22L78 78M78 22L22 78" fill="none" stroke="#FF3EA5" stroke-width="12"/>`),
+  del: icon(`${ht(`<path d="M6 50L32 18H94V82H32Z" fill="#2A3A70"/>`)}<path d="M50 36L76 64M76 36L50 64" fill="none" stroke="#FF3EA5" stroke-width="9"/>`),
 };
 
 // Place medals (owner feedback: drawn, not emoji). The number is on the medal, so colour is not the only signal.
