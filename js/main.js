@@ -17,7 +17,12 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 
-const state = loadSave();
+// Owner request: "?sternbild-test" in the address opens the star map with pretend progress, so it can be
+// checked without weeks of play. Everything lives in memory only: his real save is never read or written.
+const TEST = new URLSearchParams(location.search).has('sternbild-test');
+const store = TEST ? { data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; } } : localStorage;
+const state = loadSave(store);
+const save = () => writeSave(state, store);
 let ui, pack, drawings = [], mine;
 const say = (text) => speak(text, state.settings.speechRate);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -87,6 +92,12 @@ async function start() {
   await Promise.race([voiceReady(), wait(1500)]);
   voiceNote();
   voiceReady().then(voiceNote);
+  if (TEST) {
+    state.briefingSeen = true;
+    pack.words.forEach((w, i) => { if (i % 3 !== 2) state.words[w.id] = { box: 5, mastered: true, due: '2099-01-01', timesWrong: 0, lastWrong: null }; });
+    $('test-note').hidden = false;
+    return sternbild();
+  }
   if (state.briefingSeen) showHangar();
   else briefing();
 }
@@ -145,7 +156,7 @@ async function briefing() {
     }
   }
   state.briefingSeen = true;
-  writeSave(state);
+  save();
   showHangar();
 }
 
@@ -157,7 +168,7 @@ function chooseScreen() {
     b.innerHTML = rocketSVG(id, 'cyan');
     b.onclick = () => {
       mine = state.rocket = id;
-      writeSave(state);
+      save();
       for (const c of cards) c.classList.toggle('picked', c === b);
       $('choose-msg').textContent = ui.rocketPicked;
       flash(b, 'boost');
@@ -241,7 +252,7 @@ async function race() {
   async function useOrbit(k) {
     if (!itemsOn) return;
     const [id] = state.orbit.splice(k, 1);
-    writeSave(state);
+    save();
     showOrbit();
     banner(id);
     const hit = useItem(id, me, rivals);
@@ -320,7 +331,7 @@ async function race() {
         banner(null, ui.orbitFull.replace('{n}', BOX_FULL_REWARD));
         comic('KLING!', $('track'));
       }
-      writeSave(state);
+      save();
       sfx('plink');
     }
     if (out.warn) out.warn.el.firstChild.insertAdjacentHTML('beforeend', `<div class="warn">${WARNING}</div>`);
@@ -340,7 +351,7 @@ async function race() {
   const p = place(me.dist, rivals.map((r) => r.dist));
   state.racesToday = countRace(state.racesToday, today);
   const pay = payRace(state, p, today);
-  writeSave(state);
+  save();
   results(p, pay, newStars);
 }
 
@@ -484,7 +495,7 @@ function shopScreen(msg = '') {
     b.disabled = state.balance < price;
     b.onclick = () => {
       if (!buy(state, id)) return;
-      writeSave(state);
+      save();
       sfx('plink');
       shopScreen(ui.boughtMsg.replace('{name}', ui.items[id].name));
       comic('KLING!', $('shop'));
@@ -501,7 +512,7 @@ function shopScreen(msg = '') {
 // Lines join mastered words of the same theme into constellations.
 function sternbild() {
   const n = pack.words.length, cols = 10, rows = Math.ceil(n / cols);
-  const nudge = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 0.3; // between -0.3 and 0.3 of a cell, same every time
+  const nudge = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 0.2; // between -0.2 and 0.2 of a cell, same every time
   const at = pack.words.map((w, i) => {
     const row = Math.floor(i / cols), col = row % 2 ? cols - 1 - (i % cols) : i % cols;
     return [((col + 0.5 + nudge(i)) / cols) * 100, ((row + 0.5 + nudge(i + 99)) / rows) * 100];
@@ -560,7 +571,7 @@ async function funkspruch(word) {
     const both = async () => { await hear(); await playBlob(rec); };
     await both();
     state.balance += SPEAK_REWARD;
-    writeSave(state);
+    save();
     comic('KLING!', $('funk'));
     sfx('plink');
     $('funk-again').onclick = async () => {
@@ -615,7 +626,7 @@ function askRiddle(word, text = riddleFor(word, state.words[word.id]).de) {
         box.className = 'done';
         const correct = w === word;
         state.words[word.id] = answer(state.words[word.id], correct, isoDate());
-        writeSave(state);
+        save();
         if (!correct) b.classList.add('wobble');
         box.querySelector(`[data-id="${word.id}"]`).classList.add('right');
         sfx(correct ? 'chime' : 'low');
