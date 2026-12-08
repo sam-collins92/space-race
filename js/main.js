@@ -6,7 +6,7 @@ import { loadSave, writeSave } from './save.js';
 import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
   BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, payRace, buy, PRICES, SHOP_ITEMS, interestOn } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING,
-  COIN, VAULT, COUNTER, STAR, ICONS } from './art.js';
+  COIN, VAULT, COUNTER, STAR, ICONS, medal } from './art.js';
 import { sfx, unlockAudio, playBlob } from './sound.js';
 import { record, micOff } from './mic.js';
 
@@ -46,6 +46,7 @@ const loadItems = () => Promise.all(ITEM_IDS.map((id) => new Promise((r) => {
 async function start() {
   $('version').textContent = 'v' + VERSION;
   document.body.insertAdjacentHTML('beforeend', DEFS);
+  for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = ICONS[el.dataset.icon];
   try {
     ui = await loadJSON('content/ui-en.json');
   } catch {
@@ -78,7 +79,7 @@ async function start() {
   $('shop-btn').onclick = () => shopScreen();
   $('stars-btn').onclick = sternbild;
   for (const el of document.querySelectorAll('.coin-slot')) el.innerHTML = COIN;
-  for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = ICONS[el.dataset.icon];
+  $('quit').onclick = askQuit;
   $('vault').innerHTML = VAULT;
   $('counter').innerHTML = COUNTER;
 
@@ -166,6 +167,27 @@ function chooseScreen() {
   show('choose');
 }
 
+// SPEC §3 (owner request): quitting abandons the race for good; it doesn't count towards the daily limit.
+// Answers already given were saved as he went, so they still count for learning.
+let raceToken = null, pause = null;
+function askQuit() {
+  let resume;
+  pause = new Promise((r) => (resume = r));
+  $('quit-ask').hidden = false;
+  const close = (quit) => () => {
+    $('quit-ask').hidden = true;
+    if (quit) {
+      raceToken = null; // before resuming, so the race stops at once
+      speechSynthesis.cancel();
+      showHangar();
+    }
+    pause = null;
+    resume();
+  };
+  $('keep-racing').onclick = close(false);
+  $('quit-race').onclick = close(true);
+}
+
 async function race() {
   const today = isoDate();
   if (!canRace(state.racesToday, state.settings.racesPerDay, today)) return;
@@ -182,6 +204,15 @@ async function race() {
   const [me, ...rivals] = racers;
   const run = { racers, n: 0, lastHit: -Infinity };
   const myRacer = me.el.firstChild;
+  // Owner request: he can quit mid-race. Every pause in the race goes through go(), which holds while
+  // "Quit this race?" is open and never returns once he has quit, so an abandoned race does nothing more.
+  const token = (raceToken = {});
+  const go = async (p) => {
+    const v = await p;
+    while (pause) await pause;
+    return raceToken === token ? v : new Promise(() => {});
+  };
+  $('quit').hidden = false;
   $('planets').innerHTML = SCENES[Math.floor(Math.random() * SCENES.length)];
   $('lanes').replaceChildren(rivals[0].el, me.el, rivals[1].el); // his lane in the middle, so his orbit fits on the track
   len = RACE_LEN;
@@ -189,7 +220,7 @@ async function race() {
   let right = 0;
   const score = () => {
     const p = place(me.dist, rivals.map((r) => r.dist));
-    $('score-place').textContent = ['🥇', '🥈', '🥉'][p - 1] + ' ' + ui.placeShort[p - 1];
+    $('score-place').innerHTML = `<span class="ico">${medal(p)}</span> ${ui.placeShort[p - 1]}`;
     $('score-right').innerHTML = `<span class="ico">${STAR}</span> ${right} / ${RACE_LEN}`;
   };
   score();
@@ -234,7 +265,7 @@ async function race() {
     let word = pack.words.find((w) => w.id === id), text, salvage = false, thing = null;
     if (i === wreckAt) {
       thing = ahead(me, WRECK);
-      salvage = await wreckChoice();
+      salvage = await go(wreckChoice());
       if (salvage) {
         word = salvageWord(pack.words, state.words) || word;
         text = word.riddles[word.riddles.length - 1].de; // its highest riddle level
@@ -245,7 +276,7 @@ async function race() {
 
     itemsAllowed(true);
     const wasMastered = state.words[word.id]?.mastered;
-    const correct = await askRiddle(word, text);
+    const correct = await go(askRiddle(word, text));
     if (!wasMastered && state.words[word.id].mastered) newStars.push(word);
     itemsAllowed(false);
     const out = afterRiddle(run, correct, salvage);
@@ -254,18 +285,18 @@ async function race() {
     right += correct;
     score();
     len = trackLen(len, racers.map((r) => r.dist), RACE_LEN - run.n);
-    await wait(450); // let the effect sound finish before German speech (SPEC §16)
+    await go(wait(450)); // let the effect sound finish before German speech (SPEC §16)
 
     // A rival's hit lands first; his answer shows after it, so a correct answer always ends with him moving forward.
     if (out.hit) {
       out.hit.el.querySelector('.warn')?.remove();
-      await shot(out.hit.el.firstChild, myRacer, Math.random() < 0.5 ? 'asteroid' : 'rapid-missile-shooter', out.hit.color);
+      await go(shot(out.hit.el.firstChild, myRacer, Math.random() < 0.5 ? 'asteroid' : 'rapid-missile-shooter', out.hit.color));
       knatter(me);
       const end = me.dist;
       me.dist = out.pre;
       draw([me]);
       me.dist = end;
-      await wait(900);
+      await go(wait(900));
     }
     draw(racers);
     if (out.moved === 2) zisch(myRacer);
@@ -291,10 +322,11 @@ async function race() {
     }
     if (out.warn) out.warn.el.firstChild.insertAdjacentHTML('beforeend', `<div class="warn">${WARNING}</div>`);
     if (streak && streak % 3 === 0) comic('SUPER!', $('track'));
-    if (speakAt.has(i)) await funkspruch(word); // it speaks the answer itself
-    else await say(word.spoken);
-    await wait(900);
+    if (speakAt.has(i)) await go(funkspruch(word)); // it speaks the answer itself
+    else await go(say(word.spoken));
+    await go(wait(900));
   }
+  $('quit').hidden = true; // the race is won or lost now; nothing left to quit
   // Race over: the rockets fly over the finish line in finishing order (ties: his first), then Results.
   for (const r of [...racers].sort((x, y) => y.dist - x.dist || (y === me) - (x === me))) {
     r.el.firstChild.style.left = '115%';
@@ -405,11 +437,12 @@ function flash(el, cls = 'surge') {
 }
 
 function results(p, { earned, interest }, stars) {
-  $('medal').textContent = ['🥇', '🥈', '🥉'][p - 1];
+  $('medal').innerHTML = medal(p);
   $('place').textContent = ui.places[p - 1];
   $('result-rocket').innerHTML = rocketSVG(mine, 'cyan');
   $('earned').textContent = ui.earned.replace('{n}', earned);
-  $('interest-win').textContent = ui.interestWin.replace('{n}', interest);
+  $('interest-win').innerHTML = `<span class="ico">${ICONS.bank}</span>`;
+  $('interest-win').append(ui.interestWin.replace('{n}', interest));
   $('interest-win').hidden = !interest;
   $('new-stars').innerHTML = `${ui.newStars} ${stars.map((w) => `<span class="ico">${STAR}</span>${w.emoji}`).join(' ')}`; // emoji come from the reviewed content file
   $('new-stars').hidden = !stars.length;

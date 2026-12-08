@@ -311,7 +311,22 @@ export const ICONS = {
   charge: icon(`${ht(`<rect x="8" y="26" width="76" height="48" rx="8" fill="#2A3A70"/>`)}<rect x="84" y="40" width="10" height="20" rx="3" fill="#2A3A70"/>
     <rect x="16" y="34" width="24" height="32" rx="3" fill="#2DE2E6"/><path d="M60 30L46 52H58L52 70L70 46H58L64 30Z" fill="#FFB000"/>`),
   star: STAR,
+  // Say it out loud: a face in profile with sound coming out of its mouth.
+  speak: icon(`${ht(`<path d="M44 92V74Q20 76 22 56L12 50L22 40Q20 8 52 8Q80 8 80 40Q80 64 62 72V92Z" fill="#2DE2E6"/>`)}
+    <circle cx="44" cy="32" r="5" fill="${INK}"/><path d="M86 52Q94 60 86 68M92 42Q104 60 92 78" fill="none" stroke="#FFB000" stroke-width="7"/>`),
+  // Turn sideways: an iPad standing up, an arrow round to lying down.
+  rotate: icon(`${ht(`<rect x="12" y="8" width="40" height="62" rx="6" fill="#2A3A70"/>`)}
+    ${ht(`<rect x="34" y="70" width="62" height="26" rx="5" fill="#2DE2E6"/>`)}
+    <path d="M60 22A30 30 0 0 1 84 50" fill="none" stroke="#FFB000" stroke-width="8"/><path d="M74 50L96 50L85 64Z" fill="#FFB000"/>`),
   dock: icon(`${ht(`<path d="M8 92V50A42 42 0 0 1 92 50V92H76V52A26 26 0 0 0 24 52V92Z" fill="#FF3EA5"/>`)}
     <path d="M50 34C60 44 60 60 58 74H42C40 60 40 44 50 34Z" fill="#2DE2E6"/><path d="M44 74L50 88L56 74Z" fill="#FFB000"/>
     <path d="M4 92H96" fill="none"/>`),
 };
+
+// Place medals (owner feedback: drawn, not emoji). The number is on the medal, so colour is not the only signal.
+const MEDAL_FILL = ['#FFB000', '#C9D3F0', '#D9824A'];
+export const medal = (p) => `<svg class="icon" viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 1.5}" stroke-linejoin="round">
+  <path d="M16 2H44L58 40H34ZM84 2H56L42 40H66Z" fill="#FF3EA5"/>
+  ${ht(`<circle cx="50" cy="64" r="32" fill="${MEDAL_FILL[p - 1]}"/>`)}<circle cx="50" cy="64" r="22" fill="none" stroke-width="3"/>
+  <text x="50" y="78" text-anchor="middle" font-size="38" font-weight="900" font-family="system-ui, sans-serif" fill="${INK}" stroke="none">${p}</text>
+</svg>`;

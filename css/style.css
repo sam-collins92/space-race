@@ -526,3 +526,17 @@ button.big { display: inline-flex; align-items: center; justify-content: center;
 .ico svg { width: 100%; height: 100%; overflow: visible; }
 button.round { display: inline-flex; align-items: center; justify-content: center; }
 button.round .ico { width: 56px; height: 56px; }
+
+/* Quit race (owner request): out of the way in the corner of the riddle area; it asks before quitting. */
+#quit {
+  position: absolute;
+  left: calc(24px + env(safe-area-inset-left));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  font-size: 22px;
+  padding: 0 24px;
+}
+/* Room for the Quit button below the pictures, so it never overlaps them on a smaller iPad. */
+#riddle { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+.medal { width: 150px; height: 150px; }
+#rotate .ico { width: 2.4em; height: 2.4em; margin-right: 0.4em; }
+.medal svg { width: 100%; height: 100%; }

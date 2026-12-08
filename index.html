@@ -59,6 +59,7 @@
         <button id="replay" class="round"><span class="ico" data-icon="speaker"></span></button>
       </div>
       <div id="choices"></div>
+      <button id="quit" class="big alt"><span class="ico" data-icon="home"></span> <span data-ui="quit"></span></button>
     </div>
   </section>
   <section id="results" class="screen" hidden>
@@ -97,7 +98,7 @@
       <div class="funk-act">
         <button id="funk-mic" class="big"><span aria-hidden="true">🎙️</span> <span data-ui="sayIt"></span></button>
         <div id="funk-ring" class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/></svg><span id="funk-count"></span></div>
-        <p id="funk-aloud" class="sub" data-ui="sayAloud"></p>
+        <p id="funk-aloud" class="sub"><span class="ico" data-icon="speak"></span> <span data-ui="sayAloud"></span></p>
         <button id="funk-replay" class="round"><span class="ico" data-icon="speaker"></span></button>
       </div>
       <div id="funk-done" class="row">
@@ -117,7 +118,17 @@
       </div>
     </div>
   </section>
+  <section id="quit-ask" class="overlay" hidden>
+    <div class="funk-card">
+      <p class="funk-word" data-ui="quitAsk"></p>
+      <p class="sub" data-ui="quitNote"></p>
+      <div class="row">
+        <button id="keep-racing" class="big"><span class="ico" data-icon="race"></span> <span data-ui="keepRacing"></span></button>
+        <button id="quit-race" class="big alt"><span class="ico" data-icon="home"></span> <span data-ui="quit"></span></button>
+      </div>
+    </div>
+  </section>
   <div id="bubble" hidden></div>
-  <div id="rotate"><span data-ui="rotate"></span></div>
+  <div id="rotate"><span class="ico" data-icon="rotate"></span> <span data-ui="rotate"></span></div>
 </body>
 </html>
