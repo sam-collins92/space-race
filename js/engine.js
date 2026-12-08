@@ -104,3 +104,13 @@ export function pickChoices(word, words, progress) {
   }
   return shuffle([word, ...picked]);
 }
+
+// SPEC §18 progress report: mastered words, words in each box, and the 10 most-missed words.
+export function progressReport(words, progress) {
+  const met = words.filter((w) => progress[w.id]);
+  return {
+    mastered: met.filter((w) => progress[w.id].mastered).length,
+    boxes: [1, 2, 3, 4, 5].map((b) => met.filter((w) => !progress[w.id].mastered && progress[w.id].box === b).length),
+    missed: met.filter((w) => progress[w.id].timesWrong).sort((a, b) => progress[b.id].timesWrong - progress[a.id].timesWrong).slice(0, 10),
+  };
+}

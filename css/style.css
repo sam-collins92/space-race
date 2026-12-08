@@ -110,14 +110,19 @@ button.big.alt { font-size: 26px; color: var(--text); background: #1E2A55; borde
 
 .riddle-row { display: flex; align-items: center; gap: 24px; max-width: 100%; }
 
-#riddle-text { margin: 0; font-size: 40px; font-weight: 700; line-height: 1.5; }
+#riddle-text { margin: 0; font-size: 40px; font-weight: 700; line-height: 1; text-align: center; }
+#riddle.long #riddle-text { font-size: 32px; }
+#riddle.long button.pic { width: 150px; height: 150px; font-size: 92px; }
 
+/* Each word is a full 88px touch target (SPEC §15), however short it is. */
 button.word {
+  min-width: 88px;
+  min-height: 88px;
   font: inherit;
   color: inherit;
   background: none;
   border: 0;
-  padding: 4px 6px;
+  padding: 0 6px;
   border-radius: 12px;
 }
 button.word:active { background: #1E2A55; }
@@ -548,3 +553,52 @@ button.round .ico { width: 56px; height: 56px; }
 .medal { width: 150px; height: 150px; }
 #rotate .ico { width: 2.4em; height: 2.4em; margin-right: 0.4em; }
 .medal svg { width: 100%; height: 100%; }
+
+/* ---- Parent area (SPEC §18) ---- */
+#parent-btn {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right));
+  top: calc(16px + env(safe-area-inset-top));
+  font-size: 20px;
+  padding: 0 20px;
+}
+.pin-wrap { display: flex; align-items: center; gap: 64px; }
+.pin-text { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 460px; text-align: center; }
+.pin-dots { margin: 0; font-size: 44px; letter-spacing: 12px; color: var(--cyan); }
+.pin-msg { margin: 0; min-height: 36px; font-size: 28px; font-weight: 800; color: var(--amber); }
+/* The PIN keypad: chunky console keys with the shared ink outline and halftone dots. */
+.keypad { display: grid; grid-template-columns: repeat(3, 100px); gap: 16px; padding: 20px; background: #141F48; border: 4px solid #2A3A70; border-radius: 28px; }
+button.key {
+  width: 100px;
+  height: 100px;
+  font: inherit;
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--text);
+  background: radial-gradient(circle, #05081A55 1.8px, transparent 2.2px) 0 0 / 8px 8px, #2A3A70;
+  border: 4px solid #05081A;
+  border-radius: 22px;
+  box-shadow: 0 0 0 3px var(--cyan);
+}
+button.key:active { transform: scale(0.94); background-color: #1E2A55; }
+button.key[data-k="0"] { grid-column: 2; }
+button.key svg { width: 60px; height: 60px; }
+
+#parent { justify-content: flex-start; overflow-y: auto; padding: calc(16px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left)); font-size: 22px; }
+.parent-cols { display: flex; gap: 48px; width: 100%; max-width: 1200px; }
+.parent-col { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.parent-col p, .parent-col h3 { margin: 0; }
+.parent-col h2 { margin: 8px 0 0; font-size: 26px; color: var(--cyan); }
+.parent-col .note { text-align: left; }
+.seg { display: flex; flex-wrap: wrap; gap: 12px; }
+/* Picked: a ✓, thicker border and filled background, so colour is not the only signal. */
+button.opt { min-width: 88px; min-height: 88px; padding: 0 20px; font: inherit; font-size: 26px; font-weight: 700; color: var(--text); background: #1E2A55; border: 3px solid #2A3A70; border-radius: 20px; }
+button.opt.picked { color: var(--night); background: var(--cyan); border: 5px solid var(--text); }
+button.opt.picked::before { content: '✓ '; }
+.boxes { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.missed { margin: 0; padding-left: 1.4em; columns: 2; column-gap: 32px; }
+.missed li { margin: 4px 0; break-inside: avoid; }
+.miss-emoji { font-size: 28px; }
+.miss-n { opacity: 0.75; }
+.ok-msg { color: var(--cyan); font-weight: 800; }
+.reset-word { width: 320px; height: 88px; font: inherit; font-size: 36px; font-weight: 800; text-align: center; color: var(--night); background: var(--text); border: 4px solid var(--cyan); border-radius: 20px; }

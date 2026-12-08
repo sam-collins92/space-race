@@ -30,7 +30,43 @@
     <p id="status" class="sub"></p>
     <p id="voice-note" class="note"></p>
     <span id="version"></span>
+    <button id="parent-btn" class="big alt"><span class="ico" data-icon="gear"></span> <span data-ui="parents"></span></button>
   </main>
+  <section id="pin" class="screen" hidden>
+    <div class="pin-wrap">
+      <div class="pin-text">
+        <p id="pin-title" class="sub"></p>
+        <p id="pin-dots" class="pin-dots" aria-hidden="true"></p>
+        <p id="pin-msg" class="pin-msg" role="alert"></p>
+        <p id="pin-note" class="note"></p>
+        <button id="pin-back" class="big alt"><span class="ico" data-icon="home"></span> <span data-ui="hangar"></span></button>
+      </div>
+      <div id="keypad" class="keypad"></div>
+    </div>
+  </section>
+  <section id="parent" class="screen" hidden>
+    <div class="parent-cols">
+      <div class="parent-col">
+        <h2 data-ui="racesPerDay"></h2>
+        <div id="set-races" class="seg"></div>
+        <h2 data-ui="speechSpeed"></h2>
+        <div id="set-speech" class="seg"></div>
+        <h2 data-ui="wordPacks"></h2>
+        <p id="packs"></p>
+        <h2 data-ui="reset"></h2>
+        <p data-ui="resetNote"></p>
+        <button id="reset-btn" class="big alt"><span class="ico" data-icon="again"></span> <span data-ui="reset"></span></button>
+        <p id="reset-done" class="ok-msg" data-ui="resetDone" hidden></p>
+      </div>
+      <div class="parent-col">
+        <h2 data-ui="report"></h2>
+        <div id="report"></div>
+        <p class="note" data-ui="storedNote"></p>
+        <p class="note" data-ui="voiceHelp"></p>
+        <button class="big alt home"><span class="ico" data-icon="home"></span> <span data-ui="hangar"></span></button>
+      </div>
+    </div>
+  </section>
   <section id="start" class="screen" hidden>
     <button id="start-btn" class="big"><span class="ico" data-icon="race"></span> <span data-ui="startGame"></span></button>
   </section>
@@ -129,6 +165,16 @@
       <div class="row">
         <button id="keep-racing" class="big"><span class="ico" data-icon="race"></span> <span data-ui="keepRacing"></span></button>
         <button id="quit-race" class="big alt"><span class="ico" data-icon="home"></span> <span data-ui="quit"></span></button>
+      </div>
+    </div>
+  </section>
+  <section id="reset-ask" class="overlay" hidden>
+    <div class="funk-card">
+      <p id="reset-q" class="funk-word"></p>
+      <input id="reset-word" class="reset-word" hidden autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+      <div class="row">
+        <button id="reset-no" class="big alt"><span class="ico" data-icon="cross"></span> <span data-ui="cancel"></span></button>
+        <button id="reset-yes" class="big"><span class="ico" data-icon="again"></span> <span id="reset-yes-label"></span></button>
       </div>
     </div>
   </section>

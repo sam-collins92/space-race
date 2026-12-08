@@ -1,8 +1,8 @@
 import { VERSION } from './version.js';
 import { loadJSON } from './content.js';
 import { speak, germanVoice, voiceReady, hasSpoken, unlockSpeech } from './voice.js';
-import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, RACE_LEN } from './engine.js';
-import { loadSave, writeSave } from './save.js';
+import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, progressReport, RACE_LEN } from './engine.js';
+import { loadSave, writeSave, resetProgress, hashPin } from './save.js';
 import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
   BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, payRace, buy, PRICES, SHOP_ITEMS, interestOn } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING,
@@ -87,6 +87,18 @@ async function start() {
   $('quit').onclick = askQuit;
   $('vault').innerHTML = VAULT;
   $('counter').innerHTML = COUNTER;
+  $('parent-btn').onclick = parentLock;
+  $('pin-back').onclick = showHangar;
+  $('reset-btn').onclick = askReset;
+  $('keypad').replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 'del'].map((k) => {
+    const b = Object.assign(document.createElement('button'), { className: 'key' });
+    b.dataset.k = k;
+    if (k === 'del') {
+      b.innerHTML = ICONS.del;
+      b.setAttribute('aria-label', ui.deleteDigit);
+    } else b.textContent = k;
+    return b;
+  }));
 
   // Don't keep him waiting long for a slow voice; the briefing speaks each line as soon as the voice is there.
   await Promise.race([voiceReady(), wait(1500)]);
@@ -98,6 +110,7 @@ async function start() {
     $('test-note').hidden = false;
     return sternbild();
   }
+  if (!state.pin) await pinSetup(); // SPEC §3: first launch starts with the parent's PIN
   if (state.briefingSeen) showHangar();
   else briefing();
 }
@@ -350,6 +363,7 @@ async function race() {
   await wait(1000);
   const p = place(me.dist, rivals.map((r) => r.dist));
   state.racesToday = countRace(state.racesToday, today);
+  state.racesPlayed++;
   const pay = payRace(state, p, today);
   save();
   results(p, pay, newStars);
@@ -546,6 +560,98 @@ function sternbild() {
   show('sternbild');
 }
 
+// ---- Parent area (SPEC §18) ----
+
+// One 4-digit entry on the keypad; resolves with the digits once the 4th is typed.
+function typePin(title, msg = '') {
+  $('pin-title').textContent = title;
+  $('pin-msg').textContent = msg;
+  show('pin');
+  let pin = '';
+  const dots = () => { $('pin-dots').textContent = '●'.repeat(pin.length) + '○'.repeat(4 - pin.length); };
+  dots();
+  return new Promise((resolve) => {
+    for (const b of $('keypad').children) b.onclick = () => {
+      pin = b.dataset.k === 'del' ? pin.slice(0, -1) : (pin + b.dataset.k).slice(0, 4);
+      $('pin-msg').textContent = '';
+      dots();
+      if (pin.length === 4) resolve(pin);
+    };
+  });
+}
+
+// Entered twice so a slip of the finger can't lock the parent out.
+async function pinSetup() {
+  $('pin-back').hidden = true;
+  $('pin-note').textContent = ui.pinWarn;
+  for (let msg = ''; ; msg = ui.pinMismatch) {
+    const pin = await typePin(ui.pinChoose, msg);
+    if (pin === await typePin(ui.pinRepeat)) {
+      state.pin = await hashPin(pin);
+      save();
+      return;
+    }
+  }
+}
+
+// No lockout after wrong tries (SPEC §18). Leaving with the Hangar button simply abandons this wait.
+async function parentLock() {
+  $('pin-back').hidden = false;
+  $('pin-note').textContent = '';
+  for (let msg = ''; ; msg = ui.wrongPin) {
+    if (await hashPin(await typePin(ui.pinEnter, msg)) === state.pin) return parentScreen();
+  }
+}
+
+function parentScreen(resetDone = false) {
+  const options = (el, list, current, set) => el.replaceChildren(...list.map(([value, label]) => {
+    const b = Object.assign(document.createElement('button'), { className: 'opt' + (value === current ? ' picked' : ''), textContent: label });
+    b.onclick = () => { set(value); save(); parentScreen(); };
+    return b;
+  }));
+  options($('set-races'), [...[1, 2, 3, 4, 5].map((n) => [n, String(n)]), [null, ui.unlimited]], state.settings.racesPerDay,
+    (v) => { state.settings.racesPerDay = v; });
+  options($('set-speech'), [[0.8, ui.slow], [1, ui.normal]], state.settings.speechRate, (v) => { state.settings.speechRate = v; });
+  $('packs').textContent = ui.packLine.replace('{p}', pack.pack).replace('{n}', pack.words.length);
+  const { mastered, boxes, missed } = progressReport(pack.words, state.words);
+  // Words, emoji and articles come from the reviewed content file.
+  $('report').innerHTML = `<p><span class="ico">${STAR}</span> ${ui.repMastered.replace('{n}', mastered)}</p>
+    <p class="boxes">${boxes.map((n, i) => `<span>${ui.repBox.replace('{b}', i + 1).replace('{n}', n)}</span>`).join('')}</p>
+    <p>${ui.repRaces.replace('{n}', state.racesPlayed)}</p>
+    <h3>${ui.repMissed}</h3>
+    ${missed.length ? `<ol class="missed">${missed.map((w) => `<li><span class="miss-emoji">${w.emoji}</span>
+      <span lang="de">${w.article ? `<span class="art ${w.article}">${w.article}</span> ` : ''}${w.word}</span>
+      <span class="miss-n">${ui.repWrong.replace('{n}', state.words[w.id].timesWrong)}</span></li>`).join('')}</ol>` : `<p>${ui.repNoMissed}</p>`}`;
+  $('reset-done').hidden = !resetDone;
+  show('parent');
+}
+
+// Two confirmations (SPEC §18): "Are you sure?", then typing RESET.
+function askReset() {
+  const step = (two) => {
+    $('reset-q').textContent = two ? ui.resetType : ui.resetSure;
+    $('reset-word').hidden = !two;
+    $('reset-yes-label').textContent = two ? ui.reset : ui.resetYes;
+    $('reset-yes').disabled = two;
+  };
+  step(false);
+  $('reset-word').value = '';
+  $('reset-ask').hidden = false;
+  $('reset-word').oninput = () => { $('reset-yes').disabled = $('reset-word').value.trim() !== ui.resetWord; };
+  $('reset-no').onclick = () => { $('reset-ask').hidden = true; };
+  $('reset-yes').onclick = () => {
+    if ($('reset-word').hidden) {
+      step(true);
+      $('reset-word').focus(); // inside the tap, so the iPad keyboard opens
+      return;
+    }
+    Object.assign(state, resetProgress(state));
+    save();
+    $('reset-ask').hidden = true;
+    parentScreen(true);
+  };
+}
+
 // SPEC §12. Required: the only way on is Weiter, which appears once the step is done.
 async function funkspruch(word) {
   const hear = () => say(word.spoken);
@@ -640,6 +746,9 @@ function askRiddle(word, text = riddleFor(word, state.words[word.id]).de) {
 // SPEC §11: every word is tappable; hint words (not taught words) also show their English for 3 seconds.
 function showRiddleText(text) {
   const taught = new Set(pack.words.map((w) => w.word.toLowerCase()));
+  // 88px-tall word buttons (SPEC §15) make a long riddle 3 lines tall: smaller text (still over 28px) and
+  // pictures (still over 88px) keep everything on the smallest iPad screen.
+  $('riddle').classList.toggle('long', text.length > 60);
   $('riddle-text').replaceChildren(...text.split(' ').flatMap((token, i) => {
     const b = document.createElement('button');
     b.className = 'word';
