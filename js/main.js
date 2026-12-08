@@ -4,8 +4,9 @@ import { speak, germanVoice, voiceReady, hasSpoken } from './voice.js';
 import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, RACE_LEN } from './engine.js';
 import { loadSave, writeSave } from './save.js';
 import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
-  BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS } from './race.js';
-import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING } from './art.js';
+  BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, payRace, buy, PRICES, SHOP_ITEMS, interestOn } from './race.js';
+import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING,
+  COIN, VAULT, COUNTER, STAR } from './art.js';
 import { sfx, unlockAudio, playBlob } from './sound.js';
 import { record, micOff } from './mic.js';
 
@@ -72,6 +73,13 @@ async function start() {
   $('choose-btn').onclick = chooseScreen;
   $('choose-back').onclick = showHangar;
   $('to-hangar').onclick = showHangar;
+  for (const b of document.querySelectorAll('.home')) b.onclick = showHangar;
+  $('bank-btn').onclick = bankScreen;
+  $('shop-btn').onclick = () => shopScreen();
+  $('stars-btn').onclick = sternbild;
+  for (const el of document.querySelectorAll('.coin-slot')) el.innerHTML = COIN;
+  $('vault').innerHTML = VAULT;
+  $('counter').innerHTML = COUNTER;
 
   // Don't keep him waiting long for a slow voice; the briefing speaks each line as soon as the voice is there.
   await Promise.race([voiceReady(), wait(1500)]);
@@ -83,7 +91,13 @@ async function start() {
 
 function voiceNote() { $('voice-note').textContent = germanVoice() ? '' : ui.noGermanVoice; }
 
+function showBalance() {
+  for (const el of document.querySelectorAll('.balance-n')) el.textContent = state.balance;
+  for (const el of document.querySelectorAll('.balance')) el.setAttribute('aria-label', `${state.balance} ${ui.balance}`);
+}
+
 function showHangar() {
+  showBalance();
   $('my-rocket').innerHTML = rocketSVG(mine, 'cyan');
   $('my-rocket').append(orbitEl());
   const ok = canRace(state.racesToday, state.settings.racesPerDay, isoDate());
@@ -213,6 +227,7 @@ async function race() {
   showOrbit();
 
   let streak = 0;
+  const newStars = [];
   for (const [i, id] of ids.entries()) {
     $('finish').classList.toggle('near', i >= RACE_LEN - 3);
     let word = pack.words.find((w) => w.id === id), text, salvage = false, thing = null;
@@ -228,7 +243,9 @@ async function race() {
     if (isBox) thing = ahead(me, MYSTERY_BOX);
 
     itemsAllowed(true);
+    const wasMastered = state.words[word.id]?.mastered;
     const correct = await askRiddle(word, text);
+    if (!wasMastered && state.words[word.id].mastered) newStars.push(word);
     itemsAllowed(false);
     const out = afterRiddle(run, correct, salvage);
     for (const r of rivals) r.el.classList.remove('blur');
@@ -284,9 +301,11 @@ async function race() {
     await wait(450);
   }
   await wait(1000);
+  const p = place(me.dist, rivals.map((r) => r.dist));
   state.racesToday = countRace(state.racesToday, today);
+  const pay = payRace(state, p, today);
   writeSave(state);
-  results(place(me.dist, rivals.map((r) => r.dist)));
+  results(p, pay, newStars);
 }
 
 // SPEC §5: up to 3 items circling his rocket. In a race they're buttons (tap → use); in the Hangar the
@@ -384,12 +403,100 @@ function flash(el, cls = 'surge') {
   el.classList.add(cls);
 }
 
-function results(p) {
+function results(p, { earned, interest }, stars) {
   $('medal').textContent = ['🥇', '🥈', '🥉'][p - 1];
   $('place').textContent = ui.places[p - 1];
   $('result-rocket').innerHTML = rocketSVG(mine, 'cyan');
+  $('earned').textContent = ui.earned.replace('{n}', earned);
+  $('interest-win').textContent = ui.interestWin.replace('{n}', interest);
+  $('interest-win').hidden = !interest;
+  $('new-stars').textContent = `${ui.newStars} ${stars.map((w) => '⭐' + w.emoji).join(' ')}`;
+  $('new-stars').hidden = !stars.length;
   show('results');
   sfx('chime');
+  setTimeout(() => { comic('KLING!', $('results')); sfx('plink'); }, 700);
+}
+
+// SPEC §3/§8: all his Sterntaler live here; today's interest is shown once paid, or what a race today would pay.
+function bankScreen() {
+  showBalance();
+  const paid = state.lastInterest?.date === isoDate();
+  $('bank-today').textContent = paid
+    ? ui.interestPaid.replace('{n}', state.lastInterest.amount)
+    : ui.interestNext.replace('{n}', interestOn(state.balance));
+  show('bank');
+}
+
+function shopScreen(msg = '') {
+  showBalance();
+  $('shop-msg').textContent = msg;
+  $('wares').replaceChildren(...SHOP_ITEMS.map((id) => {
+    const card = document.createElement('div'), price = PRICES[id], owned = state.unlocks.includes(id);
+    card.className = 'ware';
+    card.innerHTML = `<div class="ware-art">${itemSVG(id)}</div><p class="ware-name"></p><p class="price">${COIN} ${price}</p>`;
+    card.querySelector('.ware-name').textContent = ui.items[id].name;
+    if (owned) {
+      card.classList.add('owned');
+      card.append(Object.assign(document.createElement('p'), { className: 'got', textContent: ui.unlocked }));
+      return card;
+    }
+    const b = document.createElement('button');
+    b.className = 'big';
+    b.innerHTML = '<span aria-hidden="true">🛒</span> <span></span>';
+    b.lastChild.textContent = ui.buy;
+    b.disabled = state.balance < price;
+    b.onclick = () => {
+      if (!buy(state, id)) return;
+      writeSave(state);
+      sfx('plink');
+      shopScreen(ui.boughtMsg.replace('{name}', ui.items[id].name));
+      comic('KLING!', $('shop'));
+    };
+    card.append(b);
+    if (b.disabled) card.append(Object.assign(document.createElement('p'), { className: 'need', textContent: ui.needMore.replace('{n}', price - state.balance) }));
+    return card;
+  }));
+  show('shop');
+}
+
+// SPEC §3: one star per mastered word, always at the same place in the sky: a grid in pack order, snaking
+// row by row so a theme's words sit side by side, each nudged a fixed amount so it looks like a sky.
+// Lines join mastered words of the same theme into constellations.
+function sternbild() {
+  const n = pack.words.length, cols = 10, rows = Math.ceil(n / cols);
+  const nudge = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 0.3; // between -0.3 and 0.3 of a cell, same every time
+  const at = pack.words.map((w, i) => {
+    const row = Math.floor(i / cols), col = row % 2 ? cols - 1 - (i % cols) : i % cols;
+    return [((col + 0.5 + nudge(i)) / cols) * 100, ((row + 0.5 + nudge(i + 99)) / rows) * 100];
+  });
+  const lit = pack.words.map((w, i) => [w, at[i]]).filter(([w]) => state.words[w.id]?.mastered);
+  // Each line runs from a star to the previous lit star of the same theme.
+  let svg = '';
+  for (let k = 1; k < lit.length; k++) {
+    if (lit[k][0].theme !== lit[k - 1][0].theme) continue;
+    const [[x1, y1], [x2, y2]] = [lit[k - 1][1], lit[k][1]];
+    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }
+  $('sky').innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>`;
+  $('sky').append(...lit.map(([w, [x, y]]) => {
+    const b = document.createElement('button');
+    b.className = 'star';
+    b.innerHTML = STAR;
+    b.setAttribute('aria-label', w.word);
+    Object.assign(b.style, { left: x + '%', top: y + '%' });
+    b.onclick = () => {
+      for (const s of $('sky').querySelectorAll('.star')) s.classList.toggle('picked', s === b);
+      $('star-word').innerHTML = `<span class="star-emoji">${w.emoji}</span> <span class="art ${w.article}"></span><span class="noun"></span>`;
+      $('star-word').querySelector('.art').textContent = w.article;
+      $('star-word').querySelector('.art').hidden = !w.article;
+      $('star-word').querySelector('.noun').textContent = ' ' + w.word;
+      say(w.spoken);
+    };
+    return b;
+  }));
+  $('star-count').textContent = `⭐ ${lit.length} / ${n}`;
+  $('star-word').textContent = lit.length ? '' : ui.noStars;
+  show('sternbild');
 }
 
 // SPEC §12. Required: the only way on is Weiter, which appears once the step is done.

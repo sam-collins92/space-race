@@ -235,3 +235,33 @@ export const WRECK = `<svg viewBox="0 0 200 200" aria-hidden="true" stroke="${IN
 // ⚠️ marker on a rival about to fire (SPEC §4): a shape, so colour is not the only signal.
 export const WARNING = `<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6L94 84H6Z" fill="#FFB000" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
   <path d="M50 32V56" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="70" r="6" fill="${INK}"/></svg>`;
+
+// ---- Economy (SPEC §15): Sterntaler coin, Sternenbank vault, Shop counter ----
+const starPath = (cx, cy, r) => 'M' + [...Array(10)].map((_, i) => {
+  const a = (Math.PI / 5) * i - Math.PI / 2, d = i % 2 ? r * 0.45 : r;
+  return `${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`;
+}).join('L') + 'Z';
+const coin = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFB000"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ht)"/>
+  <path d="${starPath(cx, cy, r * 0.6)}" fill="#FFE08A" stroke-width="${W * 0.6}"/>`;
+export const COIN = `<svg class="coin" viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 2}" stroke-linejoin="round">${coin(50, 50, 44)}</svg>`;
+
+// A round vault door, open, with glowing coins piled in front.
+export const VAULT = `<svg viewBox="0 0 300 220" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="40" y="10" width="220" height="190" rx="18" fill="#1E2A55"/><rect x="40" y="10" width="220" height="190" rx="18" fill="url(#ht)"/>
+  <circle cx="150" cy="100" r="76" fill="#0B1433"/><ellipse cx="150" cy="100" rx="60" ry="64" fill="#FFB000" fill-opacity="0.25" stroke="none"/>
+  <path d="M226 100A76 76 0 0 1 150 176L176 196A96 96 0 0 0 258 120Z" fill="#2DE2E6"/><path d="M226 100A76 76 0 0 1 150 176L176 196A96 96 0 0 0 258 120Z" fill="url(#ht)"/>
+  <circle cx="226" cy="158" r="12" fill="#FF3EA5"/><path d="M216 158H236M226 148V168" fill="none"/>
+  ${[[110, 180, 22], [150, 186, 24], [190, 182, 20], [130, 150, 20], [172, 152, 21], [152, 120, 19]].map(([x, y, r]) => coin(x, y, r)).join('')}
+</svg>`;
+
+// A shop counter with a striped awning.
+export const COUNTER = `<svg viewBox="0 0 600 120" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round">
+  ${[0, 1, 2, 3, 4, 5].map((i) => {
+    const d = `M${10 + i * 97} 10H${107 + i * 97}V50Q${58 + i * 97} 72 ${10 + i * 97} 50Z`;
+    return `<path d="${d}" fill="${i % 2 ? '#2DE2E6' : '#FF3EA5'}"/><path d="${d}" fill="url(#ht)"/>`;
+  }).join('')}
+</svg>`;
+
+// ---- Progress (SPEC §15): star icon for the Sternbild ----
+export const STAR = `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 1.5}" stroke-linejoin="round">
+  <path d="${starPath(50, 52, 44)}" fill="#FFB000"/><path d="${starPath(50, 52, 44)}" fill="url(#ht)"/></svg>`;

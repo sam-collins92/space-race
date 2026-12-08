@@ -66,5 +66,20 @@
     "1st",
     "2nd",
     "3rd"
-  ]
+  ],
+  "balance": "Sterntaler in the Sternenbank",
+  "bank": "Sternenbank",
+  "sternbild": "Sternbild",
+  "shop": "Shop",
+  "bankExplain": "The bank pays you 10% each day you race!",
+  "interestPaid": "Today's interest: +{n} Sterntaler ✓",
+  "interestNext": "Race today and the bank pays you +{n} Sterntaler!",
+  "earned": "+{n} Sterntaler",
+  "interestWin": "+{n} Sterntaler interest from the Sternenbank! 🏦",
+  "newStars": "New stars:",
+  "buy": "Buy",
+  "unlocked": "Unlocked ✓",
+  "needMore": "Save {n} more",
+  "boughtMsg": "{name} unlocked! Now it can come out of mystery boxes.",
+  "noStars": "Every word you master lights up a star. Keep racing!"
 }

@@ -9,6 +9,34 @@ export const CATCH_UP_GAP = 2;
 
 // Economy (SPEC §8): starting values, to be tuned after testing.
 export const SPEAK_REWARD = 1; // Sterntaler per Funkspruch recording
+export const BOX_FULL_REWARD = 5; // Sterntaler from a mystery box when the orbit is full
+export const RACE_PAY = [30, 20, 10]; // Sterntaler for 1st, 2nd, 3rd place
+export const INTEREST = 0.1; // of the balance, paid when the day's first race finishes
+export const INTEREST_CAP = 50; // most interest in one day
+export const PRICES = { 'double-boosters': 150, 'rapid-missile-shooter': 300, 'takeaway-satellite': 500 };
+
+export const interestOn = (balance) => Math.min(INTEREST_CAP, Math.floor(balance * INTEREST));
+
+// SPEC §8, at the end of a race. Interest is on the savings he raced in with (so not on the first day),
+// once per calendar day; nothing is ever deducted. lastInterest = { date, amount } of the last payment.
+export function payRace(state, myPlace, today) {
+  let interest = 0;
+  if (state.lastInterest?.date !== today) {
+    interest = interestOn(state.balance);
+    state.lastInterest = { date: today, amount: interest };
+  }
+  const earned = RACE_PAY[myPlace - 1];
+  state.balance += interest + earned;
+  return { earned, interest };
+}
+
+// False (and nothing changes) if it's already his or he can't afford it, so the balance never goes below 0.
+export function buy(state, id) {
+  if (state.unlocks.includes(id) || state.balance < PRICES[id]) return false;
+  state.balance -= PRICES[id];
+  state.unlocks.push(id);
+  return true;
+}
 
 export function rivalP(rival, me) {
   if (rival - me >= CATCH_UP_GAP) return RIVAL_P_AHEAD;
@@ -44,7 +72,6 @@ export const FIRE_GAP = 3; // riddles that must pass since the last hit before a
 export const LAST_HIT = 10; // no hit lands after this riddle
 export const ORBIT_MAX = 3;
 export const BOX_AT = [3, 7, 11]; // riddles 4, 8 and 12 (counted from 0)
-export const BOX_FULL_REWARD = 5; // Sterntaler when the orbit is full
 export const CATCH_UP_ITEM = 0.7; // chance of a helpful item type in last or first place
 export const WRECK_CHANCE = 0.5;
 export const WRECK_AT = [1, 2, 4, 5, 6, 8, 9, 10]; // riddles 2, 3, 5, 6, 7, 9, 10, 11

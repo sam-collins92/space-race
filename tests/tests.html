@@ -22,7 +22,8 @@
     import { loadSave, writeSave, freshSave, SAVE_KEY } from '../js/save.js';
     import { interior } from '../js/art.js';
     import { rivalP, place, canRace, countRace, myRocket, pickRivals, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
-      BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP } from '../js/race.js';
+      BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
+      payRace, buy, interestOn, PRICES, RACE_PAY, INTEREST_CAP } from '../js/race.js';
 
     const results = [];
     const check = (name, ok, detail = '') => results.push({ name, ok, detail });
@@ -295,6 +296,38 @@
     check('Fill: the inside of a closed outline is filled, the outside is not', box(0)[15 * 30 + 15] === 1 && box(0)[2 * 30 + 2] === 0);
     check('Fill: a small pencil gap is closed', box(3)[15 * 30 + 15] === 1);
     check('Fill: a big gap leaves the drawing hollow instead of leaking', box(8).every((v, i) => !v || [5, 24].includes(i % 30) || [5, 24].includes(Math.floor(i / 30))));
+
+    // ---- Economy (SPEC §8) ----
+    const wallet = (balance, lastInterest = null) => ({ ...freshSave(), balance, lastInterest });
+    check('Economy: race pays 30 / 20 / 10', [1, 2, 3].every((p) => payRace(wallet(0), p, T).earned === RACE_PAY[p - 1]) && RACE_PAY.join() === '30,20,10');
+    check('Economy: interest is 10% rounded down', interestOn(99) === 9 && interestOn(9) === 0 && interestOn(250) === 25);
+    check('Economy: interest is capped at ' + INTEREST_CAP + ' a day', interestOn(500) === 50 && interestOn(100000) === 50);
+    check('Economy: first race of the day pays interest on the savings he raced in with', (() => {
+      const s = wallet(200, { date: '2026-12-30', amount: 0 }); const r = payRace(s, 1, T);
+      return r.interest === 20 && s.balance === 250 && s.lastInterest.date === T && s.lastInterest.amount === 20;
+    })());
+    check('Economy: interest only once per day', (() => {
+      const s = wallet(200); payRace(s, 1, T); const r = payRace(s, 3, T);
+      return r.interest === 0 && s.balance === 200 + 20 + 30 + 10 && s.lastInterest.amount === 20;
+    })());
+    check('Economy: days without a race pay nothing (no catching up)', (() => {
+      const s = wallet(200, { date: '2026-12-20', amount: 0 }); return payRace(s, 3, T).interest === 20;
+    })());
+    check('Economy: first day ever, empty bank: no interest', payRace(wallet(0), 1, T).interest === 0);
+    check('Economy: buying lowers the balance and unlocks', (() => {
+      const s = wallet(160); return buy(s, 'double-boosters') && s.balance === 10 && s.unlocks.includes('double-boosters');
+    })());
+    check('Economy: can\'t buy what he can\'t afford, balance never below 0', (() => {
+      const s = wallet(299); const ok = buy(s, 'rapid-missile-shooter');
+      const t = wallet(300); return !ok && s.balance === 299 && !s.unlocks.length && buy(t, 'rapid-missile-shooter') && t.balance === 0;
+    })());
+    check('Economy: an item can only be bought once', (() => {
+      const s = wallet(1000); buy(s, 'takeaway-satellite'); return !buy(s, 'takeaway-satellite') && s.balance === 500 && s.unlocks.length === 1;
+    })());
+    check('Economy: shop prices 150 / 300 / 500, one per shop item', SHOP_ITEMS.map((id) => PRICES[id]).join() === '150,300,500');
+    check('Economy: a bought item enters the mystery-box pool', (() => {
+      const s = wallet(150); buy(s, 'double-boosters'); return itemPool(s.unlocks).includes('double-boosters');
+    })());
 
     // ---- Saving (SPEC §17), on a fake store so the real save is never touched ----
     const fakeStore = (init = {}) => ({ data: { ...init }, getItem(k) { return k in this.data ? this.data[k] : null; }, setItem(k, v) { this.data[k] = String(v); } });
