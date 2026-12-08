@@ -87,23 +87,24 @@ export function useItem(id, me, rivals) {
 export const mayWarn = (rival, me, n, lastHit) =>
   rival.dist < me.dist && !rival.fired && n - lastHit >= FIRE_GAP && n + 1 <= LAST_HIT && Math.random() < FIRE_CHANCE;
 
-// One answered riddle, in order: his move (in full, boosted or not), the Wreck's result, a warned hit,
-// the rivals' moves, then perhaps a new warning for the next riddle.
+// One answered riddle, in order: a warned hit, his move (in full, boosted or not), the Wreck's result,
+// the rivals' moves, then perhaps a new warning. The hit comes first so a correct answer always ends with him moving forward.
+// pre = his distance after the hit and before his move, so the game can show the two apart.
 // race = { racers: [me, rival, rival], n, lastHit }.
 export function afterRiddle(race, correct, salvage = false) {
   const [me, ...rivals] = race.racers;
   race.n++;
-  const moved = correct ? (me.boost ? 2 : 1) : 0;
-  if (correct && me.boost) me.boost--;
-  me.dist += moved;
-  if (salvage) me.dist = correct ? me.dist + FUEL : Math.max(0, me.dist - 1);
-  const pre = me.dist; // where he is before any hit, so the game can show his move in full first
   const hit = rivals.find((r) => r.warn);
   if (hit) {
     hit.warn = false;
     me.dist = Math.max(0, me.dist - 1);
     race.lastHit = race.n;
   }
+  const pre = me.dist;
+  const moved = correct ? (me.boost ? 2 : 1) : 0;
+  if (correct && me.boost) me.boost--;
+  me.dist += moved;
+  if (salvage) me.dist = correct ? me.dist + FUEL : Math.max(0, me.dist - 1);
   for (const r of rivals) {
     if (r.skip) r.skip--;
     else if (Math.random() < rivalP(r.dist, me.dist)) r.dist++;
@@ -113,6 +114,10 @@ export function afterRiddle(race, correct, salvage = false) {
   if (warn) warn.warn = warn.fired = true;
   return { moved, pre, hit, warn };
 }
+
+// Steps the track shows from start to finish line. It stretches when a racer gets ahead of the 12-riddle pace
+// (boosters, Fuel), so every step still shows; it never shrinks, so nobody moves without a reason.
+export const trackLen = (prev, dists, left) => Math.max(prev, ...dists.map((d) => d + left));
 
 // SPEC §7: half the races, at one random allowed riddle. Only on a review word without a Funkspruch,
 // so a new word still appears twice and keeps its Funkspruch. -1 = no Wreck this race.

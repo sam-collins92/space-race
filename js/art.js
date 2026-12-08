@@ -101,9 +101,9 @@ export function interior(dark, w, h, gap) {
   return grow(outside).map((v) => 1 - v);
 }
 
-// Turns a loaded drawing into a fill mask (white inside the outline) for rocketSVG.
-export function addFill(id, img) {
-  fit(id, img);
+// Reads a drawing at most 300 px wide: its pencil pixels, and a picture of its inside in `rgba`
+// (null when nothing is enclosed, so it stays hollow).
+function insideOf(img, rgba) {
   const k = Math.min(1, 300 / Math.max(img.width, img.height));
   const c = document.createElement('canvas');
   const w = (c.width = Math.round(img.width * k)), h = (c.height = Math.round(img.height * k));
@@ -112,11 +112,22 @@ export function addFill(id, img) {
   const px = g.getImageData(0, 0, w, h);
   const dark = new Uint8Array(w * h).map((_, i) => (px.data[i * 4] + px.data[i * 4 + 1] + px.data[i * 4 + 2] < 384 ? 1 : 0));
   const inside = interior(dark, w, h, 3);
-  if (!inside.some((v, i) => v && !dark[i])) return; // nothing enclosed: leave it hollow
-  inside.forEach((v, i) => px.data.set(v ? [255, 255, 255, 255] : [0, 0, 0, 0], i * 4));
-  g.putImageData(px, 0, 0);
+  let url = null;
+  if (inside.some((v, i) => v && !dark[i])) {
+    inside.forEach((v, i) => px.data.set(v ? rgba : [0, 0, 0, 0], i * 4));
+    g.putImageData(px, 0, 0);
+    url = c.toDataURL();
+  }
+  return { dark, w, h, k, url };
+}
+
+// Turns a loaded drawing into a fill mask (white inside the outline) for rocketSVG.
+export function addFill(id, img) {
+  fit(id, img);
+  const { url } = insideOf(img, [255, 255, 255, 255]);
+  if (!url) return;
   document.getElementById('art-defs').insertAdjacentHTML('beforeend',
-    `<mask id="fill-${id}"><image href="${c.toDataURL()}" x="4" y="4" width="92" height="92"/></mask>`);
+    `<mask id="fill-${id}"><image href="${url}" x="4" y="4" width="92" height="92"/></mask>`);
   filled.add(id);
 }
 
@@ -126,7 +137,8 @@ export function rocketSVG(id, color, withFlames = false) {
   const body = CODE[id]
     ? `<g fill="none" stroke="#000" stroke-width="${LINE}" stroke-linejoin="round">${CODE[id]}</g>`
     : `<image href="art/rockets/${id}.png" x="4" y="4" width="92" height="92"/>`;
-  const fill = filled.has(id) ? `<g mask="url(#fill-${id})"><rect width="100" height="100" fill="${COLORS[color]}" fill-opacity="0.18"/>
+  // Night blue first, so nothing behind the rocket shows through its inside.
+  const fill = filled.has(id) ? `<g mask="url(#fill-${id})"><rect width="100" height="100" fill="#0B1433"/><rect width="100" height="100" fill="${COLORS[color]}" fill-opacity="0.18"/>
     <rect width="100" height="100" fill="url(#fine-${color})" fill-opacity="0.6"/></g>` : '';
   return `<svg class="rocket" viewBox="0 0 100 100" aria-hidden="true">${fill}${withFlames ? flames(id, color) : ''}<g filter="url(#glow-${color})">${body}</g></svg>`;
 }
@@ -144,7 +156,9 @@ export const MISSION_CONTROL = `<svg viewBox="0 0 200 200" aria-hidden="true" st
 const scene = (body) => `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="${INK}" stroke-width="${W}">${body}</svg>`;
 const planet = (x, y, r, color, op = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="${op}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ht)"/>`;
 export const SCENES = [
-  scene(`${planet(820, 70, 56, '#FF3EA5')}<ellipse cx="820" cy="74" rx="96" ry="18" fill="none" stroke="#FFB000" stroke-width="6"/>
+  // The ring's back half is drawn behind the planet and its front half in front, so it goes around it.
+  scene(`<path d="M724 74A96 18 0 0 1 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>${planet(820, 70, 56, '#FF3EA5')}
+    <path d="M724 74A96 18 0 0 0 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>
     ${planet(230, 250, 90, '#2DE2E6', 0.55)}${planet(560, 40, 20, '#FFB000')}`),
   // Nebula with a moon and an asteroid belt.
   scene(`<ellipse cx="420" cy="150" rx="380" ry="110" fill="#FF3EA5" fill-opacity="0.12" stroke="none"/>
@@ -152,7 +166,9 @@ export const SCENES = [
     ${planet(140, 60, 40, '#F4F6FF', 0.8)}
     <g fill="#8A7BA8">${[[600, 250, 12], [660, 270, 8], [720, 245, 15], [790, 275, 9], [850, 252, 11], [930, 268, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`),
   // A huge amber gas giant with two cyan moons.
-  scene(`${planet(900, 260, 200, '#FFB000', 0.85)}<path d="M700 200Q900 150 1000 190M710 250Q900 205 1000 245" fill="none" stroke="#FF3EA5" stroke-width="6"/>
+  // Its stripes are clipped to the planet, so they read as bands on its surface, not rings in front of it.
+  scene(`<clipPath id="giant"><circle cx="900" cy="260" r="200"/></clipPath>${planet(900, 260, 200, '#FFB000', 0.85)}
+    <path d="M700 200Q900 150 1100 190M700 250Q900 205 1100 245" fill="none" stroke="#FF3EA5" stroke-width="6" clip-path="url(#giant)"/>
     ${planet(520, 50, 24, '#2DE2E6')}${planet(300, 230, 14, '#2DE2E6')}`),
 ];
 
@@ -168,33 +184,34 @@ const ITEM_ART = {
   'fuel-boost': `<path d="M30 30H70V88H30ZM40 30V22H60V30M45 22V14H55V22"/><path d="M53 42L42 60H52L47 78L62 54H52L57 42Z"/>`,
 };
 export const ITEM_IDS = Object.keys(ITEM_ART);
-// Each uploaded drawing → [x, y, w, h] of the drawn part, then the photo's full size.
+// Each uploaded drawing → { box: [x, y, w, h] of the drawn part, W, H: the photo's size, fill: its inside in night blue }.
 const drawnItems = new Map();
 
 // His photos have lots of empty paper around the drawing: crop to the pencil lines so the item fills its circle.
+// The inside is filled night blue so nothing behind the item shows through.
 export function addItemDrawing(id, img) {
   const W = img.width, H = img.height;
-  drawnItems.set(id, [0, 0, W, H, W, H]); // uncropped, in case the canvas fails
-  const k = Math.min(1, 200 / Math.max(W, H)), c = document.createElement('canvas');
-  const w = (c.width = Math.round(W * k)), h = (c.height = Math.round(H * k));
-  const g = c.getContext('2d');
-  g.drawImage(img, 0, 0, w, h);
-  const d = g.getImageData(0, 0, w, h).data;
+  drawnItems.set(id, { box: [0, 0, W, H], W, H }); // uncropped and hollow, in case the canvas fails
+  const { dark, w, h, k, url } = insideOf(img, [11, 20, 51, 255]);
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
-  for (let i = 0; i < w * h; i++) {
-    if (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2] >= 384) continue; // same pencil test as the rocket fill
+  dark.forEach((v, i) => {
+    if (!v) return;
     const x = i % w, y = (i - x) / w;
     x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-  }
-  if (x1 > x0 && y1 > y0) drawnItems.set(id, [x0 / k, y0 / k, (x1 - x0 + 1) / k, (y1 - y0 + 1) / k, W, H]);
+  });
+  const box = x1 > x0 && y1 > y0 ? [x0 / k, y0 / k, (x1 - x0 + 1) / k, (y1 - y0 + 1) / k] : [0, 0, W, H];
+  drawnItems.set(id, { box, W, H, fill: url });
 }
 
 export function itemSVG(id, color = 'cyan') {
   const d = drawnItems.get(id);
+  const inBox = (href) => `<svg x="4" y="4" width="92" height="92" viewBox="${d.box.join(' ')}"><image href="${href}" width="${d.W}" height="${d.H}"/></svg>`;
+  // The fill stays outside the glow filter, which would turn anything dark into light.
+  const fill = d ? (d.fill ? inBox(d.fill) : '') : `<g fill="#0B1433" stroke="none">${ITEM_ART[id]}</g>`;
   const body = d
-    ? `<svg x="4" y="4" width="92" height="92" viewBox="${d.slice(0, 4).join(' ')}"><image href="art/items/${id}.png" width="${d[4]}" height="${d[5]}"/></svg>`
+    ? inBox(`art/items/${id}.png`)
     : `<g fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ITEM_ART[id]}</g>`;
-  return `<svg class="item-art" viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#glow-${color})">${body}</g></svg>`;
+  return `<svg class="item-art" viewBox="0 0 100 100" aria-hidden="true">${fill}<g filter="url(#glow-${color})">${body}</g></svg>`;
 }
 
 // Mystery box (SPEC §6): an amber crate with a big question mark.

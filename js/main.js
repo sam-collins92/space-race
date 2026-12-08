@@ -3,7 +3,7 @@ import { loadJSON } from './content.js';
 import { speak, germanVoice, voiceReady, hasSpoken } from './voice.js';
 import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, RACE_LEN } from './engine.js';
 import { loadSave, writeSave } from './save.js';
-import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
+import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
   BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING } from './art.js';
 import { sfx, unlockAudio, playBlob } from './sound.js';
@@ -169,7 +169,15 @@ async function race() {
   const myRacer = me.el.firstChild;
   $('planets').innerHTML = SCENES[Math.floor(Math.random() * SCENES.length)];
   $('lanes').replaceChildren(rivals[0].el, me.el, rivals[1].el); // his lane in the middle, so his orbit fits on the track
+  len = RACE_LEN;
   draw(racers);
+  let right = 0;
+  const score = () => {
+    const p = place(me.dist, rivals.map((r) => r.dist));
+    $('score-place').textContent = ['🥇', '🥈', '🥉'][p - 1] + ' ' + ui.placeShort[p - 1];
+    $('score-right').textContent = `⭐ ${right} / ${RACE_LEN}`;
+  };
+  score();
   show('race-screen');
 
   // SPEC §5: items are tapped between riddles, i.e. while a riddle waits for his answer.
@@ -225,11 +233,22 @@ async function race() {
     const out = afterRiddle(run, correct, salvage);
     for (const r of rivals) r.el.classList.remove('blur');
     streak = correct ? streak + 1 : 0;
+    right += correct;
+    score();
+    len = trackLen(len, racers.map((r) => r.dist), RACE_LEN - run.n);
     await wait(450); // let the effect sound finish before German speech (SPEC §16)
 
-    // His answer always shows in full first; a rival's hit then knocks him back.
-    const end = me.dist;
-    me.dist = out.pre;
+    // A rival's hit lands first; his answer shows after it, so a correct answer always ends with him moving forward.
+    if (out.hit) {
+      out.hit.el.querySelector('.warn')?.remove();
+      await shot(out.hit.el.firstChild, myRacer, Math.random() < 0.5 ? 'asteroid' : 'rapid-missile-shooter', out.hit.color);
+      knatter(me);
+      const end = me.dist;
+      me.dist = out.pre;
+      draw([me]);
+      me.dist = end;
+      await wait(900);
+    }
     draw(racers);
     if (out.moved === 2) zisch(myRacer);
     if (salvage && correct) { banner('fuel-boost'); zisch(myRacer); }
@@ -251,13 +270,6 @@ async function race() {
       }
       writeSave(state);
       sfx('plink');
-    }
-    if (out.hit) {
-      out.hit.el.querySelector('.warn')?.remove();
-      await shot(out.hit.el.firstChild, myRacer, Math.random() < 0.5 ? 'asteroid' : 'rapid-missile-shooter', out.hit.color);
-      knatter(me);
-      me.dist = end;
-      draw(racers);
     }
     if (out.warn) out.warn.el.firstChild.insertAdjacentHTML('beforeend', `<div class="warn">${WARNING}</div>`);
     if (streak && streak % 3 === 0) comic('SUPER!', $('track'));
@@ -353,8 +365,9 @@ function banner(id, text = ui.items[id].use) {
   bannerTimer = setTimeout(() => { $('banner').hidden = true; }, 3000);
 }
 
-// Nose at 18% at the start (room for his orbit), on the finish line (90%) after 12 steps; further steps stay on the line.
-const pos = (dist) => 18 + (72 * Math.min(dist, RACE_LEN)) / RACE_LEN;
+// Nose at 18% at the start (room for his orbit), on the finish line (90%) after `len` steps (see trackLen).
+let len = RACE_LEN;
+const pos = (dist) => 18 + (72 * Math.min(dist, len)) / len;
 
 // A rocket that moved gets a burst of flame while it glides forward.
 function draw(racers) {

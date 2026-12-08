@@ -61,5 +61,10 @@
   "wreckTitle": "Das Wrack!",
   "wreckAsk": "Fly past or salvage?",
   "flyPast": "Fly past",
-  "salvage": "Salvage"
+  "salvage": "Salvage",
+  "placeShort": [
+    "1st",
+    "2nd",
+    "3rd"
+  ]
 }
