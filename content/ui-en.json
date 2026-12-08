@@ -119,5 +119,8 @@
   "cancel": "Cancel",
   "resetDone": "Progress has been reset.",
   "storedNote": "Progress is stored only on this iPad. Deleting the game deletes progress.",
-  "voiceHelp": "For the best German voice: on the iPad, open Settings → Accessibility → Spoken Content → Voices → German, and download an 'Enhanced' voice. (These steps may vary by iPadOS version.)"
+  "voiceHelp": "For the best German voice: on the iPad, open Settings → Accessibility → Spoken Content → Voices → German, and download an 'Enhanced' voice. (These steps may vary by iPadOS version.)",
+  "pinTitle": "Parent PIN",
+  "pinChange": "Change PIN",
+  "pinChanged": "New PIN saved. Progress is unchanged."
 }
