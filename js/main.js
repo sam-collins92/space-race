@@ -6,7 +6,7 @@ import { loadSave, writeSave } from './save.js';
 import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
   BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, payRace, buy, PRICES, SHOP_ITEMS, interestOn } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING,
-  COIN, VAULT, COUNTER, STAR } from './art.js';
+  COIN, VAULT, COUNTER, STAR, ICONS } from './art.js';
 import { sfx, unlockAudio, playBlob } from './sound.js';
 import { record, micOff } from './mic.js';
 
@@ -78,6 +78,7 @@ async function start() {
   $('shop-btn').onclick = () => shopScreen();
   $('stars-btn').onclick = sternbild;
   for (const el of document.querySelectorAll('.coin-slot')) el.innerHTML = COIN;
+  for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = ICONS[el.dataset.icon];
   $('vault').innerHTML = VAULT;
   $('counter').innerHTML = COUNTER;
 
@@ -102,7 +103,7 @@ function showHangar() {
   $('my-rocket').append(orbitEl());
   const ok = canRace(state.racesToday, state.settings.racesPerDay, isoDate());
   $('race').disabled = !ok;
-  $('race-icon').textContent = ok ? '🚀' : '🔋';
+  $('race-icon').innerHTML = ok ? ICONS.race : '🔋';
   $('race-label').textContent = ok ? ui.race : ui.recharging;
   $('race-sub').hidden = ok;
   show('hangar');
@@ -442,7 +443,7 @@ function shopScreen(msg = '') {
     }
     const b = document.createElement('button');
     b.className = 'big';
-    b.innerHTML = '<span aria-hidden="true">🛒</span> <span></span>';
+    b.innerHTML = `<span class="ico">${COIN}</span> <span></span>`;
     b.lastChild.textContent = ui.buy;
     b.disabled = state.balance < price;
     b.onclick = () => {

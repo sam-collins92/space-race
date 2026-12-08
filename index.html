@@ -19,13 +19,13 @@
     <h1>Space Race</h1>
     <p class="balance"><span class="coin-slot"></span> <span class="balance-n"></span></p>
     <div id="my-rocket" class="hangar-rocket"></div>
-    <button id="race" class="big" disabled><span id="race-icon" aria-hidden="true">🚀</span> <span id="race-label" data-ui="race"></span></button>
+    <button id="race" class="big" disabled><span id="race-icon" class="ico" aria-hidden="true"></span> <span id="race-label" data-ui="race"></span></button>
     <p id="race-sub" class="sub" data-ui="rechargingSub" hidden></p>
     <div class="row">
-      <button id="bank-btn" class="big alt"><span aria-hidden="true">🏦</span> <span data-ui="bank"></span></button>
-      <button id="stars-btn" class="big alt"><span aria-hidden="true">⭐</span> <span data-ui="sternbild"></span></button>
-      <button id="shop-btn" class="big alt"><span aria-hidden="true">🛒</span> <span data-ui="shop"></span></button>
-      <button id="choose-btn" class="big alt"><span aria-hidden="true">🛠️</span> <span data-ui="chooseRocket"></span></button>
+      <button id="bank-btn" class="big alt"><span class="ico" data-icon="bank"></span> <span data-ui="bank"></span></button>
+      <button id="stars-btn" class="big alt"><span class="ico" data-icon="stars"></span> <span data-ui="sternbild"></span></button>
+      <button id="shop-btn" class="big alt"><span class="ico" data-icon="shop"></span> <span data-ui="shop"></span></button>
+      <button id="choose-btn" class="big alt"><span class="ico" data-icon="dock"></span> <span data-ui="chooseRocket"></span></button>
     </div>
     <p id="status" class="sub"></p>
     <p id="voice-note" class="note"></p>
@@ -35,7 +35,7 @@
     <div id="brief-pic" class="brief-pic"></div>
     <div class="riddle-row">
       <p id="brief-de" class="brief-de" lang="de"></p>
-      <button id="brief-replay" class="round"><span aria-hidden="true">🔊</span></button>
+      <button id="brief-replay" class="round"><span class="ico" data-icon="speaker"></span></button>
     </div>
     <p id="brief-en" class="sub"></p>
     <button id="brief-next" class="big" data-ui="next"></button>
@@ -56,7 +56,7 @@
     <div id="riddle">
       <div class="riddle-row">
         <p id="riddle-text" lang="de"></p>
-        <button id="replay" class="round"><span aria-hidden="true">🔊</span></button>
+        <button id="replay" class="round"><span class="ico" data-icon="speaker"></span></button>
       </div>
       <div id="choices"></div>
     </div>
@@ -98,7 +98,7 @@
         <button id="funk-mic" class="big"><span aria-hidden="true">🎙️</span> <span data-ui="sayIt"></span></button>
         <div id="funk-ring" class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/></svg><span id="funk-count"></span></div>
         <p id="funk-aloud" class="sub" data-ui="sayAloud"></p>
-        <button id="funk-replay" class="round"><span aria-hidden="true">🔊</span></button>
+        <button id="funk-replay" class="round"><span class="ico" data-icon="speaker"></span></button>
       </div>
       <div id="funk-done" class="row">
         <button id="funk-again" class="big alt"><span aria-hidden="true">🔁</span> <span data-ui="hearBoth"></span></button>
