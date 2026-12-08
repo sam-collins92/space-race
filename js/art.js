@@ -338,3 +338,35 @@ export const medal = (p) => `<svg class="icon" viewBox="0 0 100 100" aria-hidden
   ${ht(`<circle cx="50" cy="64" r="32" fill="${MEDAL_FILL[p - 1]}"/>`)}<circle cx="50" cy="64" r="22" fill="none" stroke-width="3"/>
   <text x="50" y="78" text-anchor="middle" font-size="38" font-weight="900" font-family="system-ui, sans-serif" fill="${INK}" stroke="none">${p}</text>
 </svg>`;
+
+// ---- Sternbild pictures (owner request): one original constellation per theme, on a 200×100 sky ----
+// pts: one star per word of that theme, in content-file order; lines: which stars are joined [from, to].
+// shortcut: keyed by pack 1's theme names and sized to its word counts (tests check this); a new pack with
+// other themes needs its own pictures.
+const arc = (cx, cy, r, angles) => angles.map((a) => [cx + r * Math.cos((a * Math.PI) / 180), cy - r * Math.sin((a * Math.PI) / 180)]);
+const chain = (from, to) => Array.from({ length: to - from }, (_, k) => [from + k, from + k + 1]);
+export const CONSTELLATIONS = {
+  // A rainbow: an outer and an inner band, joined at both ends.
+  'Farben (colours)': {
+    pts: [...arc(80, 40, 29, [180, 135, 90, 45, 0]), ...arc(80, 40, 16, [180, 120, 60, 0])],
+    lines: [...chain(0, 4), ...chain(5, 8), [0, 5], [4, 8]],
+  },
+  // A rocket counting down from 10 to lift-off.
+  'Zahlen (numbers)': {
+    pts: [[27, 5], [35, 19], [35, 40], [45, 52], [32, 46], [27, 60], [22, 46], [9, 52], [19, 40], [19, 19]],
+    lines: [...chain(0, 9), [9, 0]],
+  },
+  // A waving astronaut: head, chest, hands, hip, knees, feet.
+  'Körper (body)': {
+    pts: [[82, 52], [82, 64], [62, 54], [102, 72], [82, 78], [72, 86], [92, 86], [64, 96], [100, 96]],
+    lines: [[0, 1], [1, 2], [1, 3], [1, 4], [4, 5], [5, 7], [4, 6], [6, 8]],
+  },
+  // A shooting star.
+  'Natur (nature)': { pts: [[14, 94], [44, 76]], lines: [[0, 1]] },
+  // A big cat sitting with its tail curled up, facing left: ears, head, back, tail, paws, and a face.
+  'Tiere (animals)': {
+    pts: [[124, 6], [136, 16], [148, 6], [154, 24], [154, 38], [168, 48], [182, 60], [188, 76], [182, 94], [194, 88],
+      [198, 74], [192, 60], [164, 96], [144, 96], [144, 74], [130, 56], [123, 42], [121, 22], [130, 28], [144, 28], [137, 38]],
+    lines: [...chain(0, 8), [8, 12], [12, 13], [13, 14], [14, 15], [15, 16], [16, 17], [17, 0], [8, 9], [9, 10], [10, 11], [18, 20], [19, 20]],
+  },
+};

@@ -6,7 +6,7 @@ import { loadSave, writeSave } from './save.js';
 import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
   BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, payRace, buy, PRICES, SHOP_ITEMS, interestOn } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING,
-  COIN, VAULT, COUNTER, STAR, ICONS, medal } from './art.js';
+  COIN, VAULT, COUNTER, STAR, ICONS, medal, CONSTELLATIONS } from './art.js';
 import { sfx, unlockAudio, playBlob } from './sound.js';
 import { record, micOff } from './mic.js';
 
@@ -94,7 +94,7 @@ async function start() {
   voiceReady().then(voiceNote);
   if (TEST) {
     state.briefingSeen = true;
-    pack.words.forEach((w, i) => { if (i % 3 !== 2) state.words[w.id] = { box: 5, mastered: true, due: '2099-01-01', timesWrong: 0, lastWrong: null }; });
+    pack.words.forEach((w, i) => { if (i < 30 || i % 3 !== 2) state.words[w.id] = { box: 5, mastered: true, due: '2099-01-01', timesWrong: 0, lastWrong: null }; });
     $('test-note').hidden = false;
     return sternbild();
   }
@@ -507,25 +507,24 @@ function shopScreen(msg = '') {
   show('shop');
 }
 
-// SPEC §3: one star per mastered word, always at the same place in the sky: a grid in pack order, snaking
-// row by row so a theme's words sit side by side, each nudged a fixed amount so it looks like a sky.
-// Lines join mastered words of the same theme into constellations.
+// SPEC §3: one star per mastered word. Owner request: each theme is a picture (js/art.js CONSTELLATIONS) whose
+// faint outline shows from the start; each mastered word lights its star, and a line lights once both its stars are lit.
 function sternbild() {
-  const n = pack.words.length, cols = 10, rows = Math.ceil(n / cols);
-  const nudge = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 0.2; // between -0.2 and 0.2 of a cell, same every time
-  const at = pack.words.map((w, i) => {
-    const row = Math.floor(i / cols), col = row % 2 ? cols - 1 - (i % cols) : i % cols;
-    return [((col + 0.5 + nudge(i)) / cols) * 100, ((row + 0.5 + nudge(i + 99)) / rows) * 100];
-  });
-  const lit = pack.words.map((w, i) => [w, at[i]]).filter(([w]) => state.words[w.id]?.mastered);
-  // Each line runs from a star to the previous lit star of the same theme.
+  const n = pack.words.length, done = (w) => w && state.words[w.id]?.mastered;
   let svg = '';
-  for (let k = 1; k < lit.length; k++) {
-    if (lit[k][0].theme !== lit[k - 1][0].theme) continue;
-    const [[x1, y1], [x2, y2]] = [lit[k - 1][1], lit[k][1]];
-    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const lit = [];
+  for (const [theme, { pts, lines }] of Object.entries(CONSTELLATIONS)) {
+    const ws = pack.words.filter((w) => w.theme === theme);
+    for (const [a, b] of lines) {
+      const [[x1, y1], [x2, y2]] = [pts[a], pts[b]];
+      svg += `<line class="${done(ws[a]) && done(ws[b]) ? 'on' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    }
+    pts.forEach(([x, y], k) => {
+      if (done(ws[k])) lit.push([ws[k], [x / 2, y]]); // the sky is 200 wide: halve x to get a percentage
+      else svg += `<circle cx="${x}" cy="${y}" r="1"/>`;
+    });
   }
-  $('sky').innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>`;
+  $('sky').innerHTML = `<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>`;
   $('sky').append(...lit.map(([w, [x, y]]) => {
     const b = document.createElement('button');
     b.className = 'star';

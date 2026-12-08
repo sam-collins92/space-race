@@ -48,7 +48,7 @@ Daily race cap reached: the Race button shows "Die Rakete lädt auf!" with the s
 | **Speaking step (Funkspruch)** | Appears as an overlay during the race (see section 12). |
 | **Results** | Finishing place (1st/2nd/3rd), Sterntaler earned, any new stars. A "Zurück zum Hangar" (back to the hangar) button. |
 | **Sternenbank** | A vault of glowing coins, the balance, and today's interest. Explains in English: "The bank pays you 10% each day you race!" |
-| **Sternbild** | A star map with one star per mastered word. Tapping a star shows the emoji and speaks the word with its article. Shows "⭐ 12 / 51". |
+| **Sternbild** | A star map with one star per mastered word. Each theme is one original picture (Farben: a rainbow, Zahlen: a rocket, Körper: a waving astronaut, Natur: a shooting star, Tiere: a sitting cat) whose faint outline shows from the start; each mastered word lights its star, and the lines between lit stars light up, so the pictures fill in over time. Tapping a star shows the emoji and speaks the word with its article. Shows "⭐ 12 / 51". |
 | **Shop** | The 3 unlockable items, each with his drawing, its price and a "Buy" button. Bought items say "Unlocked ✓". |
 | **Parent area** | See section 18. |
 
