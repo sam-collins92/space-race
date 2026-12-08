@@ -86,5 +86,6 @@
   "quitAsk": "Quit this race?",
   "quitNote": "You can't come back to it, but you can start a new race.",
   "keepRacing": "Keep racing",
-  "startGame": "Spiel beginnen"
+  "startGame": "Spiel beginnen",
+  "testNote": "Test mode: pretend progress. Nothing is saved, and his real progress is not touched."
 }
