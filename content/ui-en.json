@@ -85,5 +85,6 @@
   "quit": "Quit race",
   "quitAsk": "Quit this race?",
   "quitNote": "You can't come back to it, but you can start a new race.",
-  "keepRacing": "Keep racing"
+  "keepRacing": "Keep racing",
+  "startGame": "Spiel beginnen"
 }

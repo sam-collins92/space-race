@@ -1,11 +1,11 @@
 import { VERSION } from './version.js';
 import { loadJSON } from './content.js';
-import { speak, germanVoice, voiceReady, hasSpoken } from './voice.js';
+import { speak, germanVoice, voiceReady, hasSpoken, unlockSpeech } from './voice.js';
 import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, RACE_LEN } from './engine.js';
 import { loadSave, writeSave } from './save.js';
 import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
   BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, payRace, buy, PRICES, SHOP_ITEMS, interestOn } from './race.js';
-import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING,
+import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING,
   COIN, VAULT, COUNTER, STAR, ICONS, medal } from './art.js';
 import { sfx, unlockAudio, playBlob } from './sound.js';
 import { record, micOff } from './mic.js';
@@ -112,9 +112,12 @@ function showHangar() {
 
 // SPEC §3: shown once. Pictures follow the 6 briefing lines of pack1.json in order.
 async function briefing() {
+  // Owner request: a "Spiel beginnen" tap first, so the iPad lets line 1 be spoken as soon as it appears.
+  show('start');
+  await new Promise((r) => { $('start-btn').onclick = () => { unlockSpeech(); r(); }; });
   const [a, b] = pickRivals(mine, drawings, CODE_ROCKETS);
   const pics = [
-    MISSION_CONTROL,
+    '<img class="app-rocket" src="icons/icon-512.png" alt="">', // owner request: the app icon's rocket
     rocketSVG(mine, 'cyan'),
     rocketSVG(a, 'magenta') + rocketSVG(b, 'amber'),
     '<span class="emoji">👆</span>',

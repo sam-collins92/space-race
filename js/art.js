@@ -143,15 +143,6 @@ export function rocketSVG(id, color, withFlames = false) {
   return `<svg class="rocket" viewBox="0 0 100 100" aria-hidden="true">${fill}${withFlames ? flames(id, color) : ''}<g filter="url(#glow-${color})">${body}</g></svg>`;
 }
 
-// Mission control: a friendly radio dish (SPEC §15: not a character).
-export const MISSION_CONTROL = `<svg viewBox="0 0 200 200" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M80 190H140L118 140H102Z" fill="#FF3EA5"/><path d="M80 190H140L118 140H102Z" fill="url(#ht)"/>
-  <path d="M110 140V112" fill="none"/>
-  <path d="M34 54A76 76 0 0 0 150 128Z" fill="#2DE2E6"/><path d="M34 54A76 76 0 0 0 150 128Z" fill="url(#ht)"/>
-  <path d="M92 91L128 55" fill="none"/><circle cx="132" cy="51" r="10" fill="#FFB000"/>
-  <g fill="none" stroke="#2DE2E6" stroke-width="5"><path d="M150 34A26 26 0 0 1 152 62"/><path d="M164 22A44 44 0 0 1 168 74"/></g>
-</svg>`;
-
 // Race-track scenery (SPEC §4): straight lanes, a different scene each race. Ink outlines and halftone throughout.
 const scene = (body) => `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="${INK}" stroke-width="${W}">${body}</svg>`;
 const planet = (x, y, r, color, op = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="${op}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ht)"/>`;
@@ -318,6 +309,8 @@ export const ICONS = {
   rotate: icon(`${ht(`<rect x="12" y="8" width="40" height="62" rx="6" fill="#2A3A70"/>`)}
     ${ht(`<rect x="34" y="70" width="62" height="26" rx="5" fill="#2DE2E6"/>`)}
     <path d="M60 22A30 30 0 0 1 84 50" fill="none" stroke="#FFB000" stroke-width="8"/><path d="M74 50L96 50L85 64Z" fill="#FFB000"/>`),
+  mic: icon(`${ht(`<rect x="34" y="6" width="32" height="54" rx="16" fill="#2DE2E6"/>`)}<path d="M40 22H60M40 34H60M40 46H60" fill="none" stroke-width="4"/>
+    <path d="M22 44Q22 74 50 74Q78 74 78 44" fill="none" stroke="#FF3EA5" stroke-width="8"/><path d="M50 74V90M32 92H68" fill="none" stroke="#FFB000" stroke-width="8"/>`),
   dock: icon(`${ht(`<path d="M8 92V50A42 42 0 0 1 92 50V92H76V52A26 26 0 0 0 24 52V92Z" fill="#FF3EA5"/>`)}
     <path d="M50 34C60 44 60 60 58 74H42C40 60 40 44 50 34Z" fill="#2DE2E6"/><path d="M44 74L50 88L56 74Z" fill="#FFB000"/>
     <path d="M4 92H96" fill="none"/>`),
