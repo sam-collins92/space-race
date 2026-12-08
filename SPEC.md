@@ -26,7 +26,7 @@ This is the single source of truth for what to build. `CLAUDE.md` sets the worki
 ## 3. Screens and flow
 
 ```
-First launch:  PIN setup → Missionsbriefing → Hangar (home)
+First launch:  PIN setup → Spiel beginnen → Missionsbriefing → Hangar (home)
 Every launch:  Hangar (home)
 Hangar ──► Race → Results → Hangar
        ──► Sternenbank (bank)        ──► back to Hangar
@@ -39,7 +39,8 @@ Daily race cap reached: the Race button shows "Die Rakete lädt auf!" with the s
 | Screen | Contents |
 |---|---|
 | **PIN setup** | For the parent. Enter a 4-digit PIN twice. Warning text: "Write this PIN down. If you forget it, the only fix is to reinstall the game, which erases all progress." |
-| **Missionsbriefing** | Shown once, before the first race. Mission control speaks 6 short German lines with English subtitles (from the content file), each with a matching picture. Has a "Weiter ▶" (next) button. |
+| **Spiel beginnen** | Shown once, just before the Missionsbriefing: only a big "Spiel beginnen" (start game) button. Nothing is spoken. Its tap lets the iPad speak the briefing's first line as soon as it appears. |
+| **Missionsbriefing** | Shown once, before the first race. Mission control speaks 6 short German lines with English subtitles (from the content file), each with a matching picture (line 1, mission control, shows the app icon's rocket). Has a "Weiter ▶" (next) button. |
 | **Hangar (home)** | His rocket with its orbiting items, his Sterntaler balance, a large **Race** button, buttons for Sternenbank, Sternbild and Shop, and a **"Space Dock"** button (where he chooses his rocket). A small ⚙️ in a corner opens the parent area. |
 | **Space Dock** (choose your rocket) | All available rockets (his drawings first, then code-drawn ones) shown large as glowing line art. Tapping one makes it his rocket, with a short confirmation and a "ZISCH!". The choice is saved and can be changed at any time. |
 | **Race** | Top 40%: the race track (comic effects allowed). Bottom 60%: the calm riddle area (riddle text, 🔊 replay, 3 picture buttons, and a small "Quit race" button in the corner). |
@@ -240,7 +241,7 @@ If a word has fewer riddles than the level asks for, use its highest available r
   | Hangar | Hangar interior, 3-slot orbit ring |
   | Economy | Sterntaler coin, Sternenbank vault, Shop counter |
   | Progress | Star constellation map, star icon |
-  | Other | Mission control (a friendly radio dish, **not** a character), app icon, PIN keypad |
+  | Other | App icon (its rocket also stands for mission control in the Missionsbriefing), PIN keypad |
 
 - The owner reviews the art at each stage. Design feedback such as "chunkier" or "less detail" is applied to the shared style so that all pieces stay consistent.
 - **Emoji:** shown large, with a soft neon outline glow so they match his drawings.

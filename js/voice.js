@@ -27,6 +27,14 @@ export function voiceReady(ms = 10000) {
 let started = false;
 export const hasSpoken = () => started;
 
+// Must run inside a tap: a silent utterance is enough for the iPad to allow speech from then on.
+export function unlockSpeech() {
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0;
+  speechSynthesis.speak(u);
+}
+
 // speechSynthesis queues utterances itself, so speech never overlaps (SPEC §13).
 // Resolves when this utterance has finished (false at once if there is no German voice).
 export function speak(text, rate = 0.8) {
