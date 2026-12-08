@@ -1,6 +1,6 @@
 import { VERSION } from './version.js';
 import { loadJSON } from './content.js';
-import { speak, germanVoice, voiceReady } from './voice.js';
+import { speak, germanVoice, voiceReady, hasSpoken } from './voice.js';
 import { isoDate, answer, riddleFor, composeRace, pickChoices, RACE_LEN } from './engine.js';
 import { loadSave, writeSave } from './save.js';
 import { rivalP, place, canRace, countRace, myRocket, pickRivals } from './race.js';
@@ -105,6 +105,13 @@ async function briefing() {
     // unless he has already moved on.
     voiceReady().then(() => current === line && say(line.de));
     await tapped($('brief-next'));
+    // Nothing has played yet: the iPad blocked line 1 because no tap came first. This tap speaks it
+    // instead of moving on (once, so a broken voice can never trap him here).
+    if (!hasSpoken() && germanVoice()) {
+      speechSynthesis.cancel(); // drop the blocked attempt so the line doesn't play twice
+      say(line.de);
+      await tapped($('brief-next'));
+    }
   }
   state.briefingSeen = true;
   writeSave(state);
@@ -142,7 +149,7 @@ async function race() {
   const racers = [[mine, 'cyan'], [a, 'magenta'], [b, 'amber']].map(([rocket, color]) => {
     const el = document.createElement('div');
     el.className = 'lane ' + color;
-    el.innerHTML = `<div class="racer"><div class="bob"><i class="flame"></i>${rocketSVG(rocket, color)}</div></div>`;
+    el.innerHTML = `<div class="racer"><div class="bob">${rocketSVG(rocket, color, true)}</div></div>`;
     return { el, dist: 0 };
   });
   $('planets').innerHTML = SCENES[Math.floor(Math.random() * SCENES.length)];

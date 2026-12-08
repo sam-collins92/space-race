@@ -34,11 +34,42 @@ const fine = (name, hex) => `<pattern id="fine-${name}" width="1.6" height="1.6"
 // Hidden <svg> with the shared filters, patterns and fill masks, added to the page once.
 // Not display:none, because masks and filters inside a hidden element stop working.
 export const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="art-defs">
-  ${Object.entries(COLORS).map(([n, h]) => glow(n, h) + fine(n, h)).join('')}
+  ${Object.entries(COLORS).map(([n, h]) => glow(n, h) + fine(n, h) + `<radialGradient id="fire-${n}" cx="0.5" cy="0.15" r="0.85">
+    <stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="${h}" stop-opacity="0.9"/><stop offset="1" stop-color="${h}" stop-opacity="0"/></radialGradient>`).join('')}
   <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4" cy="4" r="1.8" fill="${INK}" fill-opacity="0.45"/></pattern>
   ${Object.entries(CODE).map(([id, d]) => `<mask id="fill-${id}"><g fill="#fff" stroke="#fff" stroke-width="${LINE}">${d}</g></mask>`).join('')}
 </defs></svg>`;
 const filled = new Set(CODE_ROCKETS);
+
+// Where each rocket's own drawn flames are, so the moving flames sit on them: [x, flame start, flame end],
+// as fractions of the drawing (code-drawn rockets: of the 100×100 box).
+// shortcut: measured by hand on the current scans; a re-drawn rocket needs its row updated here.
+const ENGINES = {
+  'rocket-1': [[0.5, 0.8, 0.92]],
+  'rocket-2': [[0.18, 0.52, 0.8], [0.5, 0.56, 0.85], [0.85, 0.52, 0.76]],
+  'rocket-3': [[0.31, 0.73, 0.93], [0.52, 0.73, 0.9]],
+  'rocket-4': [[0.3, 0.75, 0.86], [0.5, 0.8, 0.95], [0.73, 0.75, 0.86]],
+  'rocket-5': [[0.25, 0.5, 0.9], [0.8, 0.55, 0.92]],
+  'rocket-6': [[0.42, 0.8, 0.96], [0.5, 0.8, 0.97], [0.58, 0.8, 0.96]],
+  'code-1': [[0.5, 0.7, 0.9]],
+  'code-2': [[0.5, 0.72, 0.86]],
+  'code-3': [[0.5, 0.74, 0.95]],
+};
+// Where each drawing sits inside the 100×100 box (it is fitted in at 4..96, keeping its shape).
+const place = { 'code-1': [0, 0, 100, 100], 'code-2': [0, 0, 100, 100], 'code-3': [0, 0, 100, 100] };
+const fit = (id, img) => {
+  const k = 92 / Math.max(img.width, img.height), w = img.width * k, h = img.height * k;
+  place[id] = [4 + (92 - w) / 2, 4 + (92 - h) / 2, w, h];
+};
+
+function flames(id, color) {
+  if (!place[id]) return '';
+  const [ox, oy, w, h] = place[id];
+  return (ENGINES[id] || []).map(([x, a, b]) => {
+    const len = (b - a) * h * 1.6; // a little longer than his flame, so the flicker shows past it
+    return `<ellipse class="fire" cx="${ox + x * w}" cy="${oy + a * h + len / 2}" rx="${Math.max(3.5, len * 0.28)}" ry="${len / 2}" fill="url(#fire-${color})"/>`;
+  }).join('');
+}
 
 // SPEC §15 fill: the inside of an outline is whatever the outside can't reach. Lines are first thickened by
 // `gap` pixels so small pencil gaps close; a bigger gap lets the outside in, and the drawing simply stays hollow.
@@ -72,6 +103,7 @@ export function interior(dark, w, h, gap) {
 
 // Turns a loaded drawing into a fill mask (white inside the outline) for rocketSVG.
 export function addFill(id, img) {
+  fit(id, img);
   const k = Math.min(1, 300 / Math.max(img.width, img.height));
   const c = document.createElement('canvas');
   const w = (c.width = Math.round(img.width * k)), h = (c.height = Math.round(img.height * k));
@@ -89,13 +121,14 @@ export function addFill(id, img) {
 }
 
 // One rocket for any racer: his drawing or a code-drawn one, glowing in the racer's colour.
-export function rocketSVG(id, color) {
+// withFlames: only on the race track, where effects are allowed (SPEC §15).
+export function rocketSVG(id, color, withFlames = false) {
   const body = CODE[id]
     ? `<g fill="none" stroke="#000" stroke-width="${LINE}" stroke-linejoin="round">${CODE[id]}</g>`
     : `<image href="art/rockets/${id}.png" x="4" y="4" width="92" height="92"/>`;
   const fill = filled.has(id) ? `<g mask="url(#fill-${id})"><rect width="100" height="100" fill="${COLORS[color]}" fill-opacity="0.18"/>
     <rect width="100" height="100" fill="url(#fine-${color})" fill-opacity="0.6"/></g>` : '';
-  return `<svg class="rocket" viewBox="0 0 100 100" aria-hidden="true">${fill}<g filter="url(#glow-${color})">${body}</g></svg>`;
+  return `<svg class="rocket" viewBox="0 0 100 100" aria-hidden="true">${fill}${withFlames ? flames(id, color) : ''}<g filter="url(#glow-${color})">${body}</g></svg>`;
 }
 
 // Mission control: a friendly radio dish (SPEC §15: not a character).

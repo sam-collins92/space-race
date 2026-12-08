@@ -23,6 +23,10 @@ export function voiceReady(ms = 10000) {
   })());
 }
 
+// iPad Safari won't speak until a tap has started speech once; this says whether anything has played yet.
+let started = false;
+export const hasSpoken = () => started;
+
 // speechSynthesis queues utterances itself, so speech never overlaps (SPEC §13).
 // Resolves when this utterance has finished (false at once if there is no German voice).
 export function speak(text, rate = 0.8) {
@@ -36,7 +40,7 @@ export function speak(text, rate = 0.8) {
     // Safari sometimes skips onend; the timers stop the game from waiting forever.
     const done = () => { clearTimeout(timer); resolve(true); };
     let timer = setTimeout(done, 30000);
-    u.onstart = () => { clearTimeout(timer); timer = setTimeout(done, 3000 + text.length * 150); };
+    u.onstart = () => { started = true; clearTimeout(timer); timer = setTimeout(done, 3000 + text.length * 150); };
     u.onend = u.onerror = done;
     speechSynthesis.speak(u);
   });
