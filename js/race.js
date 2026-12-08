@@ -7,6 +7,9 @@ export const RIVAL_P_AHEAD = 0.5; // rival 2+ steps ahead of him
 export const RIVAL_P_BEHIND = 0.85; // rival 2+ steps behind him
 export const CATCH_UP_GAP = 2;
 
+// Economy (SPEC §8): starting values, to be tuned after testing.
+export const SPEAK_REWARD = 1; // Sterntaler per Funkspruch recording
+
 export function rivalP(rival, me) {
   if (rival - me >= CATCH_UP_GAP) return RIVAL_P_AHEAD;
   if (me - rival >= CATCH_UP_GAP) return RIVAL_P_BEHIND;

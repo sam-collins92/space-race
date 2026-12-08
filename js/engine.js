@@ -73,6 +73,15 @@ function arrange(newIds, reviewIds) {
   return out;
 }
 
+// SPEC §12: riddle positions that get a Funkspruch after the answer: the first appearance of every
+// new word (not yet in progress at race start), plus one random review word from Box 1–2 in this race.
+export function speakingSlots(ids, progress) {
+  const slots = new Set(ids.flatMap((id, i) => (!progress[id] && ids.indexOf(id) === i ? [i] : [])));
+  const [review] = shuffle([...new Set(ids.filter((id) => progress[id] && progress[id].box <= 2))]);
+  if (review) slots.add(ids.indexOf(review));
+  return slots;
+}
+
 export function shuffle(list) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {

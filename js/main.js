@@ -1,11 +1,12 @@
 import { VERSION } from './version.js';
 import { loadJSON } from './content.js';
 import { speak, germanVoice, voiceReady, hasSpoken } from './voice.js';
-import { isoDate, answer, riddleFor, composeRace, pickChoices, RACE_LEN } from './engine.js';
+import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, RACE_LEN } from './engine.js';
 import { loadSave, writeSave } from './save.js';
-import { rivalP, place, canRace, countRace, myRocket, pickRivals } from './race.js';
+import { rivalP, place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, MISSION_CONTROL, SCENES, addFill } from './art.js';
-import { sfx } from './sound.js';
+import { sfx, unlockAudio, playBlob } from './sound.js';
+import { record, micOff } from './mic.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -45,6 +46,7 @@ async function start() {
   for (const el of document.querySelectorAll('[data-ui]')) el.textContent = ui[el.dataset.ui];
   $('replay').setAttribute('aria-label', ui.replay);
   $('brief-replay').setAttribute('aria-label', ui.replayLine);
+  $('funk-replay').setAttribute('aria-label', ui.hearWord);
 
   try {
     pack = await loadJSON('content/de/pack1.json');
@@ -145,6 +147,7 @@ async function race() {
   const today = isoDate();
   if (!canRace(state.racesToday, state.settings.racesPerDay, today)) return;
   const ids = composeRace(pack.words, state.words, today);
+  const speakAt = speakingSlots(ids, state.words);
   const [a, b] = pickRivals(mine, drawings, CODE_ROCKETS);
   const racers = [[mine, 'cyan'], [a, 'magenta'], [b, 'amber']].map(([rocket, color]) => {
     const el = document.createElement('div');
@@ -169,7 +172,8 @@ async function race() {
     await wait(450); // let the effect sound finish before German speech (SPEC §16)
     draw(racers);
     if (streak && streak % 3 === 0) comic('SUPER!', $('track'));
-    await say(word.spoken);
+    if (speakAt.has(i)) await funkspruch(word); // it speaks the answer itself
+    else await say(word.spoken);
     await wait(900);
   }
   // Race over: the rockets fly over the finish line in finishing order (ties: his first), then Results.
@@ -207,6 +211,59 @@ function results(p) {
   $('result-rocket').innerHTML = rocketSVG(mine, 'cyan');
   show('results');
   sfx('chime');
+}
+
+// SPEC §12. Required: the only way on is Weiter, which appears once the step is done.
+async function funkspruch(word) {
+  const hear = () => say(word.spoken);
+  Object.assign($('funk-art'), { textContent: word.article, className: 'art ' + word.article, hidden: !word.article });
+  $('funk-noun').textContent = word.word;
+  $('funk-emoji').textContent = word.emoji;
+  $('funk-replay').onclick = hear;
+  for (const id of ['funk-mic', 'funk-ring', 'funk-aloud', 'funk-replay', 'funk-done']) $(id).hidden = true;
+  $('funk').hidden = false;
+  await hear();
+
+  let rec = null;
+  if (!micOff()) {
+    $('funk-mic').hidden = false;
+    await tapped($('funk-mic'));
+    unlockAudio();
+    $('funk-mic').hidden = true;
+    rec = await record(3000, countdown);
+    $('funk-ring').hidden = true;
+  }
+  if (rec) {
+    const both = async () => { await hear(); await playBlob(rec); };
+    await both();
+    state.balance += SPEAK_REWARD;
+    writeSave(state);
+    comic('KLING!', $('funk'));
+    sfx('plink');
+    $('funk-again').onclick = async () => {
+      $('funk-again').disabled = true; // a second tap mid-playback would play over itself
+      unlockAudio();
+      await both();
+      $('funk-again').disabled = false;
+    };
+  } else {
+    // Denied or no microphone: he says it out loud, no Sterntaler, and the race goes on.
+    $('funk-aloud').hidden = $('funk-replay').hidden = false;
+  }
+  $('funk-again').hidden = !rec;
+  $('funk-done').hidden = false;
+  await tapped($('funk-next'));
+  $('funk-again').onclick = null; // drops the last reference, so the recording is discarded
+  $('funk').hidden = true;
+}
+
+function countdown() {
+  const ring = $('funk-ring');
+  ring.hidden = false;
+  ring.classList.remove('go');
+  void ring.offsetWidth; // restart the ring animation
+  ring.classList.add('go');
+  [3, 2, 1].forEach((n, i) => setTimeout(() => { $('funk-count').textContent = n; }, i * 1000));
 }
 
 function comic(word, parent) {

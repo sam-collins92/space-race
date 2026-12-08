@@ -1,5 +1,6 @@
 // SPEC §16: effects made with Web Audio, no sound files, never over German speech.
 let ctx;
+const audio = () => (ctx ??= new (window.AudioContext || window.webkitAudioContext)());
 
 const tone = (freq, at, dur, vol = 0.15) => {
   const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
@@ -24,8 +25,9 @@ function whoosh() {
   src.start();
 }
 
-// shortcut: plink (coins) and sputter (hits) are added in Stages 5–6, when those moments exist.
+// shortcut: sputter (hits) is added in Stage 5, when that moment exists.
 const SOUNDS = {
+  plink: () => { tone(1568, 0, 0.15, 0.1); tone(2093, 0.08, 0.3, 0.1); }, // coin
   chime: () => { tone(880, 0, 0.35); tone(1320, 0.12, 0.45); }, // correct
   low: () => tone(196, 0, 0.4, 0.12), // wrong: soft, never harsh
   whoosh,
@@ -35,8 +37,24 @@ const SOUNDS = {
 export function sfx(name) {
   if ('speechSynthesis' in window && speechSynthesis.speaking) return;
   try {
-    ctx ??= new (window.AudioContext || window.webkitAudioContext)();
-    ctx.resume();
+    audio().resume();
     SOUNDS[name]();
   } catch {} // sound is a nice-to-have; the game carries on without it
+}
+
+// Call from a tap: iPad Safari only lets the audio engine start from one.
+export function unlockAudio() {
+  try { audio().resume(); } catch {}
+}
+
+// His Funkspruch recording goes through the same audio engine, which, once unlocked by a tap,
+// may play later without a new one (a plain <audio> element after a 3-second recording may be blocked).
+export async function playBlob(blob) {
+  try {
+    await audio().resume();
+    const src = ctx.createBufferSource();
+    src.buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+    src.connect(ctx.destination);
+    await new Promise((r) => { src.onended = r; src.start(); });
+  } catch {} // a recording that won't play must never stop the race
 }
