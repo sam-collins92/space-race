@@ -286,6 +286,10 @@ export const COUNTER = `<svg viewBox="0 0 600 160" aria-hidden="true" stroke="${
   ${[[244, 80], [356, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#FFB000"/>`).join('')}
 </svg>`;
 
+// ---- Progress (SPEC §15): star icon for the Sternbild ----
+export const STAR = `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 1.5}" stroke-linejoin="round">
+  <path d="${starPath(50, 52, 44)}" fill="#FFB000"/><path d="${starPath(50, 52, 44)}" fill="url(#ht)"/></svg>`;
+
 // ---- Button icons (owner feedback): code-drawn in the same style as the coin, instead of emoji ----
 const icon = (body) => `<svg class="icon" viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 1.5}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
 export const ICONS = {
@@ -302,11 +306,12 @@ export const ICONS = {
     ${ht(`<rect x="24" y="24" width="52" height="52" rx="26" fill="#FF3EA5"/>`)}${coin(50, 50, 15)}`),
   stars: icon(`<path d="M22 70L52 30L80 62" fill="none" stroke="#2DE2E6" stroke-width="5"/>
     ${[[22, 70, 18], [52, 30, 22], [80, 62, 16]].map(([x, y, r]) => ht(`<path d="${starPath(x, y, r)}" fill="#FFB000"/>`)).join('')}`),
+  home: icon(`${ht(`<path d="M10 92V44L50 10L90 44V92Z" fill="#2A3A70"/>`)}<path d="M4 48L50 8L96 48" fill="none" stroke="#FF3EA5" stroke-width="10"/>
+    <path d="M38 92V64A12 12 0 0 1 62 64V92" fill="#FFB000"/><circle cx="50" cy="38" r="8" fill="#2DE2E6"/>`),
+  charge: icon(`${ht(`<rect x="8" y="26" width="76" height="48" rx="8" fill="#2A3A70"/>`)}<rect x="84" y="40" width="10" height="20" rx="3" fill="#2A3A70"/>
+    <rect x="16" y="34" width="24" height="32" rx="3" fill="#2DE2E6"/><path d="M60 30L46 52H58L52 70L70 46H58L64 30Z" fill="#FFB000"/>`),
+  star: STAR,
   dock: icon(`${ht(`<path d="M8 92V50A42 42 0 0 1 92 50V92H76V52A26 26 0 0 0 24 52V92Z" fill="#FF3EA5"/>`)}
     <path d="M50 34C60 44 60 60 58 74H42C40 60 40 44 50 34Z" fill="#2DE2E6"/><path d="M44 74L50 88L56 74Z" fill="#FFB000"/>
     <path d="M4 92H96" fill="none"/>`),
 };
-
-// ---- Progress (SPEC §15): star icon for the Sternbild ----
-export const STAR = `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 1.5}" stroke-linejoin="round">
-  <path d="${starPath(50, 52, 44)}" fill="#FFB000"/><path d="${starPath(50, 52, 44)}" fill="url(#ht)"/></svg>`;
