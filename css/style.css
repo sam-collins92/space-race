@@ -310,7 +310,6 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
 .brief-pic { height: 260px; display: flex; align-items: center; justify-content: center; gap: 24px; }
 .brief-pic > svg, .brief-pic .flying { width: 240px; height: 240px; }
 .brief-pic .app-rocket { width: 240px; height: 240px; border-radius: 48px; }
-.brief-pic .emoji { font-size: 160px; filter: drop-shadow(0 0 10px #2DE2E688); }
 .flying svg { animation: fly 1.2s ease-in-out infinite; }
 @keyframes fly { 50% { transform: translateY(-24px); } }
 .brief-de { margin: 0; font-size: 40px; font-weight: 700; }

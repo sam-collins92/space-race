@@ -120,9 +120,9 @@ async function briefing() {
     '<img class="app-rocket" src="icons/icon-512.png" alt="">', // owner request: the app icon's rocket
     rocketSVG(mine, 'cyan'),
     rocketSVG(a, 'magenta') + rocketSVG(b, 'amber'),
-    '<span class="emoji">👆</span>',
+    ICONS.tap,
     `<div class="flying">${rocketSVG(mine, 'cyan')}</div>`,
-    '<span class="emoji">🏁</span>',
+    ICONS.flag,
   ];
   show('briefing');
   let current;
