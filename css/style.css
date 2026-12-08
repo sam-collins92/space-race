@@ -522,7 +522,7 @@ button.star.picked { border: 4px solid var(--cyan); filter: drop-shadow(0 0 14px
 
 /* Code-drawn button icons (js/art.js ICONS) sit where the emoji used to. */
 button.big { display: inline-flex; align-items: center; justify-content: center; gap: 0.3em; }
-.ico { display: inline-flex; width: 1.4em; height: 1.4em; flex: none; }
+.ico { display: inline-flex; width: 1.4em; height: 1.4em; flex: none; vertical-align: -0.35em; }
 .ico svg { width: 100%; height: 100%; overflow: visible; }
 button.round { display: inline-flex; align-items: center; justify-content: center; }
 button.round .ico { width: 56px; height: 56px; }

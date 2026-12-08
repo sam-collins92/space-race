@@ -103,7 +103,7 @@ function showHangar() {
   $('my-rocket').append(orbitEl());
   const ok = canRace(state.racesToday, state.settings.racesPerDay, isoDate());
   $('race').disabled = !ok;
-  $('race-icon').innerHTML = ok ? ICONS.race : '🔋';
+  $('race-icon').innerHTML = ok ? ICONS.race : ICONS.charge;
   $('race-label').textContent = ok ? ui.race : ui.recharging;
   $('race-sub').hidden = ok;
   show('hangar');
@@ -190,7 +190,7 @@ async function race() {
   const score = () => {
     const p = place(me.dist, rivals.map((r) => r.dist));
     $('score-place').textContent = ['🥇', '🥈', '🥉'][p - 1] + ' ' + ui.placeShort[p - 1];
-    $('score-right').textContent = `⭐ ${right} / ${RACE_LEN}`;
+    $('score-right').innerHTML = `<span class="ico">${STAR}</span> ${right} / ${RACE_LEN}`;
   };
   score();
   show('race-screen');
@@ -411,7 +411,7 @@ function results(p, { earned, interest }, stars) {
   $('earned').textContent = ui.earned.replace('{n}', earned);
   $('interest-win').textContent = ui.interestWin.replace('{n}', interest);
   $('interest-win').hidden = !interest;
-  $('new-stars').textContent = `${ui.newStars} ${stars.map((w) => '⭐' + w.emoji).join(' ')}`;
+  $('new-stars').innerHTML = `${ui.newStars} ${stars.map((w) => `<span class="ico">${STAR}</span>${w.emoji}`).join(' ')}`; // emoji come from the reviewed content file
   $('new-stars').hidden = !stars.length;
   show('results');
   sfx('chime');
@@ -495,7 +495,7 @@ function sternbild() {
     };
     return b;
   }));
-  $('star-count').textContent = `⭐ ${lit.length} / ${n}`;
+  $('star-count').innerHTML = `<span class="ico">${STAR}</span> ${lit.length} / ${n}`;
   $('star-word').textContent = lit.length ? '' : ui.noStars;
   show('sternbild');
 }
