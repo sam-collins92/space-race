@@ -311,6 +311,21 @@ export const ICONS = {
     <path d="M60 22A30 30 0 0 1 84 50" fill="none" stroke="#FFB000" stroke-width="8"/><path d="M74 50L96 50L85 64Z" fill="#FFB000"/>`),
   mic: icon(`${ht(`<rect x="34" y="6" width="32" height="54" rx="16" fill="#2DE2E6"/>`)}<path d="M40 22H60M40 34H60M40 46H60" fill="none" stroke-width="4"/>
     <path d="M22 44Q22 74 50 74Q78 74 78 44" fill="none" stroke="#FF3EA5" stroke-width="8"/><path d="M50 74V90M32 92H68" fill="none" stroke="#FFB000" stroke-width="8"/>`),
+  // A finger tapping one of the picture buttons, with a little tap ripple.
+  tap: icon(`${ht(`<rect x="8" y="58" width="60" height="38" rx="10" fill="#1E2A55"/>`)}<circle cx="38" cy="77" r="9" fill="#FF3EA5"/>
+    <path d="M22 60Q18 50 24 44M54 60Q58 50 52 44" fill="none" stroke="#FFB000" stroke-width="5"/>
+    <g transform="translate(40 66) scale(0.68) rotate(180) translate(-62 -4)">
+      <path d="M50 58Q44 46 54 42L54 12Q54 4 62 4Q70 4 70 12V34Q78 30 84 36Q92 34 94 44V66Q94 88 74 92H64Q54 90 50 78Z" fill="#F4F6FF"/>
+      <path d="M70 34V46M84 36V48" fill="none"/></g>`),
+  // A chequered finish flag on a pole; the squares are clipped to the waving cloth.
+  flag: icon(`<clipPath id="flag-cloth"><path d="M16 10Q40 2 56 12Q72 22 92 12V58Q72 68 56 58Q40 48 16 56Z"/></clipPath>
+    <path d="M16 96V8" fill="none" stroke="#FFB000" stroke-width="8"/>
+    <path d="M16 10Q40 2 56 12Q72 22 92 12V58Q72 68 56 58Q40 48 16 56Z" fill="#F4F6FF"/>
+    <g fill="${INK}" stroke="none" clip-path="url(#flag-cloth)">${[0, 1, 2, 3, 4, 5].flatMap((c) => [0, 1, 2, 3, 4].map((r) => (c + r) % 2 ? '' : `<rect x="${16 + c * 13}" y="${r * 13}" width="13" height="13"/>`)).join('')}</g>
+    <path d="M16 10Q40 2 56 12Q72 22 92 12V58Q72 68 56 58Q40 48 16 56Z" fill="none"/>`),
+  // Hear both again: two arrows chasing each other round a loop.
+  again: icon(`<path d="M20 50A30 30 0 0 1 72 30" fill="none" stroke="#2DE2E6" stroke-width="10"/><path d="M62 18L88 28L70 48Z" fill="#2DE2E6"/>
+    <path d="M80 50A30 30 0 0 1 28 70" fill="none" stroke="#FF3EA5" stroke-width="10"/><path d="M38 82L12 72L30 52Z" fill="#FF3EA5"/>`),
   dock: icon(`${ht(`<path d="M8 92V50A42 42 0 0 1 92 50V92H76V52A26 26 0 0 0 24 52V92Z" fill="#FF3EA5"/>`)}
     <path d="M50 34C60 44 60 60 58 74H42C40 60 40 44 50 34Z" fill="#2DE2E6"/><path d="M44 74L50 88L56 74Z" fill="#FFB000"/>
     <path d="M4 92H96" fill="none"/>`),
