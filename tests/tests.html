@@ -22,7 +22,7 @@
     import { loadSave, writeSave, freshSave, SAVE_KEY } from '../js/save.js';
     import { interior } from '../js/art.js';
     import { rivalP, place, canRace, countRace, myRocket, pickRivals, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
-      BOX_AT, WRECK_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP } from '../js/race.js';
+      BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP } from '../js/race.js';
 
     const results = [];
     const check = (name, ok, detail = '') => results.push({ name, ok, detail });
@@ -249,7 +249,7 @@
         const race = newRace(), [me, ...riv] = race.racers, warned = new Map(), landed = [];
         for (let i = 1; i <= 12; i++) {
           const correct = Math.random() < 0.8, before = me.dist, out = afterRiddle(race, correct);
-          if (out.pre - before !== out.moved || (correct && out.moved < 1)) bad.push('correct answer cut');
+          if (out.pre !== Math.max(0, before - (out.hit ? 1 : 0)) || me.dist - out.pre !== out.moved || (correct && out.moved < 1)) bad.push('correct answer cut');
           if (me.dist < 0) bad.push('below 0');
           if (out.hit) { landed.push(i); total++; }
           if (out.warn) {
@@ -265,6 +265,24 @@
       check('Rivals: a rival ahead never fires', !bad.includes('rival ahead warned'));
       check('Rivals: a hit never takes him below 0', !bad.includes('below 0'));
       check('Rivals: a correct answer on the same riddle still counts in full', !bad.includes('correct answer cut'));
+    }
+
+    // ---- Track (owner feedback): every correct answer visibly moves his rocket forward, even past 12 steps ----
+    {
+      let ok = true, beyond = 0;
+      for (let run = 0; run < 2000; run++) {
+        const race = newRace(), [me, ...riv] = race.racers;
+        let len = 12;
+        if (run % 2) useItem('triple-boosters', me, riv);
+        for (let i = 0; i < 12; i++) {
+          const shown = me.dist / len, out = afterRiddle(race, Math.random() < 0.9, i === 5 && run % 3 === 0);
+          len = trackLen(len, race.racers.map((r) => r.dist), 12 - race.n);
+          if (out.moved && !(me.dist / len > out.pre / len && (out.hit || me.dist / len > shown))) ok = false;
+          if (race.racers.some((r) => r.dist > len)) ok = false; // nobody is drawn past the finish line
+          if (me.dist > 12) beyond++;
+        }
+      }
+      check('Track: every correct answer moves him forward on screen, even past 12 steps', ok && beyond > 0, beyond + ' riddles past 12 steps');
     }
 
     // ---- Rocket fill (SPEC §15): a 20×20 box outline on a 30×30 picture ----
