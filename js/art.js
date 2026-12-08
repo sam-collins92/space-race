@@ -184,6 +184,7 @@ const ITEM_ART = {
   'fuel-boost': `<path d="M30 30H70V88H30ZM40 30V22H60V30M45 22V14H55V22"/><path d="M53 42L42 60H52L47 78L62 54H52L57 42Z"/>`,
 };
 export const ITEM_IDS = Object.keys(ITEM_ART);
+const MIN_LINE = 4; // thinnest pencil line on an item, in units of its 100-unit picture
 // Each uploaded drawing → { box: [x, y, w, h] of the drawn part, W, H: the photo's size, fill: its inside in night blue }.
 const drawnItems = new Map();
 
@@ -200,7 +201,20 @@ export function addItemDrawing(id, img) {
     x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
   });
   const box = x1 > x0 && y1 > y0 ? [x0 / k, y0 / k, (x1 - x0 + 1) / k, (y1 - y0 + 1) / k] : [0, 0, W, H];
-  drawnItems.set(id, { box, W, H, fill: url });
+  // A big photo is shrunk more to fit its circle, so its pencil lines can shrink to nothing (owner feedback:
+  // the rocket booster). Lines thinner than MIN_LINE once shown are thickened in the photo itself.
+  let edge = 0, area = 0;
+  dark.forEach((v, i) => {
+    if (!v) return;
+    area++;
+    if (!dark[i - 1] || !dark[i + 1] || !dark[i - w] || !dark[i + w]) edge++;
+  });
+  const perUnit = Math.max(box[2], box[3]) / 92; // photo pixels per unit of the 100-unit item picture
+  const line = (2 * area) / Math.max(1, edge) / k / perUnit; // a line has an edge on both sides
+  const grow = ((MIN_LINE - line) / 2) * perUnit;
+  if (grow > 0) document.getElementById('art-defs').insertAdjacentHTML('beforeend',
+    `<filter id="thick-${id}"><feMorphology operator="erode" radius="${grow.toFixed(2)}"/></filter>`);
+  drawnItems.set(id, { box, W, H, fill: url, thick: grow > 0 });
 }
 
 export function itemSVG(id, color = 'cyan') {
@@ -209,7 +223,7 @@ export function itemSVG(id, color = 'cyan') {
   // The fill stays outside the glow filter, which would turn anything dark into light.
   const fill = d ? (d.fill ? inBox(d.fill) : '') : `<g fill="#0B1433" stroke="none">${ITEM_ART[id]}</g>`;
   const body = d
-    ? inBox(`art/items/${id}.png`)
+    ? inBox(`art/items/${id}.png`).replace('<image', d.thick ? `<image filter="url(#thick-${id})"` : '<image')
     : `<g fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ITEM_ART[id]}</g>`;
   return `<svg class="item-art" viewBox="0 0 100 100" aria-hidden="true">${fill}<g filter="url(#glow-${color})">${body}</g></svg>`;
 }
@@ -245,22 +259,53 @@ const coin = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFB00
   <path d="${starPath(cx, cy, r * 0.6)}" fill="#FFE08A" stroke-width="${W * 0.6}"/>`;
 export const COIN = `<svg class="coin" viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 2}" stroke-linejoin="round">${coin(50, 50, 44)}</svg>`;
 
-// A round vault door, open, with glowing coins piled in front.
-export const VAULT = `<svg viewBox="0 0 300 220" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
-  <rect x="40" y="10" width="220" height="190" rx="18" fill="#1E2A55"/><rect x="40" y="10" width="220" height="190" rx="18" fill="url(#ht)"/>
-  <circle cx="150" cy="100" r="76" fill="#0B1433"/><ellipse cx="150" cy="100" rx="60" ry="64" fill="#FFB000" fill-opacity="0.25" stroke="none"/>
-  <path d="M226 100A76 76 0 0 1 150 176L176 196A96 96 0 0 0 258 120Z" fill="#2DE2E6"/><path d="M226 100A76 76 0 0 1 150 176L176 196A96 96 0 0 0 258 120Z" fill="url(#ht)"/>
-  <circle cx="226" cy="158" r="12" fill="#FF3EA5"/><path d="M216 158H236M226 148V168" fill="none"/>
-  ${[[110, 180, 22], [150, 186, 24], [190, 182, 20], [130, 150, 20], [172, 152, 21], [152, 120, 19]].map(([x, y, r]) => coin(x, y, r)).join('')}
+const sparkle = (x, y, r) => `<path d="M${x} ${y - r}L${x + r * 0.25} ${y - r * 0.25}L${x + r} ${y}L${x + r * 0.25} ${y + r * 0.25}L${x} ${y + r}L${x - r * 0.25} ${y + r * 0.25}L${x - r} ${y}L${x - r * 0.25} ${y - r * 0.25}Z" fill="#F4F6FF" stroke="none"/>`;
+const ht = (shape) => shape + shape.replace(/fill="[^"]*"/, 'fill="url(#ht)"');
+
+// The Sternenbank floats in space: a round vault door circled by a planet ring, coins drifting around it.
+// The ring's back half is drawn behind the door and its front half in front, so it goes around it.
+export const VAULT = `<svg viewBox="0 0 320 240" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 130A130 34 0 0 1 290 130" fill="none" stroke="#FFB000" stroke-width="10"/>
+  ${ht(`<circle cx="160" cy="120" r="92" fill="#2A3A70"/>`)}
+  <circle cx="160" cy="120" r="74" fill="#1E2A55" stroke="#2DE2E6" stroke-width="6"/>
+  ${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<circle cx="${160 + 83 * Math.cos(a * Math.PI / 180)}" cy="${120 + 83 * Math.sin(a * Math.PI / 180)}" r="4" fill="#F4F6FF"/>`).join('')}
+  <g transform="rotate(20 160 120)"><path d="M160 72V168M112 120H208M126 86L194 154M194 86L126 154" fill="none" stroke="#FF3EA5" stroke-width="8"/></g>
+  ${ht(`<circle cx="160" cy="120" r="20" fill="#FF3EA5"/>`)}
+  <path d="M30 130A130 34 0 0 0 290 130" fill="none" stroke="#FFB000" stroke-width="10"/>
+  ${[[40, 60, 16], [272, 56, 14], [292, 190, 12], [56, 196, 13]].map(([x, y, r]) => coin(x, y, r)).join('')}
+  ${sparkle(250, 20, 10)}${sparkle(20, 120, 8)}${sparkle(110, 226, 7)}
 </svg>`;
 
-// A shop counter with a striped awning.
-export const COUNTER = `<svg viewBox="0 0 600 120" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round">
-  ${[0, 1, 2, 3, 4, 5].map((i) => {
-    const d = `M${10 + i * 97} 10H${107 + i * 97}V50Q${58 + i * 97} 72 ${10 + i * 97} 50Z`;
-    return `<path d="${d}" fill="${i % 2 ? '#2DE2E6' : '#FF3EA5'}"/><path d="${d}" fill="url(#ht)"/>`;
-  }).join('')}
+// The Shop is a space trading post: a round hub with a coin sign, solar-panel wings and blinking docking lights.
+export const COUNTER = `<svg viewBox="0 0 600 160" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
+  ${[[20, 60], [420, 60]].map(([x, y]) => ht(`<rect x="${x}" y="${y}" width="160" height="40" fill="#2DE2E6"/>`) + `<path d="M${x + 40} ${y}V${y + 40}M${x + 80} ${y}V${y + 40}M${x + 120} ${y}V${y + 40}" fill="none"/>`).join('')}
+  <path d="M180 80H230M370 80H420" fill="none" stroke-width="8"/>
+  ${ht(`<rect x="220" y="30" width="160" height="100" rx="50" fill="#FF3EA5"/>`)}
+  <path d="M300 30V8" fill="none"/>${sparkle(300, 8, 9)}
+  ${coin(300, 80, 30)}
+  ${[[244, 80], [356, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#FFB000"/>`).join('')}
 </svg>`;
+
+// ---- Button icons (owner feedback): code-drawn in the same style as the coin, instead of emoji ----
+const icon = (body) => `<svg class="icon" viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 1.5}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+export const ICONS = {
+  race: icon(`<g transform="rotate(45 50 50)">${ht(`<path d="M50 6C66 20 68 44 66 70H34C32 44 34 20 50 6Z" fill="#F4F6FF"/>`)}
+    <circle cx="50" cy="38" r="9" fill="#2DE2E6"/><path d="M34 50L18 78L34 72ZM66 50L82 78L66 72Z" fill="#FF3EA5"/>
+    <path d="M40 72L50 96L60 72Z" fill="#FFB000"/></g>`),
+  speaker: icon(`${ht(`<path d="M10 38H30L54 16V84L30 62H10Z" fill="#FFB000"/>`)}
+    <path d="M66 36Q76 50 66 64M76 24Q94 50 76 76" fill="none" stroke="#2DE2E6" stroke-width="8"/>`),
+  bank: icon(`<path d="M6 56A44 12 0 0 1 94 56" fill="none" stroke="#FFB000" stroke-width="8"/>
+    ${ht(`<circle cx="50" cy="50" r="34" fill="#2A3A70"/>`)}<circle cx="50" cy="50" r="24" fill="#1E2A55" stroke="#2DE2E6" stroke-width="5"/>
+    <path d="M50 30V70M30 50H70" fill="none" stroke="#FF3EA5" stroke-width="7"/><circle cx="50" cy="50" r="7" fill="#FF3EA5"/>
+    <path d="M6 56A44 12 0 0 0 94 56" fill="none" stroke="#FFB000" stroke-width="8"/>`),
+  shop: icon(`${ht(`<rect x="4" y="38" width="22" height="24" fill="#2DE2E6"/>`)}${ht(`<rect x="74" y="38" width="22" height="24" fill="#2DE2E6"/>`)}
+    ${ht(`<rect x="24" y="24" width="52" height="52" rx="26" fill="#FF3EA5"/>`)}${coin(50, 50, 15)}`),
+  stars: icon(`<path d="M22 70L52 30L80 62" fill="none" stroke="#2DE2E6" stroke-width="5"/>
+    ${[[22, 70, 18], [52, 30, 22], [80, 62, 16]].map(([x, y, r]) => ht(`<path d="${starPath(x, y, r)}" fill="#FFB000"/>`)).join('')}`),
+  dock: icon(`${ht(`<path d="M8 92V50A42 42 0 0 1 92 50V92H76V52A26 26 0 0 0 24 52V92Z" fill="#FF3EA5"/>`)}
+    <path d="M50 34C60 44 60 60 58 74H42C40 60 40 44 50 34Z" fill="#2DE2E6"/><path d="M44 74L50 88L56 74Z" fill="#FFB000"/>
+    <path d="M4 92H96" fill="none"/>`),
+};
 
 // ---- Progress (SPEC §15): star icon for the Sternbild ----
 export const STAR = `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 1.5}" stroke-linejoin="round">

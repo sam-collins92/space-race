@@ -455,11 +455,12 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
 #results .hangar-rocket { width: 140px; height: 140px; margin: 0; }
 #hangar .row { flex-wrap: wrap; justify-content: center; max-width: 1100px; gap: 16px; }
 #hangar .row .big.alt { padding: 0 24px; }
-.vault { width: 300px; height: 220px; }
+.vault { width: 340px; height: 255px; }
 .vault svg { width: 100%; height: 100%; }
 #bank, #shop, #sternbild { position: relative; }
-.counter { width: 600px; height: 70px; }
+.counter { width: 420px; height: 112px; }
 .counter svg { width: 100%; height: 100%; }
+/* Each item sits in a cargo hatch of the trading post: rivets in the corners, the item behind a round porthole. */
 .ware {
   width: 260px;
   display: flex;
@@ -467,12 +468,25 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
   align-items: center;
   gap: 10px;
   padding: 20px;
-  background: #141F48;
+  background:
+    radial-gradient(circle at 14px 14px, #8A9BD0 4px, transparent 5px),
+    radial-gradient(circle at 14px calc(100% - 14px), #8A9BD0 4px, transparent 5px),
+    radial-gradient(circle at calc(100% - 14px) 14px, #8A9BD0 4px, transparent 5px),
+    radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), #8A9BD0 4px, transparent 5px),
+    repeating-linear-gradient(135deg, #18245200 0 14px, #1824524D 14px 28px),
+    #141F48;
   border: 4px solid #2A3A70;
-  border-radius: 28px;
+  border-radius: 18px;
+}
+.ware .ware-art {
+  padding: 14px;
+  background: radial-gradient(circle at 35% 30%, #1E2A55, #0B1433 70%);
+  border: 6px solid #8A9BD0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 4px #05081A, 0 0 0 4px #05081A;
 }
 .ware .big { padding: 0 28px; }
-.ware-art { width: 130px; height: 130px; }
+.ware-art { width: 140px; height: 140px; }
 .ware-name { margin: 0; font-size: 24px; font-weight: 700; text-align: center; }
 .price { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 30px; font-weight: 800; color: var(--amber); }
 /* Bought: thicker border, glow and the "Unlocked ✓" text, so colour is not the only signal. */
@@ -505,3 +519,10 @@ button.star.picked { border: 4px solid var(--cyan); filter: drop-shadow(0 0 14px
 .star-word { margin: 0; min-height: 72px; display: flex; align-items: center; gap: 12px; font-size: 44px; font-weight: 800; text-align: center; }
 .star-emoji { font-size: 64px; filter: drop-shadow(0 0 10px #2DE2E688); }
 #sternbild { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+/* Code-drawn button icons (js/art.js ICONS) sit where the emoji used to. */
+button.big { display: inline-flex; align-items: center; justify-content: center; gap: 0.3em; }
+.ico { display: inline-flex; width: 1.4em; height: 1.4em; flex: none; }
+.ico svg { width: 100%; height: 100%; overflow: visible; }
+button.round { display: inline-flex; align-items: center; justify-content: center; }
+button.round .ico { width: 56px; height: 56px; }
