@@ -20,7 +20,7 @@
     import { VERSION } from '../js/version.js';
     import { answer, riddleFor, composeRace, pickChoices, speakingSlots, addDays, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
     import { loadSave, writeSave, freshSave, SAVE_KEY } from '../js/save.js';
-    import { interior } from '../js/art.js';
+    import { interior, CONSTELLATIONS } from '../js/art.js';
     import { rivalP, place, canRace, countRace, myRocket, pickRivals, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
       BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
       payRace, buy, interestOn, PRICES, RACE_PAY, INTEREST_CAP } from '../js/race.js';
@@ -296,6 +296,15 @@
     check('Fill: the inside of a closed outline is filled, the outside is not', box(0)[15 * 30 + 15] === 1 && box(0)[2 * 30 + 2] === 0);
     check('Fill: a small pencil gap is closed', box(3)[15 * 30 + 15] === 1);
     check('Fill: a big gap leaves the drawing hollow instead of leaking', box(8).every((v, i) => !v || [5, 24].includes(i % 30) || [5, 24].includes(Math.floor(i / 30))));
+
+    // ---- Sternbild pictures (owner request): every word has exactly one star on its theme's picture ----
+    if (pack) {
+      const themes = [...new Set(pack.words.map((w) => w.theme))];
+      check('Sternbild: every theme has a picture with one star per word', themes.every((t) =>
+        CONSTELLATIONS[t]?.pts.length === pack.words.filter((w) => w.theme === t).length), themes.join(', '));
+      check('Sternbild: picture lines join existing stars, all inside the sky', Object.values(CONSTELLATIONS).every(({ pts, lines }) =>
+        lines.every(([a, b]) => pts[a] && pts[b]) && pts.every(([x, y]) => x >= 0 && x <= 200 && y >= 0 && y <= 100)));
+    }
 
     // ---- Economy (SPEC §8) ----
     const wallet = (balance, lastInterest = null) => ({ ...freshSave(), balance, lastInterest });
