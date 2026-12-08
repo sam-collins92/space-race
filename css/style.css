@@ -443,3 +443,65 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes shake { 20%, 60% { translate: -6px 3px; } 40%, 80% { translate: 6px -3px; } }
 
 .wreck-art { width: 220px; height: 220px; }
+
+/* ---- Sterntaler, Sternenbank, Shop (SPEC §8) ---- */
+.balance { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 36px; font-weight: 800; color: var(--amber); }
+.balance svg.coin, .win svg.coin, .price svg.coin { width: 1.2em; height: 1.2em; }
+#hangar .balance { position: fixed; left: calc(20px + env(safe-area-inset-left)); top: calc(16px + env(safe-area-inset-top)); }
+.big-balance { font-size: 64px; }
+.coin-slot { display: inline-flex; }
+.win { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 32px; font-weight: 800; color: var(--amber); }
+#results { position: relative; gap: 10px; }
+#results .hangar-rocket { width: 140px; height: 140px; margin: 0; }
+#hangar .row { flex-wrap: wrap; justify-content: center; max-width: 1100px; gap: 16px; }
+#hangar .row .big.alt { padding: 0 24px; }
+.vault { width: 300px; height: 220px; }
+.vault svg { width: 100%; height: 100%; }
+#bank, #shop, #sternbild { position: relative; }
+.counter { width: 600px; height: 70px; }
+.counter svg { width: 100%; height: 100%; }
+.ware {
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  background: #141F48;
+  border: 4px solid #2A3A70;
+  border-radius: 28px;
+}
+.ware .big { padding: 0 28px; }
+.ware-art { width: 130px; height: 130px; }
+.ware-name { margin: 0; font-size: 24px; font-weight: 700; text-align: center; }
+.price { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 30px; font-weight: 800; color: var(--amber); }
+/* Bought: thicker border, glow and the "Unlocked ✓" text, so colour is not the only signal. */
+.ware.owned { border: 6px solid var(--cyan); box-shadow: 0 0 20px var(--cyan); }
+.got { margin: 0; min-height: 88px; display: flex; align-items: center; font-size: 30px; font-weight: 800; color: var(--cyan); }
+.need { margin: 0; font-size: 20px; opacity: 0.8; }
+
+/* ---- Sternbild (SPEC §3) ---- */
+#sky { position: relative; width: min(1100px, 94vw); flex: 1; max-height: 560px; }
+#sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#sky line { stroke: var(--cyan); stroke-opacity: 0.5; stroke-width: 2; vector-effect: non-scaling-stroke; }
+button.star {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  margin: -44px;
+  padding: 18px;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 8px #FFB000AA);
+}
+/* Only the picture twinkles, so the tap area keeps its full size. */
+button.star svg { width: 100%; height: 100%; animation: twinkle 3s ease-in-out infinite; }
+button.star:nth-child(3n) svg { animation-delay: -1s; }
+button.star:nth-child(3n + 1) svg { animation-delay: -2s; }
+/* Picked: a ring around it as well as the brighter glow. */
+button.star.picked { border: 4px solid var(--cyan); filter: drop-shadow(0 0 14px #FFB000); }
+@keyframes twinkle { 50% { scale: 0.85; } }
+.star-word { margin: 0; min-height: 72px; display: flex; align-items: center; gap: 12px; font-size: 44px; font-weight: 800; text-align: center; }
+.star-emoji { font-size: 64px; filter: drop-shadow(0 0 10px #2DE2E688); }
+#sternbild { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
