@@ -379,19 +379,21 @@
     check('Version in sw.js matches js/version.js (' + VERSION + ')', sw.includes(`const VERSION = '${VERSION}';`));
 
     // ---- Light rim (SPEC §15 ink outlines on the dark background) ----
-    const css = await fetch('../css/style.css').then((r) => r.text());
-    const rimmed = (svg) => {
+    const strengths = (svg) => {
       const box = Object.assign(document.createElement('div'), { innerHTML: svg });
-      return [...box.children].some((s) => s.matches('svg[stroke="#05081A"]'));
+      return [...box.querySelectorAll('svg > .rim:not(.soft) [style]')].map((e) => +e.style.getPropertyValue('--s'));
     };
+    const rimmed = (svg) => strengths(svg).length > 0;
     const ink = { SCENES, MYSTERY_BOX, WRECK, WARNING, COIN, VAULT, COUNTER, STAR, ICONS, medal: [1, 2, 3].map(medal) };
     const bare = Object.entries(ink).flatMap(([n, a]) => (typeof a === 'string' ? [a] : Object.values(a)).filter((s) => !rimmed(s)).map(() => n));
-    check('Light rim: every ink-outlined picture gets it', css.includes('svg[stroke="#05081A"]') && !bare.length, bare.join(', '));
+    check('Light rim: every ink-outlined picture gets it', !bare.length, bare.join(', '));
     check('Light rim: glowing rockets and items never get it',
       ![...CODE_ROCKETS, 'rocket-1'].some((id) => rimmed(rocketSVG(id, 'cyan'))) && !ITEM_IDS.some((id) => rimmed(itemSVG(id))));
 
-    const rim = (svg) => +svg.match(/--rim:([\d.]+)/)[1];
-    check('Light rim: strong on dark art, faint on bright art', rim(VAULT) > 0.7 && rim(COIN) < 0.5 && rim(STAR) < 0.5, `vault ${rim(VAULT)}, coin ${rim(COIN)}, star ${rim(STAR)}`);
+    check('Light rim: clipped details (flag checks, planet stripes) stay visible',
+      [ICONS.flag, SCENES[2]].every((svg) => svg.match(/<clipPath/g).length === 1));
+    const [coin] = strengths(COIN), vault = strengths(VAULT);
+    check('Light rim: within one picture, strong on dark shapes and softer on bright ones', coin < 0.7 && vault.includes(1) && vault.includes(coin), `coin ${coin}, vault ${vault.join(' ')}`);
 
     // ---- Updates never lose his drawings: the real sw.js, run with a pretend network and storage ----
     const install = (status) => {

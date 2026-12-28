@@ -1,14 +1,29 @@
 // SPEC §15 code-drawn art: one shared ink width, halftone dots, the night palette.
 export const COLORS = { cyan: '#2DE2E6', magenta: '#FF3EA5', amber: '#FFB000' };
-const INK = '#05081A'; // css/style.css finds ink art by this colour to give it its light rim
+const INK = '#05081A';
 const W = 4; // the shared ink-outline thickness of code-drawn scenery
-// Every ink-outlined picture is made here. Its light rim (css/style.css) gets its strength from the picture's main
-// colour, i.e. its first fill (owner feedback): full on dark art, faint on bright art, which would look too bright.
+// Every ink-outlined picture is made here, and gets its light rim here: a wider light copy of each shape's outline,
+// behind the picture. Each shape's own colour sets its strength (owner feedback): strong around dark shapes, softer
+// around bright ones, which would look too bright. Widths are in css/style.css (.rim).
 const ink = (viewBox, width, body, attrs = '') => {
-  const [, main] = body.match(/fill="#(\w{6})"/) || body.match(/stroke="#(\w{6})"/);
-  const brightness = [0.299, 0.587, 0.114].reduce((sum, k, i) => sum + (k * parseInt(main.slice(i * 2, i * 2 + 2), 16)) / 255, 0);
-  const rim = Math.min(1, Math.max(0.3, 1.35 - 1.4 * brightness));
-  return `<svg viewBox="${viewBox}" aria-hidden="true" stroke="${INK}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" style="--rim:${rim.toFixed(2)}" ${attrs}>${body}</svg>`;
+  const root = `stroke="${INK}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"`;
+  const t = document.createElement('template');
+  t.innerHTML = `<svg ${root}>${body}</svg>`;
+  const svg = t.content.firstChild;
+  const get = (e, name) => e.closest(`[${name}]`)?.getAttribute(name);
+  const color = (e) => [get(e, 'fill'), get(e, 'stroke')].find((c) => c?.[0] === '#' && c !== INK);
+  const shapes = [...svg.querySelectorAll('path, circle, rect, ellipse, text')];
+  const styles = shapes.map((e) => {
+    if (e.closest('clipPath, [clip-path], text') || get(e, 'fill') === 'url(#ht)' || get(e, 'stroke') === 'none') return null;
+    // A line drawn in ink and again in a colour on top counts as that colour.
+    const d = e.getAttribute('d'), c = color(e) || (d && shapes.filter((o) => o.getAttribute('d') === d).map(color).find(Boolean)) || INK;
+    const brightness = [0.299, 0.587, 0.114].reduce((sum, k, i) => sum + (k * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16)) / 255, 0);
+    return `--w:${get(e, 'stroke-width')};--s:${Math.min(1, 1.25 - brightness).toFixed(2)}`;
+  });
+  shapes.forEach((e, i) => (styles[i] ? e.setAttribute('style', styles[i]) : e.remove()));
+  svg.querySelectorAll('clipPath').forEach((e) => e.remove()); // a second, empty one would hide what the real one clips
+  const rim = svg.innerHTML;
+  return `<svg viewBox="${viewBox}" aria-hidden="true" ${root} ${attrs}><g class="rim soft">${rim}</g><g class="rim">${rim}</g>${body}</svg>`;
 };
 const LINE = 1.6; // rocket line width, matched to his pencil lines so all rockets look alike
 
@@ -152,24 +167,24 @@ export function rocketSVG(id, color, withFlames = false) {
 }
 
 // Race-track scenery (SPEC §4): straight lanes, a different scene each race. Ink outlines and halftone throughout.
-// Each planet is its own layer, so a bright one and a dark one can have different rims. The scenery is shown larger
-// than other art, so half the ink width looks the same on screen (and leaves no dark gap inside the rim).
-const layer = (body) => ink('0 0 1000 300', W / 2, body, 'preserveAspectRatio="xMidYMid slice"');
-const planet = (x, y, r, color, back = '', front = '') => layer(`${back}<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ht)"/>${front}`);
+// The scenery is shown larger than other art, so half the ink width looks the same on screen.
+const scene = (body) => ink('0 0 1000 300', W / 2, body, 'preserveAspectRatio="xMidYMid slice"');
+const planet = (x, y, r, color) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ht)"/>`;
 export const SCENES = [
   // The ring's back half is drawn behind the planet and its front half in front, so it goes around it.
-  planet(820, 70, 56, '#FF3EA5', '<path d="M724 74A96 18 0 0 1 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>',
-    '<path d="M724 74A96 18 0 0 0 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>')
-    + planet(230, 250, 90, '#1E8595') + planet(560, 40, 20, '#FFB000'),
-  // Nebula with a moon and an asteroid belt. The nebula has no ink outline, so it is its own picture without the rim.
-  `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="420" cy="150" rx="380" ry="110" fill="#FF3EA5" fill-opacity="0.12"/>
-    <ellipse cx="560" cy="120" rx="260" ry="70" fill="#2DE2E6" fill-opacity="0.1"/></svg>` + planet(140, 60, 40, '#C5C9D6')
-    + layer(`<g fill="#8A7BA8">${[[600, 250, 12], [660, 270, 8], [720, 245, 15], [790, 275, 9], [850, 252, 11], [930, 268, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`),
+  scene(`<path d="M724 74A96 18 0 0 1 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>${planet(820, 70, 56, '#FF3EA5')}
+    <path d="M724 74A96 18 0 0 0 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>
+    ${planet(230, 250, 90, '#1E8595')}${planet(560, 40, 20, '#FFB000')}`),
+  // Nebula with a moon and an asteroid belt. The nebula has no ink outline, so it gets no rim.
+  scene(`<ellipse cx="420" cy="150" rx="380" ry="110" fill="#FF3EA5" fill-opacity="0.12" stroke="none"/>
+    <ellipse cx="560" cy="120" rx="260" ry="70" fill="#2DE2E6" fill-opacity="0.1" stroke="none"/>
+    ${planet(140, 60, 40, '#C5C9D6')}
+    <g fill="#8A7BA8">${[[600, 250, 12], [660, 270, 8], [720, 245, 15], [790, 275, 9], [850, 252, 11], [930, 268, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`),
   // A huge amber gas giant with two cyan moons.
   // Its stripes are clipped to the planet, so they read as bands on its surface, not rings in front of it.
-  planet(900, 260, 200, '#DA9908', '<clipPath id="giant"><circle cx="900" cy="260" r="200"/></clipPath>',
-    '<path d="M700 200Q900 150 1100 190M700 250Q900 205 1100 245" fill="none" stroke="#FF3EA5" stroke-width="6" clip-path="url(#giant)"/>')
-    + planet(520, 50, 24, '#2DE2E6') + planet(300, 230, 14, '#2DE2E6'),
+  scene(`<clipPath id="giant"><circle cx="900" cy="260" r="200"/></clipPath>${planet(900, 260, 200, '#DA9908')}
+    <path d="M700 200Q900 150 1100 190M700 250Q900 205 1100 245" fill="none" stroke="#FF3EA5" stroke-width="6" clip-path="url(#giant)"/>
+    ${planet(520, 50, 24, '#2DE2E6')}${planet(300, 230, 14, '#2DE2E6')}`),
 ];
 
 // ---- Items (SPEC §15): his drawings from art/items/ as glowing line art; code-drawn ones when a file is missing ----
@@ -231,7 +246,7 @@ export function itemSVG(id, color = 'cyan') {
 // Mystery box (SPEC §6): an amber crate with a big question mark.
 export const MYSTERY_BOX = ink('0 0 100 100', W, `
   <rect x="10" y="10" width="80" height="80" rx="12" fill="#FFB000"/><rect x="10" y="10" width="80" height="80" rx="12" fill="url(#ht)"/>
-  <path d="M10 30H90" fill="none"/><path d="M36 50Q36 38 50 38Q64 38 64 50Q64 58 52 62V68" fill="none" stroke-width="9"/>
+  <path d="M10 30H90" fill="none" stroke-linecap="butt"/><path d="M36 50Q36 38 50 38Q64 38 64 50Q64 58 52 62V68" fill="none" stroke-width="9"/>
   <circle cx="52" cy="80" r="4" fill="${INK}"/>
 `);
 
@@ -272,13 +287,13 @@ export const VAULT = ink('0 0 320 240', W, `
   <g transform="rotate(20 160 120)"><path d="M160 72V168M112 120H208M126 86L194 154M194 86L126 154" fill="none" stroke="#FF3EA5" stroke-width="8"/></g>
   ${ht(`<circle cx="160" cy="120" r="20" fill="#FF3EA5"/>`)}
   <path d="M30 130A130 34 0 0 0 290 130" fill="none" stroke="#FFB000" stroke-width="10"/>
-`) + ink('0 0 320 240', W, `${[[40, 60, 16], [272, 56, 14], [292, 190, 12], [56, 196, 13]].map(([x, y, r]) => coin(x, y, r)).join('')}
+  ${[[40, 60, 16], [272, 56, 14], [292, 190, 12], [56, 196, 13]].map(([x, y, r]) => coin(x, y, r)).join('')}
   ${sparkle(250, 20, 10)}${sparkle(20, 120, 8)}${sparkle(110, 226, 7)}
 `);
 
 // The Shop is a space trading post: a round hub with a coin sign, solar-panel wings and blinking docking lights.
 export const COUNTER = ink('0 0 600 160', W, `
-  ${[[20, 60], [420, 60]].map(([x, y]) => ht(`<rect x="${x}" y="${y}" width="160" height="40" fill="#2DE2E6"/>`) + `<path d="M${x + 40} ${y}V${y + 40}M${x + 80} ${y}V${y + 40}M${x + 120} ${y}V${y + 40}" fill="none"/>`).join('')}
+  ${[[20, 60], [420, 60]].map(([x, y]) => ht(`<rect x="${x}" y="${y}" width="160" height="40" fill="#2DE2E6"/>`) + `<path d="M${x + 40} ${y}V${y + 40}M${x + 80} ${y}V${y + 40}M${x + 120} ${y}V${y + 40}" fill="none" stroke-linecap="butt"/>`).join('')}
   <path d="M180 80H230M370 80H420" fill="none" stroke-width="8"/>
   ${ht(`<rect x="220" y="30" width="160" height="100" rx="50" fill="#FF3EA5"/>`)}
   <path d="M300 30V8" fill="none"/>${sparkle(300, 8, 9)}

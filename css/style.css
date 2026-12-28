@@ -186,11 +186,15 @@ button.pic.wobble { animation: wobble 0.6s ease-in-out; }
   pointer-events: none;
 }
 
-/* All ink-outlined art gets a light rim, so its near-black lines still read on night blue. The selector is the
-   shared INK outline that every such picture in js/art.js sets on its <svg>, so new art gets the rim by itself.
-   His drawings glow already and have no ink outline, so they never match. 1px keeps it crisp on the small button icons.
-   --rim is the strength js/art.js works out from each picture's main colour: darker art, stronger rim. */
-svg[stroke="#05081A"], #finish { --c: rgb(244 246 255 / var(--rim, 0.4)); filter: drop-shadow(0 0 1px var(--c)) drop-shadow(0 0 1px var(--c)) drop-shadow(0 0 1px var(--c)); }
+/* The light rim around ink-outlined art, so near-black lines still read on night blue. js/art.js draws it behind every
+   such picture, with each shape's ink width (--w) and strength (--s). --u is how many drawing units make one screen
+   pixel: the rim then looks equally fine on a small button icon and a large picture. */
+.rim * { fill: none; stroke: var(--text); stroke-opacity: var(--s); stroke-width: calc((var(--w) + 2.4 * var(--u, 1)) * 1px); }
+.rim.soft * { stroke-opacity: calc(var(--s) * 0.35); stroke-width: calc((var(--w) + 5.5 * var(--u, 1)) * 1px); }
+svg:has(> .rim) { overflow: visible; }
+.ico, .coin, .star, .warn, .key { --u: 2.2; }
+.ahead { --u: 2; }
+.brief-pic, .medal { --u: 0.5; }
 
 /* ---- Rockets: glowing line art (the glow filters live in js/art.js) ---- */
 svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -219,7 +223,7 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes stars { to { background-position-x: -300px; } }
 /* Motion layers, far to near: planets drift, near stars rush past, then thin speed lines. */
 #planets { position: absolute; inset: 0 -20% 0 0; opacity: 0.8; animation: drift 30s ease-in-out infinite alternate; }
-#planets svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#planets svg { width: 100%; height: 100%; }
 @keyframes drift { to { transform: translateX(-14%); } }
 #track::before, #track::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
 #track::before {
@@ -280,6 +284,7 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
   width: 18px;
   background: repeating-conic-gradient(var(--text) 0 25%, #05081A 0 50%) 0 0 / 18px 18px;
   border: 3px solid #05081A;
+  box-shadow: 0 0 0 1px #F4F6FF88;
   opacity: 0;
   transition: opacity 1.5s;
 }
@@ -469,8 +474,8 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
 #results .hangar-rocket { width: 140px; height: 140px; margin: 0; }
 #hangar .row { flex-wrap: wrap; justify-content: center; max-width: 1100px; gap: 16px; }
 #hangar .row .big.alt { padding: 0 24px; }
-.vault { position: relative; width: 340px; height: 255px; }
-.vault svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vault { width: 340px; height: 255px; }
+.vault svg { width: 100%; height: 100%; }
 #bank, #shop, #sternbild { position: relative; }
 .counter { width: 420px; height: 112px; }
 .counter svg { width: 100%; height: 100%; }
@@ -497,7 +502,7 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
   background: radial-gradient(circle at 35% 30%, #1E2A55, #0B1433 70%);
   border: 6px solid #8A9BD0;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 4px #05081A, 0 0 0 4px #05081A;
+  box-shadow: inset 0 0 0 4px #05081A, 0 0 0 4px #05081A, 0 0 0 5.2px var(--text), 0 0 0 6.7px #F4F6FF59;
 }
 .ware .big { padding: 0 28px; }
 .ware-art { width: 140px; height: 140px; }
