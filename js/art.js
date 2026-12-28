@@ -1,6 +1,6 @@
 // SPEC §15 code-drawn art: one shared ink width, halftone dots, the night palette.
 export const COLORS = { cyan: '#2DE2E6', magenta: '#FF3EA5', amber: '#FFB000' };
-const INK = '#05081A';
+const INK = '#05081A'; // css/style.css finds ink art by this colour to give it its light rim
 const W = 4; // the shared ink-outline thickness of code-drawn scenery
 const LINE = 1.6; // rocket line width, matched to his pencil lines so all rockets look alike
 
@@ -145,16 +145,16 @@ export function rocketSVG(id, color, withFlames = false) {
 
 // Race-track scenery (SPEC §4): straight lanes, a different scene each race. Ink outlines and halftone throughout.
 const scene = (body) => `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="${INK}" stroke-width="${W}">${body}</svg>`;
-const planet = (x, y, r, color, op = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="${op}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ht)"/>`;
+// Night blue behind a see-through planet, so the light rim (css/style.css) stays outside its outline.
+const planet = (x, y, r, color, op = 1) => `${op < 1 ? `<circle cx="${x}" cy="${y}" r="${r}" fill="#0B1433"/>` : ''}<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="${op}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ht)"/>`;
 export const SCENES = [
   // The ring's back half is drawn behind the planet and its front half in front, so it goes around it.
   scene(`<path d="M724 74A96 18 0 0 1 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>${planet(820, 70, 56, '#FF3EA5')}
     <path d="M724 74A96 18 0 0 0 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>
     ${planet(230, 250, 90, '#2DE2E6', 0.55)}${planet(560, 40, 20, '#FFB000')}`),
-  // Nebula with a moon and an asteroid belt.
-  scene(`<ellipse cx="420" cy="150" rx="380" ry="110" fill="#FF3EA5" fill-opacity="0.12" stroke="none"/>
-    <ellipse cx="560" cy="120" rx="260" ry="70" fill="#2DE2E6" fill-opacity="0.1" stroke="none"/>
-    ${planet(140, 60, 40, '#F4F6FF', 0.8)}
+  // Nebula with a moon and an asteroid belt. The nebula has no ink outline, so it is its own picture without the rim.
+  `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="420" cy="150" rx="380" ry="110" fill="#FF3EA5" fill-opacity="0.12"/>
+    <ellipse cx="560" cy="120" rx="260" ry="70" fill="#2DE2E6" fill-opacity="0.1"/></svg>` + scene(`${planet(140, 60, 40, '#F4F6FF', 0.8)}
     <g fill="#8A7BA8">${[[600, 250, 12], [660, 270, 8], [720, 245, 15], [790, 275, 9], [850, 252, 11], [930, 268, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`),
   // A huge amber gas giant with two cyan moons.
   // Its stripes are clipped to the planet, so they read as bands on its surface, not rings in front of it.
@@ -238,8 +238,8 @@ export const WRECK = `<svg viewBox="0 0 200 200" aria-hidden="true" stroke="${IN
 </svg>`;
 
 // ⚠️ marker on a rival about to fire (SPEC §4): a shape, so colour is not the only signal.
-export const WARNING = `<svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6L94 84H6Z" fill="#FFB000" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M50 32V56" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="70" r="6" fill="${INK}"/></svg>`;
+export const WARNING = `<svg viewBox="0 0 100 90" aria-hidden="true" stroke="${INK}" stroke-width="6" stroke-linejoin="round"><path d="M50 6L94 84H6Z" fill="#FFB000"/>
+  <path d="M50 32V56" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="70" r="6" fill="${INK}" stroke="none"/></svg>`;
 
 // ---- Economy (SPEC §15): Sterntaler coin, Sternenbank vault, Shop counter ----
 const starPath = (cx, cy, r) => 'M' + [...Array(10)].map((_, i) => {
