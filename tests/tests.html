@@ -20,7 +20,7 @@
     import { VERSION } from '../js/version.js';
     import { answer, riddleFor, composeRace, pickChoices, speakingSlots, addDays, progressReport, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
     import { loadSave, writeSave, freshSave, SAVE_KEY, resetProgress, hashPin } from '../js/save.js';
-    import { interior, CONSTELLATIONS } from '../js/art.js';
+    import { interior, CONSTELLATIONS, SCENES, MYSTERY_BOX, WRECK, WARNING, COIN, VAULT, COUNTER, STAR, ICONS, medal, CODE_ROCKETS, rocketSVG, ITEM_IDS, itemSVG } from '../js/art.js';
     import { rivalP, place, canRace, countRace, myRocket, pickRivals, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
       BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
       payRace, buy, interestOn, PRICES, RACE_PAY, INTEREST_CAP } from '../js/race.js';
@@ -377,6 +377,18 @@
 
     const sw = await fetch('../sw.js').then((r) => r.text());
     check('Version in sw.js matches js/version.js (' + VERSION + ')', sw.includes(`const VERSION = '${VERSION}';`));
+
+    // ---- Light rim (SPEC §15 ink outlines on the dark background) ----
+    const css = await fetch('../css/style.css').then((r) => r.text());
+    const rimmed = (svg) => {
+      const box = Object.assign(document.createElement('div'), { innerHTML: svg });
+      return [...box.children].some((s) => s.matches('svg[stroke="#05081A"]'));
+    };
+    const ink = { SCENES, MYSTERY_BOX, WRECK, WARNING, COIN, VAULT, COUNTER, STAR, ICONS, medal: [1, 2, 3].map(medal) };
+    const bare = Object.entries(ink).flatMap(([n, a]) => (typeof a === 'string' ? [a] : Object.values(a)).filter((s) => !rimmed(s)).map(() => n));
+    check('Light rim: every ink-outlined picture gets it', css.includes('svg[stroke="#05081A"]') && !bare.length, bare.join(', '));
+    check('Light rim: glowing rockets and items never get it',
+      ![...CODE_ROCKETS, 'rocket-1'].some((id) => rimmed(rocketSVG(id, 'cyan'))) && !ITEM_IDS.some((id) => rimmed(itemSVG(id))));
 
     // Fake check data proves the checker itself catches problems.
     const broken = { words: [

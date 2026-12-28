@@ -186,6 +186,11 @@ button.pic.wobble { animation: wobble 0.6s ease-in-out; }
   pointer-events: none;
 }
 
+/* All ink-outlined art gets a light rim, so its near-black lines still read on night blue. The selector is the
+   shared INK outline that every such picture in js/art.js sets on its <svg>, so new art gets the rim by itself.
+   His drawings glow already and have no ink outline, so they never match. 1px keeps it crisp on the small button icons. */
+svg[stroke="#05081A"], #finish { filter: drop-shadow(0 0 1px #F4F6FF) drop-shadow(0 0 1px #F4F6FF) drop-shadow(0 0 1px #F4F6FF); }
+
 /* ---- Rockets: glowing line art (the glow filters live in js/art.js) ---- */
 svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
 .hangar-rocket { position: relative; width: 200px; height: 200px; }
@@ -213,7 +218,7 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes stars { to { background-position-x: -300px; } }
 /* Motion layers, far to near: planets drift, near stars rush past, then thin speed lines. */
 #planets { position: absolute; inset: 0 -20% 0 0; opacity: 0.8; animation: drift 30s ease-in-out infinite alternate; }
-#planets svg { width: 100%; height: 100%; }
+#planets svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 @keyframes drift { to { transform: translateX(-14%); } }
 #track::before, #track::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
 #track::before {
@@ -315,15 +320,14 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
 .brief-pic { height: 260px; display: flex; align-items: center; justify-content: center; gap: 24px; }
 .brief-pic > svg, .brief-pic .flying { width: 240px; height: 240px; }
 .brief-pic .app-rocket { width: 240px; height: 240px; border-radius: 48px; }
-/* Drawn icons on the dark briefing get a light rim, like the app icon, so their dark ink outline still reads. */
-.brief-pic > svg.icon { filter: drop-shadow(0 0 2px #F4F6FF) drop-shadow(0 0 2px #F4F6FF) drop-shadow(0 0 2px #F4F6FF); }
 .flying svg { animation: fly 1.2s ease-in-out infinite; }
 @keyframes fly { 50% { transform: translateY(-24px); } }
 .brief-de { margin: 0; font-size: 40px; font-weight: 700; }
 
 /* ---- Choose your rocket ---- */
 #choose { padding-top: calc(24px + env(safe-area-inset-top)); position: relative; }
-#rockets { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 1100px; overflow-y: auto; }
+/* A scrolling box cuts off whatever sticks out of it: the padding leaves room for the picked card's 24px glow and ✓ badge. */
+#rockets { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 1100px; padding: 28px; overflow-y: auto; }
 button.rocket-card {
   width: 170px;
   height: 170px;
