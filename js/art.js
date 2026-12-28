@@ -2,6 +2,14 @@
 export const COLORS = { cyan: '#2DE2E6', magenta: '#FF3EA5', amber: '#FFB000' };
 const INK = '#05081A'; // css/style.css finds ink art by this colour to give it its light rim
 const W = 4; // the shared ink-outline thickness of code-drawn scenery
+// Every ink-outlined picture is made here. Its light rim (css/style.css) gets its strength from the picture's main
+// colour, i.e. its first fill (owner feedback): full on dark art, faint on bright art, which would look too bright.
+const ink = (viewBox, width, body, attrs = '') => {
+  const [, main] = body.match(/fill="#(\w{6})"/) || body.match(/stroke="#(\w{6})"/);
+  const brightness = [0.299, 0.587, 0.114].reduce((sum, k, i) => sum + (k * parseInt(main.slice(i * 2, i * 2 + 2), 16)) / 255, 0);
+  const rim = Math.min(1, Math.max(0.3, 1.35 - 1.4 * brightness));
+  return `<svg viewBox="${viewBox}" aria-hidden="true" stroke="${INK}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" style="--rim:${rim.toFixed(2)}" ${attrs}>${body}</svg>`;
+};
 const LINE = 1.6; // rocket line width, matched to his pencil lines so all rockets look alike
 
 // Glowing line art: dark lines become light in the racer's colour with a neon glow; white paper becomes see-through.
@@ -144,23 +152,24 @@ export function rocketSVG(id, color, withFlames = false) {
 }
 
 // Race-track scenery (SPEC §4): straight lanes, a different scene each race. Ink outlines and halftone throughout.
-const scene = (body) => `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="${INK}" stroke-width="${W}">${body}</svg>`;
-// Night blue behind a see-through planet, so the light rim (css/style.css) stays outside its outline.
-const planet = (x, y, r, color, op = 1) => `${op < 1 ? `<circle cx="${x}" cy="${y}" r="${r}" fill="#0B1433"/>` : ''}<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity="${op}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ht)"/>`;
+// Each planet is its own layer, so a bright one and a dark one can have different rims. The scenery is shown larger
+// than other art, so half the ink width looks the same on screen (and leaves no dark gap inside the rim).
+const layer = (body) => ink('0 0 1000 300', W / 2, body, 'preserveAspectRatio="xMidYMid slice"');
+const planet = (x, y, r, color, back = '', front = '') => layer(`${back}<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ht)"/>${front}`);
 export const SCENES = [
   // The ring's back half is drawn behind the planet and its front half in front, so it goes around it.
-  scene(`<path d="M724 74A96 18 0 0 1 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>${planet(820, 70, 56, '#FF3EA5')}
-    <path d="M724 74A96 18 0 0 0 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>
-    ${planet(230, 250, 90, '#2DE2E6', 0.55)}${planet(560, 40, 20, '#FFB000')}`),
+  planet(820, 70, 56, '#FF3EA5', '<path d="M724 74A96 18 0 0 1 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>',
+    '<path d="M724 74A96 18 0 0 0 916 74" fill="none" stroke="#FFB000" stroke-width="6"/>')
+    + planet(230, 250, 90, '#1E8595') + planet(560, 40, 20, '#FFB000'),
   // Nebula with a moon and an asteroid belt. The nebula has no ink outline, so it is its own picture without the rim.
   `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="420" cy="150" rx="380" ry="110" fill="#FF3EA5" fill-opacity="0.12"/>
-    <ellipse cx="560" cy="120" rx="260" ry="70" fill="#2DE2E6" fill-opacity="0.1"/></svg>` + scene(`${planet(140, 60, 40, '#F4F6FF', 0.8)}
-    <g fill="#8A7BA8">${[[600, 250, 12], [660, 270, 8], [720, 245, 15], [790, 275, 9], [850, 252, 11], [930, 268, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`),
+    <ellipse cx="560" cy="120" rx="260" ry="70" fill="#2DE2E6" fill-opacity="0.1"/></svg>` + planet(140, 60, 40, '#C5C9D6')
+    + layer(`<g fill="#8A7BA8">${[[600, 250, 12], [660, 270, 8], [720, 245, 15], [790, 275, 9], [850, 252, 11], [930, 268, 7]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`),
   // A huge amber gas giant with two cyan moons.
   // Its stripes are clipped to the planet, so they read as bands on its surface, not rings in front of it.
-  scene(`<clipPath id="giant"><circle cx="900" cy="260" r="200"/></clipPath>${planet(900, 260, 200, '#FFB000', 0.85)}
-    <path d="M700 200Q900 150 1100 190M700 250Q900 205 1100 245" fill="none" stroke="#FF3EA5" stroke-width="6" clip-path="url(#giant)"/>
-    ${planet(520, 50, 24, '#2DE2E6')}${planet(300, 230, 14, '#2DE2E6')}`),
+  planet(900, 260, 200, '#DA9908', '<clipPath id="giant"><circle cx="900" cy="260" r="200"/></clipPath>',
+    '<path d="M700 200Q900 150 1100 190M700 250Q900 205 1100 245" fill="none" stroke="#FF3EA5" stroke-width="6" clip-path="url(#giant)"/>')
+    + planet(520, 50, 24, '#2DE2E6') + planet(300, 230, 14, '#2DE2E6'),
 ];
 
 // ---- Items (SPEC §15): his drawings from art/items/ as glowing line art; code-drawn ones when a file is missing ----
@@ -220,14 +229,14 @@ export function itemSVG(id, color = 'cyan') {
 }
 
 // Mystery box (SPEC §6): an amber crate with a big question mark.
-export const MYSTERY_BOX = `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
+export const MYSTERY_BOX = ink('0 0 100 100', W, `
   <rect x="10" y="10" width="80" height="80" rx="12" fill="#FFB000"/><rect x="10" y="10" width="80" height="80" rx="12" fill="url(#ht)"/>
   <path d="M10 30H90" fill="none"/><path d="M36 50Q36 38 50 38Q64 38 64 50Q64 58 52 62V68" fill="none" stroke-width="9"/>
   <circle cx="52" cy="80" r="4" fill="${INK}"/>
-</svg>`;
+`);
 
 // The Wreck (SPEC §7): a broken, tilted rocket hull with loose bolts.
-export const WRECK = `<svg viewBox="0 0 200 200" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
+export const WRECK = ink('0 0 200 200', W, `
   <g transform="rotate(-35 100 100)">
     <path d="M100 20C130 44 134 90 130 140L118 128L108 146L96 130L84 148L70 134C66 90 70 44 100 20Z" fill="#8A7BA8"/>
     <path d="M100 20C130 44 134 90 130 140L118 128L108 146L96 130L84 148L70 134C66 90 70 44 100 20Z" fill="url(#ht)"/>
@@ -235,11 +244,11 @@ export const WRECK = `<svg viewBox="0 0 200 200" aria-hidden="true" stroke="${IN
     <path d="M70 110L46 140L66 136ZM130 112L148 132" fill="#FF3EA5"/>
   </g>
   <g fill="#FFB000"><circle cx="40" cy="60" r="6"/><circle cx="164" cy="150" r="5"/><path d="M150 40L160 52L148 56Z"/></g>
-</svg>`;
+`);
 
 // ⚠️ marker on a rival about to fire (SPEC §4): a shape, so colour is not the only signal.
-export const WARNING = `<svg viewBox="0 0 100 90" aria-hidden="true" stroke="${INK}" stroke-width="6" stroke-linejoin="round"><path d="M50 6L94 84H6Z" fill="#FFB000"/>
-  <path d="M50 32V56" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="70" r="6" fill="${INK}" stroke="none"/></svg>`;
+export const WARNING = ink('0 0 100 90', 6, `<path d="M50 6L94 84H6Z" fill="#FFB000"/>
+  <path d="M50 32V56" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="70" r="6" fill="${INK}" stroke="none"/>`);
 
 // ---- Economy (SPEC §15): Sterntaler coin, Sternenbank vault, Shop counter ----
 const starPath = (cx, cy, r) => 'M' + [...Array(10)].map((_, i) => {
@@ -248,14 +257,14 @@ const starPath = (cx, cy, r) => 'M' + [...Array(10)].map((_, i) => {
 }).join('L') + 'Z';
 const coin = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFB000"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ht)"/>
   <path d="${starPath(cx, cy, r * 0.6)}" fill="#FFE08A" stroke-width="${W * 0.6}"/>`;
-export const COIN = `<svg class="coin" viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 2}" stroke-linejoin="round">${coin(50, 50, 44)}</svg>`;
+export const COIN = ink('0 0 100 100', W * 2, `${coin(50, 50, 44)}`, 'class="coin"');
 
 const sparkle = (x, y, r) => `<path d="M${x} ${y - r}L${x + r * 0.25} ${y - r * 0.25}L${x + r} ${y}L${x + r * 0.25} ${y + r * 0.25}L${x} ${y + r}L${x - r * 0.25} ${y + r * 0.25}L${x - r} ${y}L${x - r * 0.25} ${y - r * 0.25}Z" fill="#F4F6FF" stroke="none"/>`;
 const ht = (shape) => shape + shape.replace(/fill="[^"]*"/, 'fill="url(#ht)"');
 
 // The Sternenbank floats in space: a round vault door circled by a planet ring, coins drifting around it.
 // The ring's back half is drawn behind the door and its front half in front, so it goes around it.
-export const VAULT = `<svg viewBox="0 0 320 240" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
+export const VAULT = ink('0 0 320 240', W, `
   <path d="M30 130A130 34 0 0 1 290 130" fill="none" stroke="#FFB000" stroke-width="10"/>
   ${ht(`<circle cx="160" cy="120" r="92" fill="#2A3A70"/>`)}
   <circle cx="160" cy="120" r="74" fill="#1E2A55" stroke="#2DE2E6" stroke-width="6"/>
@@ -263,26 +272,26 @@ export const VAULT = `<svg viewBox="0 0 320 240" aria-hidden="true" stroke="${IN
   <g transform="rotate(20 160 120)"><path d="M160 72V168M112 120H208M126 86L194 154M194 86L126 154" fill="none" stroke="#FF3EA5" stroke-width="8"/></g>
   ${ht(`<circle cx="160" cy="120" r="20" fill="#FF3EA5"/>`)}
   <path d="M30 130A130 34 0 0 0 290 130" fill="none" stroke="#FFB000" stroke-width="10"/>
-  ${[[40, 60, 16], [272, 56, 14], [292, 190, 12], [56, 196, 13]].map(([x, y, r]) => coin(x, y, r)).join('')}
+`) + ink('0 0 320 240', W, `${[[40, 60, 16], [272, 56, 14], [292, 190, 12], [56, 196, 13]].map(([x, y, r]) => coin(x, y, r)).join('')}
   ${sparkle(250, 20, 10)}${sparkle(20, 120, 8)}${sparkle(110, 226, 7)}
-</svg>`;
+`);
 
 // The Shop is a space trading post: a round hub with a coin sign, solar-panel wings and blinking docking lights.
-export const COUNTER = `<svg viewBox="0 0 600 160" aria-hidden="true" stroke="${INK}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round">
+export const COUNTER = ink('0 0 600 160', W, `
   ${[[20, 60], [420, 60]].map(([x, y]) => ht(`<rect x="${x}" y="${y}" width="160" height="40" fill="#2DE2E6"/>`) + `<path d="M${x + 40} ${y}V${y + 40}M${x + 80} ${y}V${y + 40}M${x + 120} ${y}V${y + 40}" fill="none"/>`).join('')}
   <path d="M180 80H230M370 80H420" fill="none" stroke-width="8"/>
   ${ht(`<rect x="220" y="30" width="160" height="100" rx="50" fill="#FF3EA5"/>`)}
   <path d="M300 30V8" fill="none"/>${sparkle(300, 8, 9)}
   ${coin(300, 80, 30)}
   ${[[244, 80], [356, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#FFB000"/>`).join('')}
-</svg>`;
+`);
 
 // ---- Progress (SPEC §15): star icon for the Sternbild ----
-export const STAR = `<svg viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 1.5}" stroke-linejoin="round">
-  <path d="${starPath(50, 52, 44)}" fill="#FFB000"/><path d="${starPath(50, 52, 44)}" fill="url(#ht)"/></svg>`;
+export const STAR = ink('0 0 100 100', W * 1.5, `
+  <path d="${starPath(50, 52, 44)}" fill="#FFB000"/><path d="${starPath(50, 52, 44)}" fill="url(#ht)"/>`);
 
 // ---- Button icons (owner feedback): code-drawn in the same style as the coin, instead of emoji ----
-const icon = (body) => `<svg class="icon" viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 1.5}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const icon = (body) => ink('0 0 100 100', W * 1.5, body, 'class="icon"');
 export const ICONS = {
   race: icon(`<g transform="rotate(45 50 50)">${ht(`<path d="M50 6C66 20 68 44 66 70H34C32 44 34 20 50 6Z" fill="#F4F6FF"/>`)}
     <circle cx="50" cy="38" r="9" fill="#2DE2E6"/><path d="M34 50L18 78L34 72ZM66 50L82 78L66 72Z" fill="#FF3EA5"/>
@@ -347,11 +356,11 @@ export const ICONS = {
 
 // Place medals (owner feedback: drawn, not emoji). The number is on the medal, so colour is not the only signal.
 const MEDAL_FILL = ['#FFB000', '#C9D3F0', '#D9824A'];
-export const medal = (p) => `<svg class="icon" viewBox="0 0 100 100" aria-hidden="true" stroke="${INK}" stroke-width="${W * 1.5}" stroke-linejoin="round">
+export const medal = (p) => ink('0 0 100 100', W * 1.5, `
   <path d="M16 2H44L58 40H34ZM84 2H56L42 40H66Z" fill="#FF3EA5"/>
   ${ht(`<circle cx="50" cy="64" r="32" fill="${MEDAL_FILL[p - 1]}"/>`)}<circle cx="50" cy="64" r="22" fill="none" stroke-width="3"/>
   <text x="50" y="78" text-anchor="middle" font-size="38" font-weight="900" font-family="system-ui, sans-serif" fill="${INK}" stroke="none">${p}</text>
-</svg>`;
+`, 'class="icon"');
 
 // ---- Sternbild pictures (owner request): one original constellation per theme, on a 200×100 sky ----
 // pts: one star per word of that theme, in content-file order; lines: which stars are joined [from, to].

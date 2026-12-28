@@ -390,6 +390,21 @@
     check('Light rim: glowing rockets and items never get it',
       ![...CODE_ROCKETS, 'rocket-1'].some((id) => rimmed(rocketSVG(id, 'cyan'))) && !ITEM_IDS.some((id) => rimmed(itemSVG(id))));
 
+    const rim = (svg) => +svg.match(/--rim:([\d.]+)/)[1];
+    check('Light rim: strong on dark art, faint on bright art', rim(VAULT) > 0.7 && rim(COIN) < 0.5 && rim(STAR) < 0.5, `vault ${rim(VAULT)}, coin ${rim(COIN)}, star ${rim(STAR)}`);
+
+    // ---- Updates never lose his drawings: the real sw.js, run with a pretend network and storage ----
+    const install = (status) => {
+      let done;
+      const on = {}, store = { addAll: async () => {}, put: async () => {} };
+      const self = { addEventListener: (type, fn) => { on[type] = fn; }, skipWaiting: async () => {} };
+      new Function('self', 'caches', 'fetch', sw)(self, { open: async () => store }, async (r) => ({ ok: !r.url.includes('rocket-3'), status: r.url.includes('rocket-3') ? status : 200 }));
+      on.install({ waitUntil: (p) => { done = p; } });
+      return done.then(() => true, () => false);
+    };
+    check('Update: a drawing that fails to download stops the update, so the old version stays', !(await install(503)));
+    check('Update: a drawing that was never uploaded does not stop it', await install(404));
+
     // Fake check data proves the checker itself catches problems.
     const broken = { words: [
       { id: 'a', emoji: '', riddles: [] },
