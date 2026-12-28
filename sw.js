@@ -1,5 +1,5 @@
 // Bump with js/version.js: a new cache name is what makes the iPad fetch the new files.
-const VERSION = '1.23';
+const VERSION = '1.24';
 const CACHE = 'spacerace-' + VERSION;
 const FILES = [
   './',
@@ -22,12 +22,23 @@ const FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
 ];
-// His drawings: any may be missing (SPEC §15), so one absent file must not stop the install.
+// His drawings: any may be missing (SPEC §15), so one that isn't uploaded (404) must not stop the install.
 const OPTIONAL = [
   ...[1, 2, 3, 4, 5, 6].map((n) => `art/rockets/rocket-${n}.png`),
   ...['rocket-booster', 'triple-boosters', 'double-boosters', 'asteroid', 'distraction-satellite', 'rapid-missile-shooter', 'takeaway-satellite', 'fuel-boost']
     .map((id) => `art/items/${id}.png`),
 ];
+
+// But a drawing that exists and fails to download must stop it: the old, complete version then stays in use and the
+// iPad tries again at the next launch. Installing without it would lose his drawing until the next version.
+async function storeDrawing(cache, file) {
+  for (let tries = 0; tries < 3; tries++) {
+    const res = await fetch(new Request(file, { cache: 'reload' })).catch(() => null);
+    if (res?.ok) return cache.put(file, res);
+    if (res?.status === 404) return;
+  }
+  throw new Error('Download failed: ' + file);
+}
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' skips the browser's HTTP cache, so a new version never stores old files.
@@ -35,7 +46,7 @@ self.addEventListener('install', (e) => {
     caches.open(CACHE)
       .then((c) => Promise.all([
         c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))),
-        ...OPTIONAL.map((f) => c.add(new Request(f, { cache: 'reload' })).catch(() => {})),
+        ...OPTIONAL.map((f) => storeDrawing(c, f)),
       ]))
       .then(() => self.skipWaiting())
   );
