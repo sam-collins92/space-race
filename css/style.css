@@ -186,13 +186,16 @@ button.pic.wobble { animation: wobble 0.6s ease-in-out; }
   pointer-events: none;
 }
 
-/* The light rim around ink-outlined art, so near-black lines still read on night blue. js/art.js draws it behind every
-   such picture, with each shape's ink width (--w) and strength (--s). --u is how many drawing units make one screen
-   pixel: the rim then looks equally fine on a small button icon and a large picture. */
-.rim * { fill: none; stroke: var(--text); stroke-opacity: var(--s); stroke-width: calc((var(--w) + 2.4 * var(--u, 1)) * 1px); }
-.rim.soft * { stroke-opacity: calc(var(--s) * 0.35); stroke-width: calc((var(--w) + 5.5 * var(--u, 1)) * 1px); }
+/* The halo around ink-outlined art, so near-black lines still read on night blue. js/art.js draws it behind every such
+   picture as a stack of faint copies, with each shape's ink width (--w) and strength (--s) and each copy's reach (--r) and faintness (--o).
+   --u is how many drawing units make one screen pixel, so the glow is about as wide on a small icon as on a large picture. */
+.rim * { fill: none; stroke: var(--text); stroke-opacity: calc(var(--s) * var(--o)); stroke-width: calc((var(--w) + 2 * var(--r) * var(--u, 1)) * 1px); }
+/* On the bright cyan buttons the dark outline reads by itself, and a halo only makes the icon too bright. */
+button.big:not(.alt) .rim { display: none; }
+#planets { --u: 0.7; }
 svg:has(> .rim) { overflow: visible; }
-.ico, .coin, .star, .warn, .key { --u: 2.2; }
+.coin, .star, .warn, .key { --u: 1.8; }
+.ico { --u: 1.5; } /* a slightly narrower glow, because these sit close to their labels */
 .ahead { --u: 2; }
 .brief-pic, .medal { --u: 0.5; }
 
@@ -284,7 +287,7 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
   width: 18px;
   background: repeating-conic-gradient(var(--text) 0 25%, #05081A 0 50%) 0 0 / 18px 18px;
   border: 3px solid #05081A;
-  box-shadow: 0 0 0 1px #F4F6FF88;
+  box-shadow: 0 0 8px #F4F6FF66;
   opacity: 0;
   transition: opacity 1.5s;
 }
@@ -496,13 +499,14 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
     #141F48;
   border: 4px solid #2A3A70;
   border-radius: 18px;
+  box-shadow: 0 0 18px #F4F6FF59;
 }
 .ware .ware-art {
   padding: 14px;
   background: radial-gradient(circle at 35% 30%, #1E2A55, #0B1433 70%);
   border: 6px solid #8A9BD0;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 4px #05081A, 0 0 0 4px #05081A, 0 0 0 5.2px var(--text), 0 0 0 6.7px #F4F6FF59;
+  box-shadow: inset 0 0 0 4px #05081A, 0 0 0 4px #05081A;
 }
 .ware .big { padding: 0 28px; }
 .ware-art { width: 140px; height: 140px; }

@@ -381,7 +381,7 @@
     // ---- Light rim (SPEC §15 ink outlines on the dark background) ----
     const strengths = (svg) => {
       const box = Object.assign(document.createElement('div'), { innerHTML: svg });
-      return [...box.querySelectorAll('svg > .rim:not(.soft) [style]')].map((e) => +e.style.getPropertyValue('--s'));
+      return [...box.querySelectorAll('svg > .rim:first-child [style]')].map((e) => +e.style.getPropertyValue('--s'));
     };
     const rimmed = (svg) => strengths(svg).length > 0;
     const ink = { SCENES, MYSTERY_BOX, WRECK, WARNING, COIN, VAULT, COUNTER, STAR, ICONS, medal: [1, 2, 3].map(medal) };
@@ -390,10 +390,11 @@
     check('Light rim: glowing rockets and items never get it',
       ![...CODE_ROCKETS, 'rocket-1'].some((id) => rimmed(rocketSVG(id, 'cyan'))) && !ITEM_IDS.some((id) => rimmed(itemSVG(id))));
 
+    check('Light rim: fades out in many small steps, not one or two hard rings', COIN.split('class="rim"').length > 12);
     check('Light rim: clipped details (flag checks, planet stripes) stay visible',
       [ICONS.flag, SCENES[2]].every((svg) => svg.match(/<clipPath/g).length === 1));
     const [coin] = strengths(COIN), vault = strengths(VAULT);
-    check('Light rim: within one picture, strong on dark shapes and softer on bright ones', coin < 0.7 && vault.includes(1) && vault.includes(coin), `coin ${coin}, vault ${vault.join(' ')}`);
+    check('Light rim: within one picture, strong on dark shapes and softer on bright ones', coin < 0.3 && Math.max(...vault) > 0.8 && vault.includes(coin), `coin ${coin}, vault ${vault.join(' ')}`);
 
     // ---- Updates never lose his drawings: the real sw.js, run with a pretend network and storage ----
     const install = (status) => {
