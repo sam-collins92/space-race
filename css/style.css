@@ -187,16 +187,16 @@ button.pic.wobble { animation: wobble 0.6s ease-in-out; }
 }
 
 /* The halo around ink-outlined art, so near-black lines still read on night blue. js/art.js draws it behind every such
-   picture as a stack of faint copies, with each shape's ink width (--w) and strength (--s) and each copy's reach (--r) and faintness (--o).
+   picture as a stack of faint copies, with each shape's ink width (--w) and each copy's reach (--r).
    --u is how many drawing units make one screen pixel, so the glow is about as wide on a small icon as on a large picture. */
-.rim * { fill: none; stroke: var(--text); stroke-opacity: calc(var(--s) * var(--o)); stroke-width: calc((var(--w) + 2 * var(--r) * var(--u, 1)) * 1px); }
+.rim * { fill: none; stroke: var(--text); stroke-width: calc((var(--w) + 2 * var(--r) * var(--u, 1)) * 1px); }
 /* On the bright cyan buttons the dark outline reads by itself, and a halo only makes the icon too bright. */
 button.big:not(.alt) .rim { display: none; }
 #planets { --u: 0.7; }
 svg:has(> .rim) { overflow: visible; }
 .coin, .star, .warn, .key { --u: 1.8; }
 .ico { --u: 1.5; } /* a slightly narrower glow, because these sit close to their labels */
-.ahead { --u: 2; }
+.ahead { --u: 1.5; }
 .brief-pic, .medal { --u: 0.5; }
 
 /* ---- Rockets: glowing line art (the glow filters live in js/art.js) ---- */
@@ -287,7 +287,7 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
   width: 18px;
   background: repeating-conic-gradient(var(--text) 0 25%, #05081A 0 50%) 0 0 / 18px 18px;
   border: 3px solid #05081A;
-  box-shadow: 0 0 8px #F4F6FF66;
+  box-shadow: 0 0 8px 1px #F4F6FFA6;
   opacity: 0;
   transition: opacity 1.5s;
 }
@@ -506,7 +506,7 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
   background: radial-gradient(circle at 35% 30%, #1E2A55, #0B1433 70%);
   border: 6px solid #8A9BD0;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 4px #05081A, 0 0 0 4px #05081A;
+  box-shadow: inset 0 0 0 4px #05081A, 0 0 0 4px #05081A, 0 0 9px 6px #F4F6FFA6;
 }
 .ware .big { padding: 0 28px; }
 .ware-art { width: 140px; height: 140px; }
