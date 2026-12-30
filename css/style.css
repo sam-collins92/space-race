@@ -254,7 +254,9 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes stars { to { background-position-x: -300px; } }
 /* Motion layers, far to near: planets drift, near stars rush past, then thin speed lines. */
 #planets { position: absolute; inset: 0 -20% 0 0; opacity: 0.8; animation: drift 30s ease-in-out infinite alternate; }
-#planets svg { width: 100%; height: 100%; }
+#planets > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* A supplied background fills the whole track: behind the rushing stars, which it would otherwise hide. */
+#planets:has(img) { z-index: -1; }
 @keyframes drift { to { transform: translateX(-14%); } }
 #track::before, #track::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
 #track::before {
@@ -425,6 +427,25 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
 .ship.picked { padding: 0 6px 0 0; border: 8px solid var(--cyan); box-shadow: 0 0 20px var(--cyan); }
 .sell-ship { width: 200px; height: 200px; }
 
+/* ---- Track select (SPEC §3, §24) ---- */
+#tracks { gap: 14px; padding: calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+#tracks h2 { margin: 0; font-size: 30px; }
+#tracks #go { min-width: 300px; }
+#track-cards { flex: 1; min-height: 0; max-height: 720px; width: 100%; max-width: 1200px; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 20px; }
+.track-card { position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 0 10px; font: inherit; color: var(--text); background: #141F48; border: 4px solid #2A3A70; border-radius: 28px; }
+.track-card p { margin: 0; padding: 0 12px; font-size: 20px; text-align: center; }
+.track-card .track-name { font-size: 28px; font-weight: 800; }
+.track-card .unlock { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; }
+.track-card .price { padding: 0; font-size: 26px; }
+/* Its background as a picture. The scene is cut off at the frame, so nothing spills over the card. */
+.track-pic { --u: 1.5; flex: 1; min-height: 0; width: 100%; overflow: hidden; background: var(--night); border-radius: 22px 22px 0 0; }
+.track-pic > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+.track-card.locked .track-pic { opacity: 0.35; }
+.track-card.locked > .ico { position: absolute; left: 14px; top: 12px; width: 48px; height: 48px; }
+/* Picked: thicker border, glow and a ✓ badge, so colour is not the only signal. */
+.track-card.picked { margin: -4px; border: 8px solid var(--cyan); box-shadow: 0 0 20px var(--cyan); }
+.track-card.picked::after { content: '✓'; position: absolute; right: 10px; top: 10px; width: 48px; height: 48px; font-size: 34px; line-height: 48px; text-align: center; font-weight: 800; color: var(--night); background: var(--cyan); border-radius: 50%; }
+
 /* ---- Results ---- */
 .medal { font-size: 140px; line-height: 1; animation: burst-in 0.6s ease-out; }
 .place { margin: 0; font-size: 64px; font-weight: 900; color: var(--amber); text-shadow: 3px 0 var(--magenta), -3px 0 var(--cyan); }
@@ -561,7 +582,12 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
 #results:has(.new-ship:not([hidden])) .medal { width: 90px; height: 90px; }
 .new-ship { text-align: center; }
 .new-ship p { margin: 0; }
-#new-ship-de { font-size: 36px; font-weight: 900; color: var(--cyan); }
+.news { display: flex; justify-content: center; gap: 48px; }
+.news:not(:has(> :not([hidden]))) { display: none; }
+/* A ship and a track in the same race: smaller, so they fit side by side on the smallest iPad. */
+.news:not(:has(> [hidden])) .new-de { font-size: 30px; }
+.new-names { white-space: nowrap; font-size: 28px; font-weight: 800; color: var(--amber); }
+.new-de { font-size: 36px; font-weight: 900; color: var(--cyan); }
 #hangar .row { flex-wrap: wrap; justify-content: center; max-width: 1100px; gap: 16px; }
 #hangar .row .big.alt { padding: 0 24px; }
 .vault { width: 340px; height: 255px; }
@@ -608,6 +634,9 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
   border-radius: 50%;
   box-shadow: inset 0 0 0 4px #05081A, 0 0 0 4px #05081A, 0 0 9px 6px #F4F6FFA6;
 }
+/* A track is a wide landscape, so its hatch has a wide window instead of a round porthole. */
+.ware .ware-art:has(.track-pic) { width: 100%; padding: 0; border-radius: 18px; }
+.ware-art .track-pic { height: 100%; border-radius: 12px; }
 .ware .big { padding: 0 28px; }
 .ware-art { width: 140px; height: 140px; }
 .ware-name { margin: 0; font-size: 24px; font-weight: 700; text-align: center; }

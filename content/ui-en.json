@@ -78,6 +78,33 @@
       "use": "Laser cannon! A rival skips its next move."
     }
   },
+  "chooseTrack": "Choose your track",
+  "go": "Los!",
+  "tracks": {
+    "sternenstrasse": {
+      "name": "Sternenstraße",
+      "twist": "The classic race."
+    },
+    "asteroidenguertel": {
+      "name": "Asteroidengürtel",
+      "twist": "The Wreck is in every race."
+    },
+    "mondkrater": {
+      "name": "Mondkrater",
+      "twist": "4 mystery boxes instead of 3."
+    },
+    "kometenschweif": {
+      "name": "Kometenschweif",
+      "twist": "Your last 3 answers count double.",
+      "use": "Comet tail! Answers count double now."
+    }
+  },
+  "shopTracks": "Tracks",
+  "trackInShop": "Buy it in the Shop",
+  "trackBought": "{name} is yours! Tap Race to choose it.",
+  "newTrack": "Neue Strecke freigeschaltet!",
+  "newTrackSub": "New track unlocked!",
+  "goalRaces": "Finish {t} races: {n}/{t}",
   "goalWins": "Win {t} races: {n}/{t}",
   "goalMastered": "Master {t} words: {n}/{t}",
   "sell": "Sell",

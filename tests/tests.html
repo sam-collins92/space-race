@@ -22,7 +22,7 @@
     import { loadSave, writeSave, freshSave, SAVE_KEY, resetProgress, hashPin, STARTER_SHIPS } from '../js/save.js';
     import { interior, CONSTELLATIONS, SCENES, MYSTERY_BOX, WRECK, WARNING, COIN, VAULT, COUNTER, STAR, ICONS, medal, CODE_ROCKETS, rocketSVG, ITEM_IDS, itemSVG } from '../js/art.js';
     import { rivalP, place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
-      BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
+      TRACKS, trackGoal, buyTrack, earnTracks, boxesOn, BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
       MODULES, ENERGY_MAX, RECHARGE_PRICE, FUEL, buyModule, fitModule, removeModule, inSlot, working, orbitMax, openBox, lowEnergy, useEnergy, needsCharge, recharge,
       payRace, buy, interestOn, PRICES, INTEREST_CAP, useHint, hintCost, INTEREST_SHOWN, FREE_HINTS, HINT_PRICE } from '../js/race.js';
 
@@ -336,7 +336,7 @@
       words.slice(0, 20).forEach((w, i) => { prog[w.id] = at(1 + (i % 5)); });
       let inSet = true, onReview = true, n = 0;
       for (let i = 0; i < 2000; i++) {
-        const ids = composeRace(words, prog, T), speak = speakingSlots(ids, prog), w = wreckSlot(ids, prog, speak);
+        const ids = composeRace(words, prog, T), speak = speakingSlots(ids, prog), w = wreckSlot(ids, prog, speak, 'sternenstrasse');
         if (w < 0) continue;
         n++;
         inSet &&= WRECK_AT.includes(w) && !BOX_AT.includes(w);
@@ -468,6 +468,73 @@
       return RECHARGE_PRICE === 15 && full && ok && early && due && !recharge(s, 'shield') && s.balance === 14 && s.modules.shield.energy === 1;
     })());
 
+    // ---- Tracks (SPEC §24) ----
+    const TR = Object.keys(TRACKS), others = (id) => TR.filter((t) => t !== id);
+    check('Tracks: 4, and only Sternenstraße is open at first', TR.join() === 'sternenstrasse,asteroidenguertel,mondkrater,kometenschweif'
+      && freshSave().tracks.join() === 'sternenstrasse' && freshSave().lastTrack === 'sternenstrasse');
+    if (pack) {
+      // Real progress over many races with random answers, so the word mix is what a player really gets.
+      const seen = Object.fromEntries(TR.map((t) => [t, { n: 0, bad: 0 }]));
+      let total = 0;
+      for (let run = 0; run < 20; run++) {
+        const prog = {};
+        let day = '2027-01-01';
+        for (let r = 0; r < 100; r++) {
+          const ids = composeRace(pack.words, prog, day), speak = speakingSlots(ids, prog);
+          if (r >= TRACKS.asteroidenguertel.races) { // it can't be raced before that
+            total++;
+            for (const t of TR) {
+              const w = wreckSlot(ids, prog, speak, t);
+              if (w >= 0) { seen[t].n++; if (boxesOn(t).includes(w) || !WRECK_AT.includes(w)) seen[t].bad++; }
+            }
+          }
+          for (const id of ids) prog[id] = answer(prog[id], Math.random() < 0.75, day);
+          if (r % 3 === 2) day = addDays(day, 1);
+        }
+      }
+      const pct = (t) => seen[t].n / total, detail = TR.map((t) => t + ' ' + (pct(t) * 100).toFixed(1) + '%').join(', ');
+      check('Tracks: the Wreck is in every race on Asteroidengürtel', pct('asteroidenguertel') === 1, detail);
+      check('Tracks: the Wreck is in about half the races on the others', others('asteroidenguertel').every((t) => pct(t) > 0.44 && pct(t) < 0.56), detail);
+      check('Tracks: the Wreck never sits on a mystery box, on any track', TR.every((t) => !seen[t].bad));
+    }
+    check('Tracks: Mondkrater has 4 boxes, at riddles 3, 6, 9 and 12; the others keep 4, 8 and 12',
+      boxesOn('mondkrater').map((i) => i + 1).join() === '3,6,9,12' && others('mondkrater').every((t) => boxesOn(t).map((i) => i + 1).join() === '4,8,12'));
+    // Steps for each of the 12 answers of a race on a track.
+    const lap = (track, answers, mods = [], itemAt = -1) => {
+      const race = { ...newRace(0, 0, 0, ...mods), doubleFrom: TRACKS[track].doubleFrom }, [me, ...riv] = race.racers;
+      return [...answers].map((c, i) => { if (i === itemAt) useItem('triple-boosters', me, riv); return afterRiddle(race, c === '1').moved; }).join('');
+    };
+    check('Tracks: Kometenschweif doubles the steps of riddles 10, 11 and 12; no other track does',
+      lap('kometenschweif', '111111111111') === '111111111222' && others('kometenschweif').every((t) => lap(t, '111111111111') === '111111111111'));
+    check('Tracks: Kometenschweif doubles boosters and the Turbo engine too, and a wrong answer still moves 0',
+      lap('kometenschweif', '111111111111', [], 9) === '111111111444' && lap('kometenschweif', '111111111111', ['turbo']) === '112112112224' && lap('kometenschweif', '111111111010') === '111111111020');
+    check('Tracks: Kometenschweif never doubles the Fuel boost or a wrong salvage', (() => {
+      const at10 = (ok) => { const race = { ...newRace(5), n: 9, doubleFrom: TRACKS.kometenschweif.doubleFrom }; afterRiddle(race, ok, true); return race.racers[0].dist; };
+      return at10(true) === 5 + 2 + 3 && at10(false) === 4;
+    })());
+    check('Tracks: Asteroidengürtel is earned at 10 finished races, Kometenschweif at 30 mastered words, once', (() => {
+      const got = (more) => earnTracks(pilot(more)).join(), s = pilot({ racesPlayed: 12, words: masteredWords(30) });
+      return got({ racesPlayed: 9, words: masteredWords(29) }) === '' && got({ racesPlayed: 10 }) === 'asteroidenguertel' && got({ words: masteredWords(30) }) === 'kometenschweif'
+        && earnTracks(s).length === 2 && !earnTracks(s).length && s.tracks.join() === 'sternenstrasse,asteroidenguertel,kometenschweif';
+    })());
+    check('Tracks: an earned track stays his even if a word drops back', (() => {
+      const s = pilot({ words: masteredWords(30) });
+      earnTracks(s);
+      s.words.w0.mastered = false;
+      return !earnTracks(s).length && s.tracks.includes('kometenschweif');
+    })());
+    check('Tracks: the goal shows his progress and stops at the target', JSON.stringify([trackGoal(pilot({ racesPlayed: 4 }), 'asteroidenguertel'), trackGoal(pilot({ racesPlayed: 25 }), 'asteroidenguertel')])
+      === '[{"need":10,"have":4},{"need":10,"have":10}]' && trackGoal(pilot(), 'mondkrater') === undefined);
+    check('Tracks: Mondkrater costs 300, once, and only if he can afford it; the others can\'t be bought', (() => {
+      const s = pilot({ balance: 650 }), poor = pilot({ balance: 299 });
+      return buyTrack(s, 'mondkrater') && s.balance === 350 && s.tracks.includes('mondkrater') && !buyTrack(s, 'mondkrater') && s.balance === 350
+        && !buyTrack(poor, 'mondkrater') && poor.balance === 299 && poor.tracks.length === 1 && others('mondkrater').every((t) => !buyTrack(s, t));
+    })());
+    check('Tracks: earnings are identical on every track', [[12, 1, 34], [8, 2, 21], [0, 1, 0]].every(([right, p, want]) => TR.every((t) => {
+      const s = pilot({ tracks: TR, lastTrack: t });
+      return payRace(s, p, right, T).earned === want && s.balance === want;
+    })));
+
     // ---- Rivals fire back (SPEC §4), simulated over many races ----
     {
       let bad = [], total = 0;
@@ -497,7 +564,7 @@
     {
       let ok = true, beyond = 0;
       for (let run = 0; run < 2000; run++) {
-        const race = newRace(), [me, ...riv] = race.racers;
+        const race = { ...newRace(), doubleFrom: run % 5 ? undefined : TRACKS.kometenschweif.doubleFrom }, [me, ...riv] = race.racers;
         let len = 12;
         if (run % 2) useItem('triple-boosters', me, riv);
         for (let i = 0; i < 12; i++) {
@@ -617,12 +684,12 @@
     // ---- Parent area (SPEC §17–18) ----
     const h1 = await hashPin('1234');
     check('PIN: stored as a hash, never as the digits', /^[0-9a-f]{64}$/.test(h1) && !h1.includes('1234') && h1 === await hashPin('1234') && h1 !== await hashPin('1235'));
-    check('Reset: erases Sterntaler, unlocks, items, words and stars; ships back to the 3 Starters; keeps PIN and settings', (() => {
+    check('Reset: erases Sterntaler, unlocks, items, tracks, words and stars; ships back to the 3 Starters; keeps PIN and settings', (() => {
       const s = { ...freshSave(), pin: h1, settings: { racesPerDay: 1, speechRate: 1 }, rocket: 'rocket-2', ships: [...STARTER_SHIPS, 'rocket-2'], wins: 6, briefingSeen: true, balance: 99,
-        lastInterest: { date: T, amount: 5 }, unlocks: ['double-boosters'], orbit: ['asteroid'], modules: { shield: { ship: 'rocket-2', slot: 0, energy: 2 } }, racesPlayed: 7, words: { 'de-rot': at(5, true) } };
+        lastInterest: { date: T, amount: 5 }, unlocks: ['double-boosters'], orbit: ['asteroid'], modules: { shield: { ship: 'rocket-2', slot: 0, energy: 2 } }, racesPlayed: 7, tracks: ['sternenstrasse', 'mondkrater'], lastTrack: 'mondkrater', words: { 'de-rot': at(5, true) } };
       const r = resetProgress(s);
       return r.pin === h1 && r.settings.racesPerDay === 1 && r.settings.speechRate === 1 && r.balance === 0 && !r.unlocks.length
-        && !r.orbit.length && !Object.keys(r.modules).length && !Object.keys(r.words).length && r.lastInterest === null && r.wins === 0 && r.ships.join() === STARTER_SHIPS.join() && r.rocket === 'rocket-1' && r.racesPlayed === 0 && r.version === 2;
+        && !r.orbit.length && !Object.keys(r.modules).length && !Object.keys(r.words).length && r.lastInterest === null && r.wins === 0 && r.tracks.join() === 'sternenstrasse' && r.lastTrack === 'sternenstrasse' && r.ships.join() === STARTER_SHIPS.join() && r.rocket === 'rocket-1' && r.racesPlayed === 0 && r.version === 2;
     })());
     check('Settings: races per day 1 blocks the 2nd race', !canRace(countRace({ date: null, count: 0 }, T), 1, T));
     check('Save: an older save without races played still loads', loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify({ version: 1, words: {} }) })).racesPlayed === 0);
@@ -636,6 +703,8 @@
 
     check('UI text file loads', !!ui);
     check('Modules: every module has a name, an effect line and an icon', ALL.every((id) => ui?.modules[id]?.name && ui.modules[id].effect && ICONS[id]));
+
+    check('Tracks: every track has a name and a twist line', TR.every((id) => ui?.tracks[id]?.name && ui.tracks[id].twist));
 
     const sw = await fetch('../sw.js').then((r) => r.text());
     check('Version in sw.js matches js/version.js (' + VERSION + ')', sw.includes(`const VERSION = '${VERSION}';`));
@@ -672,6 +741,8 @@
     stored = [];
     check('Update: a drawing that was never uploaded does not stop it', await install(404));
     check('Offline: every other ship drawing is stored on the iPad', Object.keys(SHIPS).every((id) => id === 'rocket-3' || stored.includes(`art/rockets/${id}.png`)));
+
+    check('Offline: every track background is stored on the iPad once uploaded', TR.every((id) => stored.includes(`art/tracks/${id}.jpg`)));
 
     // Fake check data proves the checker itself catches problems.
     const broken = { words: [

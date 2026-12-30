@@ -5,7 +5,6 @@ export const SAVE_KEY = 'spacerace.save';
 
 export const STARTER_SHIPS = Object.keys(SHIPS).filter((id) => SHIPS[id].tier === 'starter'); // SPEC §21
 
-// tracks and lastTrack are saved from version 2 on, but only used from Stage 11.
 export const freshSave = () => ({
   version: 2,
   pin: null,
@@ -69,7 +68,7 @@ export function writeSave(state, store = localStorage) {
   }
 }
 
-// SPEC §18: erases Sterntaler, unlocks, ships, orbit items and words. Keeps the PIN and settings, and also the Starter
+// SPEC §18: erases Sterntaler, unlocks, ships, tracks, orbit items and words. Keeps the PIN and settings, and also the Starter
 // ship he flies, the briefing and today's race count, which aren't progress (and a reset must not lift the daily cap).
 export const resetProgress = (s) => ({
   ...freshSave(), pin: s.pin, settings: s.settings, rocket: starterOnly(s.rocket), briefingSeen: s.briefingSeen, racesToday: s.racesToday,
