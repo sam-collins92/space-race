@@ -1,2 +1,2 @@
 // Must match VERSION in sw.js (tests/tests.html checks this).
-export const VERSION = '1.32';
+export const VERSION = '1.33';
