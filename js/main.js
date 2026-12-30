@@ -4,7 +4,7 @@ import { speak, germanVoice, voiceReady, hasSpoken, unlockSpeech } from './voice
 import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, progressReport, hintFor, shuffle, RACE_LEN } from './engine.js';
 import { loadSave, writeSave, resetProgress, hashPin } from './save.js';
 import { place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, PAY_CORRECT, SPEAK_REWARD, afterRiddle, trackLen, useItem, wreckSlot, salvageWord,
-  TRACKS, trackGoal, buyTrack, earnTracks, boxesOn, BOOSTS, payRace, useHint, hintCost, FREE_HINTS, buy, PRICES, SHOP_ITEMS, interestOn, FUEL, CLAW_FUEL, openBox,
+  TRACKS, trackGoal, countPerfect, earnTracks, boxesOn, BOOSTS, payRace, useHint, hintCost, FREE_HINTS, buy, PRICES, SHOP_ITEMS, interestOn, FUEL, CLAW_FUEL, openBox,
   MODULES, ENERGY_MAX, RECHARGE_PRICE, buyModule, fitModule, removeModule, inSlot, working, orbitMax, lowEnergy, useEnergy, needsCharge, recharge } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, BOLT, MYSTERY_BOX, WRECK, WARNING,
   COIN, VAULT, COUNTER, STAR, ICONS, medal, CONSTELLATIONS } from './art.js';
@@ -123,7 +123,8 @@ async function start() {
   if (TEST) {
     state.briefingSeen = true;
     state.balance = 5000; // enough to buy, fly and sell every ship
-    state.racesPlayed = 9; // so one finished race unlocks both earned tracks
+    state.racesPlayed = 9; // so one finished race unlocks two tracks,
+    state.perfectRow = 2; // and a perfect one the third
     state.settings.racesPerDay = null; // so a module's 5 races of energy can be played through in one go
     words.forEach((w, i) => { if (i < 30 || i % 3 !== 2) state.words[w.id] = { box: 5, mastered: true, due: '2099-01-01', timesWrong: 0, lastWrong: null }; });
     $('test-note').hidden = false;
@@ -374,6 +375,8 @@ function askQuit() {
   const close = (quit) => () => {
     $('quit-ask').hidden = true;
     if (quit) {
+      state.perfectRow = 0; // SPEC §24
+      save();
       raceToken = null; // before resuming, so the race stops at once
       speechSynthesis.cancel();
       showHangar();
@@ -399,7 +402,7 @@ const backdrop = (id) => (backgrounds.includes(id) ? `<img src="art/tracks/${id}
 function trackScreen() {
   dealScenes();
   let picked = state.lastTrack;
-  $('track-cards').replaceChildren(...Object.entries(TRACKS).map(([id, { price, races }]) => {
+  $('track-cards').replaceChildren(...Object.entries(TRACKS).map(([id, { races, perfect }]) => {
     const owned = state.tracks.includes(id), card = document.createElement(owned ? 'button' : 'div'), name = note('track-name', ui.tracks[id].name);
     card.className = 'track-card' + (owned ? '' : ' locked') + (id === picked ? ' picked' : '');
     card.innerHTML = `<div class="track-pic">${backdrop(id)}</div>` + (owned ? '' : `<span class="ico">${ICONS.lock}</span>`);
@@ -415,15 +418,8 @@ function trackScreen() {
         }
       };
     } else {
-      const line = note('unlock', '');
-      if (price) {
-        line.innerHTML = `<span class="price">${COIN} ${price}</span>`;
-        line.append(ui.trackInShop);
-      } else {
-        const { have, need } = trackGoal(state, id);
-        line.textContent = (races ? ui.goalRaces : ui.goalMastered).replaceAll('{t}', need).replace('{n}', have);
-      }
-      card.append(line);
+      const { have, need } = trackGoal(state, id);
+      card.append(note('unlock', (races ? ui.goalRaces : perfect ? ui.goalPerfect : ui.goalMastered).replaceAll('{t}', need).replace('{n}', have)));
     }
     return card;
   }));
@@ -604,6 +600,7 @@ async function race(track) {
   state.racesToday = countRace(state.racesToday, today);
   state.racesPlayed++;
   if (p === 1) state.wins++;
+  countPerfect(state, right, p);
   const pay = payRace(state, p, right, today);
   const newShips = earnShips(state), newTracks = earnTracks(state);
   useEnergy(state);
@@ -716,11 +713,20 @@ function flash(el, cls = 'surge') {
 function results(p, right, { earned, bonus, hints }, stars, ships, tracks) {
   $('medal').innerHTML = medal(p);
   $('place').textContent = ui.places[p - 1];
-  // A ship he has just earned takes the place of his own rocket (SPEC §21).
-  $('result-rocket').innerHTML = (ships.length ? ships.map((id) => shipLook(id, drawings, CODE_ROCKETS)) : [mine()]).map((r) => rocketSVG(r, 'cyan')).join('');
+  // What he has just unlocked takes the place of his own rocket (SPEC §21, §24).
+  $('result-rocket').hidden = ships.length + tracks.length > 0;
+  $('result-rocket').innerHTML = rocketSVG(mine(), 'cyan');
+  $('new-ships').innerHTML = ships.map((id) => rocketSVG(shipLook(id, drawings, CODE_ROCKETS), 'cyan')).join('');
+  $('planets').replaceChildren(); // the race's scene may be shown again below, and its clip shape must not sit on a hidden screen
   $('new-ship').hidden = !ships.length;
   $('new-track').hidden = !tracks.length;
-  $('new-track-names').textContent = tracks.map((id) => ui.tracks[id].name).join(' · ');
+  $('new-tracks').replaceChildren(...tracks.map((id) => {
+    const el = document.createElement('div'), name = note('track-name', ui.tracks[id].name);
+    name.lang = 'de';
+    el.innerHTML = `<div class="track-pic">${backdrop(id)}</div>`;
+    el.append(name);
+    return el;
+  }));
   $('earned').textContent = ui.earned.replace('{n}', earned);
   // Without a correct answer the place pays nothing, so it isn't listed.
   $('pay-sum').textContent = ui.paySum.replace('{n}', right).replace('{each}', PAY_CORRECT).replace('{sum}', right * PAY_CORRECT)
@@ -732,7 +738,7 @@ function results(p, right, { earned, bonus, hints }, stars, ships, tracks) {
   show('results');
   sfx('chime');
   if (earned) setTimeout(() => { comic('KLING!', $('results')); sfx('plink'); }, 700);
-  if (ships.length) setTimeout(() => { zisch($('result-rocket')); }, 1900); // after KLING! has faded
+  if (ships.length) setTimeout(() => { zisch($('new-ships')); }, 1900); // after KLING! has faded
 }
 
 // SPEC §3/§8: all his Sterntaler live here; every interest payment is listed, or what a race today would pay.
@@ -796,10 +802,6 @@ function shopScreen(msg = '') {
       owned: !!state.modules[id], got: ui.moduleOwned, purchase: () => buyModule(state, id), bought: ui.moduleBought,
     });
   }));
-  $('track-wares').replaceChildren(...Object.keys(TRACKS).filter((id) => TRACKS[id].price).map((id) => ware({
-    art: `<div class="track-pic">${backdrop(id)}</div>`, name: ui.tracks[id].name, price: TRACKS[id].price, lines: [note('ware-effect', ui.tracks[id].twist)],
-    owned: state.tracks.includes(id), got: ui.unlocked, purchase: () => buyTrack(state, id), bought: ui.trackBought,
-  })));
   show('shop');
   $('shelves').scrollTop = top;
 }
@@ -1045,6 +1047,7 @@ function askRiddle(word, text) {
         box.className = 'done';
         const correct = w === word;
         state.words[word.id] = answer(state.words[word.id], correct, isoDate());
+        if (!correct) state.perfectRow = 0; // at once, so closing the game mid-race can't rescue the count
         save();
         if (!correct) b.classList.add('wobble');
         box.querySelector(`[data-id="${word.id}"]`).classList.add('right');

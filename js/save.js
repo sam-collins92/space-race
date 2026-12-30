@@ -19,6 +19,7 @@ export const freshSave = () => ({
   racesToday: { date: null, count: 0 },
   racesPlayed: 0, // finished races
   wins: 0,
+  perfectRow: 0, // perfect races in a row (SPEC §24)
   hintsUsed: [], // words whose English he has seen in the current race
   ships: [...STARTER_SHIPS],
   modules: {}, // id → { ship, slot, energy } (js/race.js)

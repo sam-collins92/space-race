@@ -122,16 +122,19 @@
     </div>
   </section>
   <section id="results" class="screen" hidden>
-    <div id="medal" class="medal"></div>
-    <p id="place" class="place"></p>
-    <div id="result-rocket" class="hangar-rocket"></div>
-    <div class="news">
-      <div id="new-ship" class="new-ship" hidden><p class="new-de" lang="de" data-ui="newShip"></p><p class="sub" data-ui="newShipSub"></p></div>
-      <div id="new-track" class="new-ship" hidden><p class="new-de" lang="de" data-ui="newTrack"></p><p class="sub" data-ui="newTrackSub"></p><p id="new-track-names" class="new-names" lang="de"></p></div>
+    <div class="result-top"><div id="medal" class="medal"></div><p id="place" class="place"></p></div>
+    <div class="result-mid">
+      <div class="news">
+        <div id="result-rocket"></div>
+        <div id="new-ship" class="new-card" hidden><p class="new-de" lang="de" data-ui="newShip"></p><p class="new-en" data-ui="newShipSub"></p><div id="new-ships" class="new-pics"></div></div>
+        <div id="new-track" class="new-card" hidden><p class="new-de" lang="de" data-ui="newTrack"></p><p class="new-en" data-ui="newTrackSub"></p><div id="new-tracks" class="new-pics"></div></div>
+      </div>
+      <p id="new-stars" class="win" hidden></p>
     </div>
-    <p class="win"><span class="coin-slot"></span> <span id="earned"></span></p>
-    <p id="pay-sum" class="pay-sum"></p>
-    <p id="new-stars" class="win" hidden></p>
+    <div class="result-pay">
+      <p class="win"><span class="coin-slot"></span> <span id="earned"></span></p>
+      <p id="pay-sum" class="pay-sum"></p>
+    </div>
     <button id="to-hangar" class="big"><span class="ico" data-icon="home"></span> <span data-ui="toHangar"></span></button>
   </section>
   <section id="bank" class="screen" hidden>
@@ -156,8 +159,6 @@
       <div id="wares" class="wares"></div>
       <h2 data-ui="shopModules"></h2>
       <div id="module-wares" class="wares"></div>
-      <h2 data-ui="shopTracks"></h2>
-      <div id="track-wares" class="wares"></div>
     </div>
   </section>
   <section id="sternbild" class="screen" hidden>
