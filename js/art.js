@@ -70,6 +70,9 @@ const ENGINES = {
   'rocket-4': [[0.3, 0.75, 0.86], [0.5, 0.8, 0.95], [0.73, 0.75, 0.86]],
   'rocket-5': [[0.25, 0.5, 0.9], [0.8, 0.55, 0.92]],
   'rocket-6': [[0.42, 0.8, 0.96], [0.5, 0.8, 0.97], [0.58, 0.8, 0.96]],
+  'rocket-7': [[0.36, 0.88, 0.97], [0.64, 0.88, 0.97]],
+  'rocket-8': [[0.165, 0.64, 0.78], [0.835, 0.64, 0.78]],
+  'rocket-9': [[0.5, 0.77, 0.95]],
   'code-1': [[0.5, 0.7, 0.9]],
   'code-2': [[0.5, 0.72, 0.86]],
   'code-3': [[0.5, 0.74, 0.95]],
@@ -360,6 +363,9 @@ export const ICONS = {
     ${ht(`<circle cx="50" cy="28" r="25" fill="#FFB000"/>`)}<path d="M40 2V26H60V2" fill="#1E2A55"/></g>`),
   // Change PIN: a key.
   key: icon(`${ht(`<path d="M46 42H94V58H86V72H74V58H46Z" fill="#FFB000"/>`)}${ht(`<circle cx="28" cy="50" r="24" fill="#FFB000"/>`)}<circle cx="24" cy="50" r="8" fill="#1E2A55"/>`),
+  // Space Dock: a ship he doesn't have yet.
+  lock: icon(`<path d="M28 48V32A22 22 0 0 1 72 32V48" fill="none" stroke-width="20"/><path d="M28 48V32A22 22 0 0 1 72 32V48" fill="none" stroke="#8A9BD0" stroke-width="10"/>
+    ${ht(`<rect x="14" y="44" width="72" height="50" rx="10" fill="#FFB000"/>`)}<path d="M50 62V76" fill="none" stroke-width="12"/>`),
   // Parent area (SPEC §18): a gear, a cross for Cancel, and the PIN keypad's delete key.
   gear: icon(`${[0, 45, 90, 135].map((a) => `<rect x="41" y="4" width="18" height="92" rx="4" fill="#8A9BD0" transform="rotate(${a} 50 50)"/>`).join('')}
     ${ht(`<circle cx="50" cy="50" r="32" fill="#8A9BD0"/>`)}<circle cx="50" cy="50" r="13" fill="#0B1433"/>`),

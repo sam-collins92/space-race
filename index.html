@@ -83,9 +83,15 @@
     <button id="brief-next" class="big" data-ui="next"></button>
   </section>
   <section id="choose" class="screen" hidden>
+    <div class="dock-top">
+      <div class="dock-money">
+        <p class="balance"><span class="coin-slot"></span> <span class="balance-n"></span></p>
+        <p id="choose-msg" role="status"></p>
+      </div>
+      <div class="dock-slots"><div id="slot-ship"></div><span data-ui="slots"></span><div id="slots" role="img"></div></div>
+      <button id="choose-back" class="big alt"><span class="ico" data-icon="home"></span> <span data-ui="hangar"></span></button>
+    </div>
     <div id="rockets"></div>
-    <p id="choose-msg" class="sub"></p>
-    <button id="choose-back" class="big alt"><span class="ico" data-icon="home"></span> <span data-ui="hangar"></span></button>
   </section>
   <section id="race-screen" class="screen" hidden>
     <div id="track">
@@ -109,7 +115,9 @@
     <div id="medal" class="medal"></div>
     <p id="place" class="place"></p>
     <div id="result-rocket" class="hangar-rocket"></div>
+    <div id="new-ship" class="new-ship" hidden><p id="new-ship-de" lang="de" data-ui="newShip"></p><p class="sub" data-ui="newShipSub"></p></div>
     <p class="win"><span class="coin-slot"></span> <span id="earned"></span></p>
+    <p id="pay-sum" class="pay-sum"></p>
     <p id="interest-win" class="win" hidden></p>
     <p id="new-stars" class="win" hidden></p>
     <button id="to-hangar" class="big"><span class="ico" data-icon="home"></span> <span data-ui="toHangar"></span></button>
@@ -173,6 +181,16 @@
       <div class="row">
         <button id="keep-racing" class="big"><span class="ico" data-icon="race"></span> <span data-ui="keepRacing"></span></button>
         <button id="quit-race" class="big alt"><span class="ico" data-icon="home"></span> <span data-ui="quit"></span></button>
+      </div>
+    </div>
+  </section>
+  <section id="sell-ask" class="overlay" hidden>
+    <div class="funk-card">
+      <div id="sell-ship" class="sell-ship"></div>
+      <p id="sell-q" class="funk-word"></p>
+      <div class="row">
+        <button id="sell-no" class="big"><span class="ico" data-icon="cross"></span> <span data-ui="cancel"></span></button>
+        <button id="sell-yes" class="big alt"><span class="coin-slot ico"></span> <span data-ui="sell"></span></button>
       </div>
     </div>
   </section>

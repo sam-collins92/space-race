@@ -3,7 +3,7 @@ import { loadJSON, PACK_FILES } from './content.js';
 import { speak, germanVoice, voiceReady, hasSpoken, unlockSpeech } from './voice.js';
 import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, progressReport, hintFor, RACE_LEN } from './engine.js';
 import { loadSave, writeSave, resetProgress, hashPin } from './save.js';
-import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
+import { place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, PAY_CORRECT, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
   BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, payRace, payHint, FREE_HINTS, buy, PRICES, SHOP_ITEMS, interestOn } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING,
   COIN, VAULT, COUNTER, STAR, ICONS, medal, CONSTELLATIONS } from './art.js';
@@ -23,21 +23,22 @@ const TEST = new URLSearchParams(location.search).has('sternbild-test');
 const store = TEST ? { data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; } } : localStorage;
 const state = loadSave(store);
 const save = () => writeSave(state, store);
-let ui, packs, words, drawings = [], mine;
+let ui, packs, words, drawings = [];
+const mine = () => shipLook(state.rocket, drawings, CODE_ROCKETS); // the picture of the ship he flies
 const say = (text) => speak(text, state.settings.speechRate);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const tapped = (el) => new Promise((r) => { el.onclick = () => r(); });
 const show = (id) => { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; };
 
-// His drawings that are actually uploaded; a missing file simply isn't offered (SPEC §15).
-const loadDrawings = () => Promise.all([1, 2, 3, 4, 5, 6].map((n) => new Promise((r) => {
+// The ship drawings that are actually uploaded; a missing one is shown code-drawn (SPEC §15).
+const loadDrawings = () => Promise.all(Object.keys(SHIPS).map((id) => new Promise((r) => {
   const img = new Image();
   img.onload = () => {
-    try { addFill('rocket-' + n, img); } catch {} // without its fill the rocket is still shown, just hollow
-    r('rocket-' + n);
+    try { addFill(id, img); } catch {} // without its fill the rocket is still shown, just hollow
+    r(id);
   };
   img.onerror = () => r(null);
-  img.src = `art/rockets/rocket-${n}.png`;
+  img.src = `art/rockets/${id}.png`;
 }))).then((ids) => ids.filter(Boolean));
 
 // His item drawings: one that isn't uploaded yet keeps its code-drawn version (SPEC §15).
@@ -75,10 +76,10 @@ async function start() {
   }
   words = packs.flatMap((p) => p.words);
   [drawings] = await Promise.all([loadDrawings(), loadItems()]);
-  mine = myRocket(state.rocket, drawings, CODE_ROCKETS);
+  state.rocket = myShip(state);
 
   $('race').onclick = race;
-  $('choose-btn').onclick = chooseScreen;
+  $('choose-btn').onclick = () => dockScreen();
   $('choose-back').onclick = showHangar;
   $('to-hangar').onclick = showHangar;
   for (const b of document.querySelectorAll('.home')) b.onclick = showHangar;
@@ -130,7 +131,7 @@ function showBalance() {
 
 function showHangar() {
   showBalance();
-  $('my-rocket').innerHTML = rocketSVG(mine, 'cyan');
+  $('my-rocket').innerHTML = rocketSVG(mine(), 'cyan');
   $('my-rocket').append(orbitEl());
   $('status').innerHTML = `<span class="ico">${STAR}</span> ${ui.starsTotal.replace('{n}', words.filter((w) => state.words[w.id]?.mastered).length).replace('{t}', words.length)}`;
   raceButton();
@@ -152,13 +153,13 @@ async function briefing() {
   // Owner request: a "Spiel beginnen" tap first, so the iPad lets line 1 be spoken as soon as it appears.
   show('start');
   await new Promise((r) => { $('start-btn').onclick = () => { unlockSpeech(); r(); }; });
-  const [a, b] = pickRivals(mine, drawings, CODE_ROCKETS);
+  const [a, b] = pickRivals(mine(), drawings, CODE_ROCKETS);
   const pics = [
     '<img class="app-rocket" src="icons/icon-512.png" alt="">', // owner request: the app icon's rocket
-    rocketSVG(mine, 'cyan'),
+    rocketSVG(mine(), 'cyan'),
     rocketSVG(a, 'magenta') + rocketSVG(b, 'amber'),
     ICONS.tap,
-    `<div class="flying">${rocketSVG(mine, 'cyan')}</div>`,
+    `<div class="flying">${rocketSVG(mine(), 'cyan')}</div>`,
     ICONS.flag,
   ];
   show('briefing');
@@ -186,25 +187,89 @@ async function briefing() {
   showHangar();
 }
 
-function chooseScreen() {
-  $('choose-msg').textContent = '';
-  const cards = [...drawings, ...CODE_ROCKETS].map((id) => {
-    const b = document.createElement('button');
-    b.className = 'rocket-card' + (id === mine ? ' picked' : '');
-    b.innerHTML = rocketSVG(id, 'cyan');
-    b.onclick = () => {
-      mine = state.rocket = id;
+// SPEC §3/§21: the Space Dock, one row per tier.
+function dockScreen(msg = '') {
+  showBalance();
+  $('choose-msg').textContent = msg;
+  const { slots } = TIERS[SHIPS[state.rocket].tier];
+  $('slot-ship').innerHTML = rocketSVG(mine(), 'cyan');
+  $('slots').innerHTML = '<span class="mod-slot"></span>'.repeat(slots);
+  $('slots').setAttribute('aria-label', ui.slotsEmpty.replace('{n}', slots));
+  $('rockets').replaceChildren(...Object.keys(TIERS).map((tier) => {
+    const row = document.createElement('div');
+    row.className = 'tier';
+    row.append(Object.assign(document.createElement('h2'), { textContent: ui.tiers[tier] }),
+      ...Object.keys(SHIPS).filter((id) => SHIPS[id].tier === tier).map(shipCard));
+    return row;
+  }));
+  show('choose');
+}
+
+function shipCard(id) {
+  const card = document.createElement('div'), owned = state.ships.includes(id), flying = id === state.rocket;
+  const text = (className, textContent) => Object.assign(document.createElement('p'), { className, textContent });
+  const button = (icon, label, onclick) => {
+    const b = Object.assign(document.createElement('button'), { className: 'big alt', onclick });
+    b.innerHTML = `<span class="ico">${icon}</span> <span></span>`;
+    b.lastChild.textContent = label;
+    return b;
+  };
+  card.className = 'ship' + (flying ? ' picked' : '') + (owned ? '' : ' locked');
+  const pic = document.createElement(owned ? 'button' : 'div');
+  pic.className = 'ship-pic';
+  pic.innerHTML = rocketSVG(shipLook(id, drawings, CODE_ROCKETS), 'cyan') + (owned ? '' : `<span class="ico">${ICONS.lock}</span>`);
+  card.append(pic);
+  if (owned) {
+    pic.append(Object.assign(document.createElement('span'), { textContent: flying ? ui.flying : ui.fly }));
+    pic.setAttribute('aria-label', `${ui.ship.replace('{n}', id.split('-')[1])}: ${flying ? ui.flying : ui.fly}`);
+    pic.onclick = () => {
+      state.rocket = id;
       save();
-      for (const c of cards) c.classList.toggle('picked', c === b);
-      $('choose-msg').textContent = ui.rocketPicked;
-      flash(b, 'boost');
-      comic('ZISCH!', $('choose'));
+      dockScreen(ui.rocketPicked);
+      const now = $('rockets').querySelector('.picked');
+      flash(now, 'boost');
+      comic('ZISCH!', now);
       sfx('whoosh');
     };
-    return b;
-  });
-  $('rockets').replaceChildren(...cards);
-  show('choose');
+    if (canSell(state, id)) card.append(button(COIN, ui.sell, () => askSell(id)));
+    return card;
+  }
+  const info = document.createElement('div'), { price, wins } = SHIPS[id];
+  info.className = 'ship-info';
+  if (price) {
+    info.innerHTML = `<p class="price">${COIN} ${price}</p>`;
+    const b = button(COIN, ui.buy, () => {
+      if (!buyShip(state, id)) return;
+      save();
+      sfx('plink');
+      dockScreen(ui.shipBought);
+      comic('KLING!', $('choose'));
+    });
+    b.disabled = state.balance < price;
+    info.append(b);
+    if (b.disabled) info.append(text('need', ui.needMore.replace('{n}', price - state.balance)));
+  } else {
+    const { have, need } = shipGoal(state, id);
+    info.append(text('goal', (wins ? ui.goalWins : ui.goalMastered).replaceAll('{t}', need).replace('{n}', have)));
+  }
+  card.append(info);
+  return card;
+}
+
+function askSell(id) {
+  const n = sellPrice(id);
+  $('sell-ship').innerHTML = rocketSVG(shipLook(id, drawings, CODE_ROCKETS), 'cyan');
+  $('sell-q').textContent = ui.sellAsk.replace('{n}', n);
+  $('sell-ask').hidden = false;
+  $('sell-no').onclick = () => { $('sell-ask').hidden = true; };
+  $('sell-yes').onclick = () => {
+    $('sell-ask').hidden = true;
+    if (!sellShip(state, id)) return;
+    save();
+    sfx('plink');
+    dockScreen(ui.sold.replace('{n}', n));
+    comic('KLING!', $('choose'));
+  };
 }
 
 // SPEC §3 (owner request): quitting abandons the race for good; it doesn't count towards the daily limit.
@@ -234,15 +299,15 @@ async function race() {
   const ids = composeRace(words, state.words, today);
   const speakAt = speakingSlots(ids, state.words);
   const wreckAt = wreckSlot(ids, state.words, speakAt);
-  const [a, b] = pickRivals(mine, drawings, CODE_ROCKETS);
-  const racers = [[mine, 'cyan'], [a, 'magenta'], [b, 'amber']].map(([rocket, color]) => {
+  const [a, b] = pickRivals(mine(), drawings, CODE_ROCKETS);
+  const racers = [[mine(), 'cyan'], [a, 'magenta'], [b, 'amber']].map(([rocket, color]) => {
     const el = document.createElement('div');
     el.className = 'lane ' + color;
     el.innerHTML = `<div class="racer"><div class="bob">${rocketSVG(rocket, color, true)}</div></div>`;
     return { el, color, dist: 0, skip: 0 };
   });
   const [me, ...rivals] = racers;
-  const run = { racers, n: 0, lastHit: -Infinity };
+  const run = { racers, n: 0, lastHit: -Infinity, rivalP: TIERS[SHIPS[state.rocket].tier].rivalP };
   const myRacer = me.el.firstChild;
   // Owner request: he can quit mid-race. Every pause in the race goes through go(), which holds while
   // "Quit this race?" is open and never returns once he has quit, so an abandoned race does nothing more.
@@ -382,9 +447,10 @@ async function race() {
   state.racesToday = countRace(state.racesToday, today);
   state.racesPlayed++;
   if (p === 1) state.wins++;
-  const pay = payRace(state, p, today);
+  const pay = payRace(state, p, right, today);
+  const newShips = earnShips(state);
   save();
-  results(p, pay, newStars);
+  results(p, right, pay, newStars, newShips);
 }
 
 // SPEC §5: up to 3 items circling his rocket. In a race they're buttons (tap → use); in the Hangar the
@@ -482,11 +548,16 @@ function flash(el, cls = 'surge') {
   el.classList.add(cls);
 }
 
-function results(p, { earned, interest }, stars) {
+function results(p, right, { earned, bonus, interest }, stars, ships) {
   $('medal').innerHTML = medal(p);
   $('place').textContent = ui.places[p - 1];
-  $('result-rocket').innerHTML = rocketSVG(mine, 'cyan');
+  // A ship he has just earned takes the place of his own rocket (SPEC §21).
+  $('result-rocket').innerHTML = (ships.length ? ships.map((id) => shipLook(id, drawings, CODE_ROCKETS)) : [mine()]).map((r) => rocketSVG(r, 'cyan')).join('');
+  $('new-ship').hidden = !ships.length;
   $('earned').textContent = ui.earned.replace('{n}', earned);
+  // Without a correct answer the place pays nothing, so it isn't listed.
+  $('pay-sum').textContent = ui.paySum.replace('{n}', right).replace('{each}', PAY_CORRECT).replace('{sum}', right * PAY_CORRECT)
+    + (right ? ui.payPlace.replace('{place}', ui.placeShort[p - 1]).replace('{n}', bonus) : '');
   $('interest-win').innerHTML = `<span class="ico">${ICONS.bank}</span>`;
   $('interest-win').append(ui.interestWin.replace('{n}', interest));
   $('interest-win').hidden = !interest;
@@ -494,7 +565,8 @@ function results(p, { earned, interest }, stars) {
   $('new-stars').hidden = !stars.length;
   show('results');
   sfx('chime');
-  setTimeout(() => { comic('KLING!', $('results')); sfx('plink'); }, 700);
+  if (earned || interest) setTimeout(() => { comic('KLING!', $('results')); sfx('plink'); }, 700);
+  if (ships.length) setTimeout(() => { zisch($('result-rocket')); }, 1900); // after KLING! has faded
 }
 
 // SPEC §3/§8: all his Sterntaler live here; today's interest is shown once paid, or what a race today would pay.

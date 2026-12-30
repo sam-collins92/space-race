@@ -1,5 +1,5 @@
 // Bump with js/version.js: a new cache name is what makes the iPad fetch the new files.
-const VERSION = '1.29';
+const VERSION = '1.30';
 const CACHE = 'spacerace-' + VERSION;
 const FILES = [
   './',
@@ -23,9 +23,9 @@ const FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
 ];
-// His drawings: any may be missing (SPEC §15), so one that isn't uploaded (404) must not stop the install.
+// Ships and item drawings: any may be missing (SPEC §15), so one that isn't uploaded (404) must not stop the install.
 const OPTIONAL = [
-  ...[1, 2, 3, 4, 5, 6].map((n) => `art/rockets/rocket-${n}.png`),
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `art/rockets/rocket-${n}.png`),
   ...['rocket-booster', 'triple-boosters', 'double-boosters', 'asteroid', 'distraction-satellite', 'rapid-missile-shooter', 'takeaway-satellite', 'fuel-boost']
     .map((id) => `art/items/${id}.png`),
 ];
