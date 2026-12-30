@@ -362,6 +362,12 @@ export const ICONS = {
   gear: icon(`${[0, 45, 90, 135].map((a) => `<rect x="41" y="4" width="18" height="92" rx="4" fill="#8A9BD0" transform="rotate(${a} 50 50)"/>`).join('')}
     ${ht(`<circle cx="50" cy="50" r="32" fill="#8A9BD0"/>`)}<circle cx="50" cy="50" r="13" fill="#0B1433"/>`),
   cross: icon(`<path d="M22 22L78 78M78 22L22 78" fill="none" stroke-width="24"/><path d="M22 22L78 78M78 22L22 78" fill="none" stroke="#FF3EA5" stroke-width="12"/>`),
+  // Sternbild pages.
+  prev: icon(`${ht(`<path d="M72 12V88L18 50Z" fill="#2DE2E6"/>`)}`),
+  nextPage: icon(`${ht(`<path d="M28 12V88L82 50Z" fill="#2DE2E6"/>`)}`),
+  // A free hint: a light bulb.
+  hint: icon(`${ht(`<path d="M50 6A32 32 0 0 0 32 64V74H68V64A32 32 0 0 0 50 6Z" fill="#FFB000"/>`)}
+    <rect x="34" y="74" width="32" height="20" rx="6" fill="#8A9BD0"/><path d="M40 36L50 46L60 36M50 46V72" fill="none" stroke-width="5"/>`),
   del: icon(`${ht(`<path d="M6 50L32 18H94V82H32Z" fill="#2A3A70"/>`)}<path d="M50 36L76 64M76 36L50 64" fill="none" stroke="#FF3EA5" stroke-width="9"/>`),
 };
 
@@ -375,7 +381,8 @@ export const medal = (p) => ink('0 0 100 100', W * 1.5, `
 
 // ---- Sternbild pictures (owner request): one original constellation per theme, on a 200×100 sky ----
 // pts: one star per word of that theme, in content-file order; lines: which stars are joined [from, to].
-// shortcut: keyed by pack 1's theme names and sized to its word counts (tests check this); a new pack with
+// Each pack is a page of its own, so its pictures share one sky.
+// shortcut: keyed by the packs' theme names and sized to their word counts (tests check this); a new pack with
 // other themes needs its own pictures.
 const arc = (cx, cy, r, angles) => angles.map((a) => [cx + r * Math.cos((a * Math.PI) / 180), cy - r * Math.sin((a * Math.PI) / 180)]);
 const chain = (from, to) => Array.from({ length: to - from }, (_, k) => [from + k, from + k + 1]);
@@ -402,5 +409,37 @@ export const CONSTELLATIONS = {
     pts: [[124, 6], [136, 16], [148, 6], [154, 24], [154, 38], [168, 48], [182, 60], [188, 76], [182, 94], [194, 88],
       [198, 74], [192, 60], [164, 96], [144, 96], [144, 74], [130, 56], [123, 42], [121, 22], [130, 28], [144, 28], [137, 38]],
     lines: [...chain(0, 8), [8, 12], [12, 13], [13, 14], [14, 15], [15, 16], [16, 17], [17, 0], [8, 9], [9, 10], [10, 11], [18, 20], [19, 20]],
+  },
+
+  // ---- Page 2: Pack 2 ----
+  // A planet, with a tilted ring that passes in front of it and disappears behind it.
+  'Im Weltall (in space)': {
+    pts: [...arc(38, 26, 20, [86, 41, 353, 310, 266, 223, 177, 132]),
+      [8, 32], [3, 43], [13.5, 42.5], [32, 34], [48, 27], [69, 15], [63, 5]],
+    lines: [...chain(0, 7), [7, 0], ...chain(8, 14)],
+  },
+  // A car: body, window line, two wheels.
+  'Fahrzeuge (vehicles)': {
+    pts: [[4, 81], [4, 68], [17, 57], [31, 55], [45, 57], [55, 68], [69, 70], [74, 81], [31, 68],
+      [20, 80], [12, 88], [20, 96], [28, 88], [57, 80], [49, 88], [57, 96], [65, 88]],
+    lines: [...chain(0, 7), [1, 8], [8, 5], [3, 8], [0, 9], [9, 13], [13, 7], ...chain(9, 12), [12, 9], ...chain(13, 16), [16, 13]],
+  },
+  // An apple with a leaf.
+  'Essen (food)': {
+    pts: [[108, 34], [97, 27], [86, 31], [80, 42], [79, 55], [82, 68], [89, 79], [99, 87], [109, 82], [119, 87], [129, 79],
+      [135, 68], [138, 55], [137, 42], [131, 31], [120, 27], [109, 21], [114, 9], [128, 5], [124, 16]],
+    lines: [...chain(0, 15), [15, 0], [0, 16], ...chain(16, 19), [19, 16]],
+  },
+  // A crown with three points.
+  'Kleidung (clothes)': {
+    pts: [[146, 40], [144, 27], [144, 11], [151.5, 20.5], [158, 29], [164, 17], [170, 5], [176, 17], [182, 29], [188.5, 20.5], [196, 11],
+      [196, 27], [194, 40], [182, 40], [170, 40], [158, 40]],
+    lines: [...chain(0, 15), [15, 0]],
+  },
+  // A house with a chimney and an open door.
+  'Zuhause (home)': {
+    pts: [[144, 96], [144, 83], [144, 70], [157, 62], [170, 53], [183, 62], [196, 70], [196, 83], [196, 96], [186, 96],
+      [176, 96], [176, 82], [164, 82], [164, 96], [154, 96], [157, 71.5], [170, 71], [183, 71.5], [182, 50], [193, 50]],
+    lines: [...chain(0, 14), [14, 0], [2, 15], [15, 16], [16, 17], [17, 6], [5, 18], [18, 19], [19, 6]],
   },
 };

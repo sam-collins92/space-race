@@ -108,6 +108,12 @@ button.big.alt { font-size: 26px; color: var(--text); background: #1E2A55; borde
   border-top: 4px solid #1E2A55;
 }
 
+/* SPEC §11: the free hints left. A used one leaves its space empty, so the riddle never shifts. */
+#hints { flex: none; display: flex; flex-direction: column; gap: 4px; }
+#hints .ico { width: 28px; height: 28px; }
+#hints .used { visibility: hidden; }
+#bubble svg.coin { width: 1em; height: 1em; vertical-align: -0.12em; }
+
 .riddle-row { display: flex; align-items: center; gap: 24px; max-width: 100%; }
 
 #riddle-text { margin: 0; font-size: 40px; font-weight: 700; line-height: 1; text-align: center; }
@@ -525,6 +531,10 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
 #sky line { stroke: var(--cyan); stroke-opacity: 0.22; stroke-width: 2; stroke-dasharray: 4 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 #sky line.on { stroke-opacity: 0.85; stroke-width: 3; stroke-dasharray: none; }
 #sky circle { fill: #F4F6FF; fill-opacity: 0.35; }
+/* The game gets the whole swipe; the iPad must not treat it as scrolling. */
+#sky { touch-action: none; }
+.page-dots { margin-left: 16px; letter-spacing: 6px; color: var(--cyan); }
+#sternbild .round:disabled { opacity: 0.3; }
 button.star {
   position: absolute;
   width: 88px;

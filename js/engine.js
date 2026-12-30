@@ -66,7 +66,7 @@ function arrange(newIds, reviewIds) {
     if (repeats.length && repeats[0].at <= i) out.push(repeats.shift().id);
     else if (firsts.length) { const id = firsts.shift(); repeats.push({ id, at: i + NEW_GAP }); out.push(id); }
     else if (rest.length) out.push(rest.shift());
-    // shortcut: with almost no words met (e.g. the first race abandoned after 1–2 answers) a repeat may come early or a word may play 3 times; fine while the pack has 51 words.
+    // shortcut: with almost no words met (e.g. the first race abandoned after 1–2 answers) a repeat may come early or a word may play 3 times; fine while there are far more words than one race needs.
     else if (repeats.length) out.push(repeats.shift().id);
     else out.push(out[Math.max(0, i - NEW_GAP - 1)]);
   }
@@ -103,6 +103,16 @@ export function pickChoices(word, words, progress) {
     }
   }
   return shuffle([word, ...picked]);
+}
+
+// SPEC §11: the English for a tapped word in this word's riddle, or undefined if there is none to show (a taught
+// word he has met is only spoken). The packs translate a few words differently ("Seiten": sides / pages), each to
+// fit its own riddles, so the riddle's own pack is asked first.
+export function hintFor(tapped, word, packs, progress) {
+  const key = tapped.toLowerCase();
+  if (packs.some((p) => p.words.some((w) => w.word.toLowerCase() === key && progress[w.id]))) return undefined;
+  const own = packs.find((p) => p.words.includes(word));
+  return [own, ...packs].map((p) => p.hints[key]).find(Boolean);
 }
 
 // SPEC §18 progress report: mastered words, words in each box, and the 10 most-missed words.

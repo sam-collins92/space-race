@@ -1,10 +1,10 @@
 import { VERSION } from './version.js';
-import { loadJSON } from './content.js';
+import { loadJSON, PACK_FILES } from './content.js';
 import { speak, germanVoice, voiceReady, hasSpoken, unlockSpeech } from './voice.js';
-import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, progressReport, RACE_LEN } from './engine.js';
+import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, progressReport, hintFor, RACE_LEN } from './engine.js';
 import { loadSave, writeSave, resetProgress, hashPin } from './save.js';
 import { place, canRace, countRace, myRocket, pickRivals, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
-  BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, payRace, buy, PRICES, SHOP_ITEMS, interestOn } from './race.js';
+  BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, payRace, payHint, FREE_HINTS, buy, PRICES, SHOP_ITEMS, interestOn } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING,
   COIN, VAULT, COUNTER, STAR, ICONS, medal, CONSTELLATIONS } from './art.js';
 import { sfx, unlockAudio, playBlob } from './sound.js';
@@ -23,7 +23,7 @@ const TEST = new URLSearchParams(location.search).has('sternbild-test');
 const store = TEST ? { data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; } } : localStorage;
 const state = loadSave(store);
 const save = () => writeSave(state, store);
-let ui, pack, drawings = [], mine;
+let ui, packs, words, drawings = [], mine;
 const say = (text) => speak(text, state.settings.speechRate);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const tapped = (el) => new Promise((r) => { el.onclick = () => r(); });
@@ -63,15 +63,17 @@ async function start() {
   $('replay').setAttribute('aria-label', ui.replay);
   $('brief-replay').setAttribute('aria-label', ui.replayLine);
   $('funk-replay').setAttribute('aria-label', ui.hearWord);
+  $('star-prev').setAttribute('aria-label', ui.prevPage);
+  $('star-next').setAttribute('aria-label', ui.nextPage);
 
   try {
-    pack = await loadJSON('content/de/pack1.json');
+    packs = await Promise.all(PACK_FILES.map(loadJSON));
   } catch {
     show('hangar');
     $('status').textContent = ui.contentError;
     return;
   }
-  $('status').textContent = ui.wordsLoaded.replace('{n}', pack.words.length);
+  words = packs.flatMap((p) => p.words);
   [drawings] = await Promise.all([loadDrawings(), loadItems()]);
   mine = myRocket(state.rocket, drawings, CODE_ROCKETS);
 
@@ -82,7 +84,8 @@ async function start() {
   for (const b of document.querySelectorAll('.home')) b.onclick = showHangar;
   $('bank-btn').onclick = bankScreen;
   $('shop-btn').onclick = () => shopScreen();
-  $('stars-btn').onclick = sternbild;
+  $('stars-btn').onclick = () => sternbild();
+  swipePages();
   for (const el of document.querySelectorAll('.coin-slot')) el.innerHTML = COIN;
   $('quit').onclick = askQuit;
   $('vault').innerHTML = VAULT;
@@ -109,7 +112,7 @@ async function start() {
   voiceReady().then(voiceNote);
   if (TEST) {
     state.briefingSeen = true;
-    pack.words.forEach((w, i) => { if (i < 30 || i % 3 !== 2) state.words[w.id] = { box: 5, mastered: true, due: '2099-01-01', timesWrong: 0, lastWrong: null }; });
+    words.forEach((w, i) => { if (i < 30 || i % 3 !== 2) state.words[w.id] = { box: 5, mastered: true, due: '2099-01-01', timesWrong: 0, lastWrong: null }; });
     $('test-note').hidden = false;
     return sternbild();
   }
@@ -129,6 +132,7 @@ function showHangar() {
   showBalance();
   $('my-rocket').innerHTML = rocketSVG(mine, 'cyan');
   $('my-rocket').append(orbitEl());
+  $('status').innerHTML = `<span class="ico">${STAR}</span> ${ui.starsTotal.replace('{n}', words.filter((w) => state.words[w.id]?.mastered).length).replace('{t}', words.length)}`;
   raceButton();
   show('hangar');
 }
@@ -159,7 +163,7 @@ async function briefing() {
   ];
   show('briefing');
   let current;
-  for (const [i, line] of pack.briefing.entries()) {
+  for (const [i, line] of packs.flatMap((p) => p.briefing).entries()) {
     current = line;
     $('brief-pic').innerHTML = pics[i] || '';
     $('brief-de').textContent = line.de;
@@ -227,7 +231,7 @@ function askQuit() {
 async function race() {
   const today = isoDate();
   if (!canRace(state.racesToday, state.settings.racesPerDay, today)) return;
-  const ids = composeRace(pack.words, state.words, today);
+  const ids = composeRace(words, state.words, today);
   const speakAt = speakingSlots(ids, state.words);
   const wreckAt = wreckSlot(ids, state.words, speakAt);
   const [a, b] = pickRivals(mine, drawings, CODE_ROCKETS);
@@ -249,6 +253,8 @@ async function race() {
     return raceToken === token ? v : new Promise(() => {});
   };
   $('quit').hidden = false;
+  state.hintsUsed = [];
+  showHintTokens();
   $('planets').innerHTML = SCENES[Math.floor(Math.random() * SCENES.length)];
   $('lanes').replaceChildren(rivals[0].el, me.el, rivals[1].el); // his lane in the middle, so his orbit fits on the track
   len = RACE_LEN;
@@ -298,13 +304,13 @@ async function race() {
   const newStars = [];
   for (const [i, id] of ids.entries()) {
     $('finish').classList.toggle('near', i >= RACE_LEN - 3);
-    let word = pack.words.find((w) => w.id === id), text, salvage = false, thing = null;
+    let word = words.find((w) => w.id === id), riddle = riddleFor(word, state.words[id]), salvage = false, thing = null;
     if (i === wreckAt) {
       thing = ahead(me, WRECK);
       salvage = await go(wreckChoice());
       if (salvage) {
-        word = salvageWord(pack.words, state.words) || word;
-        text = word.riddles[word.riddles.length - 1].de; // its highest riddle level
+        word = salvageWord(words, state.words) || word;
+        riddle = word.riddles[word.riddles.length - 1]; // its highest riddle level
       }
     }
     const isBox = BOX_AT.includes(i);
@@ -312,7 +318,7 @@ async function race() {
 
     itemsAllowed(true);
     const wasMastered = state.words[word.id]?.mastered;
-    const correct = await go(askRiddle(word, text));
+    const correct = await go(askRiddle(word, riddle.de));
     if (!wasMastered && state.words[word.id].mastered) newStars.push(word);
     itemsAllowed(false);
     const out = afterRiddle(run, correct, salvage);
@@ -358,8 +364,9 @@ async function race() {
     }
     if (out.warn) out.warn.el.firstChild.insertAdjacentHTML('beforeend', `<div class="warn">${WARNING}</div>`);
     if (streak && streak % 3 === 0) comic('SUPER!', $('track'));
-    if (speakAt.has(i)) await go(funkspruch(word)); // it speaks the answer itself
-    else await go(say(word.spoken));
+    // A Funkspruch speaks the word itself, but not a riddle's own answer ("Eine Nase!", SPEC §14).
+    if (riddle.say || !speakAt.has(i)) await go(say(riddle.say || word.spoken));
+    if (speakAt.has(i)) await go(funkspruch(word));
     await go(wait(900));
   }
   $('quit').hidden = true; // the race is won or lost now; nothing left to quit
@@ -373,6 +380,7 @@ async function race() {
   const p = place(me.dist, rivals.map((r) => r.dist));
   state.racesToday = countRace(state.racesToday, today);
   state.racesPlayed++;
+  if (p === 1) state.wins++;
   const pay = payRace(state, p, today);
   save();
   results(p, pay, newStars);
@@ -532,12 +540,15 @@ function shopScreen(msg = '') {
 
 // SPEC §3: one star per mastered word. Owner request: each theme is a picture (js/art.js CONSTELLATIONS) whose
 // faint outline shows from the start; each mastered word lights its star, and a line lights once both its stars are lit.
-function sternbild() {
-  const n = pack.words.length, done = (w) => w && state.words[w.id]?.mastered;
+// One page per word pack (SPEC §3).
+let page = 0;
+function sternbild(to = 0) {
+  page = to;
+  const pack = packs[page], done = (w) => w && state.words[w.id]?.mastered;
   let svg = '';
   const lit = [];
-  for (const [theme, { pts, lines }] of Object.entries(CONSTELLATIONS)) {
-    const ws = pack.words.filter((w) => w.theme === theme);
+  for (const theme of new Set(pack.words.map((w) => w.theme))) {
+    const { pts, lines } = CONSTELLATIONS[theme], ws = pack.words.filter((w) => w.theme === theme);
     for (const [a, b] of lines) {
       const [[x1, y1], [x2, y2]] = [pts[a], pts[b]];
       svg += `<line class="${done(ws[a]) && done(ws[b]) ? 'on' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
@@ -564,9 +575,25 @@ function sternbild() {
     };
     return b;
   }));
-  $('star-count').innerHTML = `<span class="ico">${STAR}</span> ${lit.length} / ${n}`;
+  $('star-count').innerHTML = `<span class="ico">${STAR}</span> ${lit.length} / ${pack.words.length}`;
+  $('star-dots').textContent = packs.map((_, i) => (i === page ? '●' : '○')).join('');
+  $('star-prev').disabled = page === 0;
+  $('star-next').disabled = page === packs.length - 1;
   $('star-word').textContent = lit.length ? '' : ui.noStars;
   show('sternbild');
+}
+
+function swipePages() {
+  const turn = (by) => { if (packs[page + by]) sternbild(page + by); };
+  $('star-prev').onclick = () => turn(-1);
+  $('star-next').onclick = () => turn(1);
+  let from = null;
+  $('sky').onpointerdown = (e) => { from = e; };
+  $('sky').onpointerup = (e) => {
+    const dx = e.clientX - from?.clientX, dy = e.clientY - from?.clientY;
+    from = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  };
 }
 
 // ---- Parent area (SPEC §18) ----
@@ -633,8 +660,9 @@ function parentScreen(done = '') {
   options($('set-races'), [...[1, 2, 3, 4, 5].map((n) => [n, String(n)]), [null, ui.unlimited]], state.settings.racesPerDay,
     (v) => { state.settings.racesPerDay = v; });
   options($('set-speech'), [[0.8, ui.slow], [1, ui.normal]], state.settings.speechRate, (v) => { state.settings.speechRate = v; });
-  $('packs').textContent = ui.packLine.replace('{p}', pack.pack).replace('{n}', pack.words.length);
-  const { mastered, boxes, missed } = progressReport(pack.words, state.words);
+  $('packs').replaceChildren(...packs.map((p) =>
+    Object.assign(document.createElement('p'), { textContent: ui.packLine.replace('{p}', p.pack).replace('{n}', p.words.length) })));
+  const { mastered, boxes, missed } = progressReport(words, state.words);
   // Words, emoji and articles come from the reviewed content file.
   $('report').innerHTML = `<p><span class="ico">${STAR}</span> ${ui.repMastered.replace('{n}', mastered)}</p>
     <p class="boxes">${boxes.map((n, i) => `<span>${ui.repBox.replace('{b}', i + 1).replace('{n}', n)}</span>`).join('')}</p>
@@ -735,16 +763,15 @@ function comic(word, parent) {
 }
 
 // Resolves on the tap with whether it was right; the race then moves the rockets and speaks the answer.
-// text: the Wreck's harder riddle replaces the usual one.
-function askRiddle(word, text = riddleFor(word, state.words[word.id]).de) {
-  showRiddleText(text);
+function askRiddle(word, text) {
+  showRiddleText(text, word);
   $('replay').onclick = () => say(text);
   say(text);
 
   return new Promise((resolve) => {
     const box = $('choices');
     box.className = '';
-    box.replaceChildren(...pickChoices(word, pack.words, state.words).map((w) => {
+    box.replaceChildren(...pickChoices(word, words, state.words).map((w) => {
       const b = document.createElement('button');
       b.className = 'pic';
       b.textContent = w.emoji;
@@ -764,9 +791,8 @@ function askRiddle(word, text = riddleFor(word, state.words[word.id]).de) {
   });
 }
 
-// SPEC §11: every word is tappable; hint words (not taught words) also show their English for 3 seconds.
-function showRiddleText(text) {
-  const taught = new Set(pack.words.map((w) => w.word.toLowerCase()));
+// SPEC §11: every word is tappable and spoken; a word with a hint also shows its English for 3 seconds.
+function showRiddleText(text, word) {
   // 88px-tall word buttons (SPEC §15) make a long riddle 3 lines tall: smaller text (still over 28px) and
   // pictures (still over 88px) keep everything on the smallest iPad screen.
   $('riddle').classList.toggle('long', text.length > 60);
@@ -777,17 +803,28 @@ function showRiddleText(text) {
     b.onclick = () => {
       const clean = token.replace(/[^\p{L}-]/gu, '');
       say(clean);
-      const hint = pack.hints[clean.toLowerCase()];
-      if (hint && !taught.has(clean.toLowerCase())) showBubble(b, hint);
+      const hint = hintFor(clean, word, packs, state.words);
+      if (!hint) return;
+      const cost = payHint(state, clean.toLowerCase());
+      save();
+      showHintTokens();
+      showBubble(b, hint, cost);
     };
     return i ? [' ', b] : [b];
   }));
 }
 
+function showHintTokens() {
+  const left = Math.max(0, FREE_HINTS - state.hintsUsed.length);
+  $('hints').innerHTML = Array.from({ length: FREE_HINTS }, (_, i) => `<span class="ico${i < left ? '' : ' used'}">${ICONS.hint}</span>`).join('');
+  $('hints').setAttribute('aria-label', ui.hintsLeft.replace('{n}', left));
+}
+
 let bubbleTimer;
-function showBubble(el, text) {
+function showBubble(el, text, cost) {
   const r = el.getBoundingClientRect();
   Object.assign($('bubble'), { textContent: text, hidden: false });
+  if (cost) $('bubble').insertAdjacentHTML('beforeend', ` · −${cost} ${COIN}`);
   Object.assign($('bubble').style, { left: r.left + r.width / 2 + 'px', top: r.top - 8 + 'px' });
   clearTimeout(bubbleTimer);
   bubbleTimer = setTimeout(() => { $('bubble').hidden = true; }, 3000);
