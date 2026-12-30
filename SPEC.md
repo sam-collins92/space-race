@@ -178,7 +178,8 @@ If a word has fewer riddles than the level asks for, use its highest available r
 - The riddle text is shown large. **Every word is tappable.**
   - **A taught word he has already met:** the iPad speaks it.
   - **A hint word** (from any installed pack's hint list, matched case-insensitively), **or a taught word he hasn't met yet** that is on a hint list: the iPad speaks it, and a small bubble shows its English hint for 3 seconds.
-  - **Hint cost:** hearing a word is always free. The English bubble costs: each race has **3 free hints**, shown as 3 small 💡 tokens beside the riddle; after that, each hint costs **1 Sterntaler.** Tapping a word whose hint he already saw in this race is free. **A hint is never refused:** at a balance of 0 it is shown for free.
+  - **Hint cost:** hearing a word is always free. The English bubble costs: each race has **3 free hints**; after that, each hint costs **1 Sterntaler**, shown in the bubble as "−1" and a coin. Tapping a word whose hint he already saw in this race is free. **A hint is never refused:** at a balance of 0 it is shown for free.
+  - **Hint counter:** a pill-shaped box at the top right of the riddle area, similar to the race's score box but quieter, and always the same size. An amber 💡 with the free hints left (3, 2, 1, 0), then a pink 💡 with the total Sterntaler paid for hints in this race (−1, −2, …).
   - **An animal sound** (*Wau wau, Muh…*): the iPad speaks it.
 - **English never appears anywhere else in the learning flow,** except the Missionsbriefing subtitles.
 
