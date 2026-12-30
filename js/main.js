@@ -18,7 +18,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // Owner request: "?sternbild-test" in the address opens the star map with pretend progress, so it can be
-// checked without weeks of play. Everything lives in memory only: his real save is never read or written.
+// checked without weeks of play, and ships can be bought without saving up. Everything lives in memory only: his real save is never read or written.
 const TEST = new URLSearchParams(location.search).has('sternbild-test');
 const store = TEST ? { data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; } } : localStorage;
 const state = loadSave(store);
@@ -113,6 +113,7 @@ async function start() {
   voiceReady().then(voiceNote);
   if (TEST) {
     state.briefingSeen = true;
+    state.balance = 5000; // enough to buy, fly and sell every ship
     words.forEach((w, i) => { if (i < 30 || i % 3 !== 2) state.words[w.id] = { box: 5, mastered: true, due: '2099-01-01', timesWrong: 0, lastWrong: null }; });
     $('test-note').hidden = false;
     return sternbild();
