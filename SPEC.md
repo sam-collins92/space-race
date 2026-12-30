@@ -42,7 +42,7 @@ Daily race cap reached: the Race button shows "Die Rakete lädt auf!" with the s
 | **Spiel beginnen** | Shown once, just before the Missionsbriefing: only a big "Spiel beginnen" (start game) button. Nothing is spoken. Its tap lets the iPad speak the briefing's first line as soon as it appears. |
 | **Missionsbriefing** | Shown once, before the first race. Mission control speaks 6 short German lines with English subtitles (from the content file), each with a matching picture (line 1, mission control, shows the app icon's rocket). Has a "Weiter ▶" (next) button. |
 | **Hangar (home)** | His rocket with its orbiting items, his Sterntaler balance, a large **Race** button (opens Track select), buttons for Sternenbank, Sternbild and Shop, and a **"Space Dock"** button (where he chooses, buys, sells and upgrades ships). A small ⚙️ in a corner opens the parent area. A 🔋 reminder appears when a fitted module has 1 race of energy left or is empty (section 23); tapping it opens the Space Dock. |
-| **Track select** | Opens after tapping Race. The 4 tracks (section 24) as large cards with their German names and a preview of their background. The last-used track is preselected, so one tap on **"Los!"** starts the race. Locked tracks are dimmed with a 🔒 and show what unlocks them, with progress (for example "Finish 10 races: 4/10") or their price. ◀ back to the Hangar. |
+| **Track select** | Opens after tapping Race. The 4 tracks (section 24) as large cards with their German names and a preview of their background. The last-used track is preselected, so one tap on **"Los!"** starts the race. Locked tracks are dimmed with a 🔒 and show what unlocks them, with progress (for example "Finish 10 races: 4/10" or "Perfect races in a row: 1 / 3"). ◀ back to the Hangar. |
 | **Space Dock** (ships) | All 9 ships in 3 rows, one per tier (section 21), as glowing line art. **Owned ships:** tap to fly it (a short confirmation and a "ZISCH!"). **Locked ships:** dimmed, with a 🔒 and either their price with a "Buy" button or their unlock condition with progress. The ship he flies shows its **upgrade slots**; tapping a slot opens his module store to fit or remove a module, and each fitted active module shows its energy, plus a 🔋 "Recharge" button in a warning colour once it has 1 race left or is empty. Bought ships show "Sell", whether or not he is flying them (section 21). |
 | **Race** | Top 40%: the race track (comic effects allowed). Bottom 60%: the calm riddle area (riddle text, 🔊 replay, 3 picture buttons, and a small "Quit race" button in the corner). |
 | **Quit race** | Asks "Quit this race?" with "Keep racing" and "Quit race". Quitting returns to the Hangar; the race can't be resumed, and it **doesn't count** towards the daily race limit. Answers already given still count for learning, and Sterntaler and items already won are kept. |
@@ -50,7 +50,7 @@ Daily race cap reached: the Race button shows "Die Rakete lädt auf!" with the s
 | **Results** | Finishing place (1st/2nd/3rd), Sterntaler earned minus what this race's hints cost, any new stars. A "Zurück zum Hangar" (back to the hangar) button. |
 | **Sternenbank** | A vault of glowing coins, the balance, and a list of the last 7 interest payments with their day (or what a race today would pay). Explains in English: "The bank pays you 10% each day you race!" |
 | **Sternbild** | **One page per word pack.** Page 1 is the existing Pack 1 star map, **unchanged**: each theme is one original picture (Farben: a rainbow, Zahlen: a rocket, Körper: a waving astronaut, Natur: a shooting star, Tiere: a sitting cat) whose faint outline shows from the start; each mastered word lights its star, and the lines between lit stars light up, so the pictures fill in over time. Page 2 does the same for Pack 2's 5 themes with new original pictures (Im Weltall: a ringed planet, Fahrzeuge: a car, Essen: an apple, Kleidung: a crown, Zuhause: a house). Tapping a star shows the emoji and speaks the word with its article. **Moving between pages:** swipe left or right, **and** ◀ ▶ buttons, with page dots (● ○). Each page shows its own count ("⭐ 34 / 51", "⭐ 0 / 88"); the Hangar shows the overall total. |
-| **Shop** | Three sections: **Items** (the 3 unlockable items, each with his drawing, its price and a "Buy" button; bought items say "Unlocked ✓"), **Modules** (the 6 modules of section 22, each with an icon, a one-line effect, its price and whether it needs energy) and **Tracks** (the track that is bought, section 24). Ships are bought in the Space Dock. |
+| **Shop** | Two sections: **Items** (the 3 unlockable items, each with his drawing, its price and a "Buy" button; bought items say "Unlocked ✓") and **Modules** (the 6 modules of section 22, each with an icon, a one-line effect, its price and whether it needs energy). Ships are bought in the Space Dock. |
 | **Parent area** | See section 18. |
 
 All buttons are icon plus text. There are no text-only buttons.
@@ -369,9 +369,10 @@ The track is picked on the **Track select** screen after tapping Race (section 3
 |---|---|---|
 | *Sternenstraße* (Star Road) | Standard rules (sections 4–7) | Open from the start |
 | *Asteroidengürtel* (Asteroid Belt) | The Wreck appears in **every** race | **Earned:** finish 10 races |
-| *Mondkrater* (Moon Crater) | **4 mystery boxes**, at riddles 3, 6, 9 and 12 | **Bought:** 300 (Shop) |
+| *Mondkrater* (Moon Crater) | **4 mystery boxes**, at riddles 3, 6, 9 and 12 | **Earned:** finish 3 perfect races in a row |
 | *Kometenschweif* (Comet Tail) | On riddles **10, 11 and 12**, the steps from a correct answer are **doubled** (boosters included) | **Earned:** master 30 words |
 
+- **A perfect race** means all 12 riddles answered correctly **and** 1st place. The Wreck's salvage riddle counts as one of the 12. Races on different days count, as long as no other race is in between. A race that isn't perfect sets the count back to 0, and so does quitting a race.
 - **Earnings are the same on every track.**
 - **Backgrounds:** `art/tracks/sternenstrasse.jpg`, `asteroidenguertel.jpg`, `mondkrater.jpg`, `kometenschweif.jpg` (landscape scenes, supplied by the owner). **If a file is missing,** use the current code-drawn changing scenery. The 3 lanes, rockets and effects are drawn on top as now, and the riddle area stays calm.
 - An earned track unlocks automatically, with "Neue Strecke freigeschaltet!" and the subtitle "New track unlocked!" on the Results screen.
@@ -391,5 +392,5 @@ The track is picked on the **Track select** screen after tapping Race (section 3
 | Recharge an active module | 15 (lasts 5 races) |
 | Advanced ships | 400 · 400 · earned (win 10 races) |
 | Elite ships | 1,200 · earned (master 50 words) · earned (master 100 words) |
-| Tracks | *Mondkrater* 300 · *Asteroidengürtel* earned (finish 10 races) · *Kometenschweif* earned (master 30 words) |
+| Tracks | *Mondkrater* earned (finish 3 perfect races in a row) · *Asteroidengürtel* earned (finish 10 races) · *Kometenschweif* earned (master 30 words) |
 | Selling a bought ship | 50% back |

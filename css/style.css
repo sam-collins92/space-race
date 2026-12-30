@@ -435,8 +435,7 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
 .track-card { position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 0 10px; font: inherit; color: var(--text); background: #141F48; border: 4px solid #2A3A70; border-radius: 28px; }
 .track-card p { margin: 0; padding: 0 12px; font-size: 20px; text-align: center; }
 .track-card .track-name { font-size: 28px; font-weight: 800; }
-.track-card .unlock { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; }
-.track-card .price { padding: 0; font-size: 26px; }
+.track-card .unlock { font-size: 22px; font-weight: 700; }
 /* Its background as a picture. The scene is cut off at the frame, so nothing spills over the card. */
 .track-pic { --u: 1.5; flex: 1; min-height: 0; width: 100%; overflow: hidden; background: var(--night); border-radius: 22px 22px 0 0; }
 .track-pic > * { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -574,20 +573,30 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
 .big-balance { font-size: 64px; }
 .coin-slot { display: inline-flex; }
 .win { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 32px; font-weight: 800; color: var(--amber); }
-#results { position: relative; gap: 10px; }
-#results .hangar-rocket { width: auto; height: 140px; margin: 0; display: flex; gap: 24px; }
-#results .hangar-rocket svg { width: 140px; }
-.pay-sum { margin: 0; font-size: 28px; font-weight: 700; }
-/* A new ship adds two lines: a smaller medal keeps the button on the smallest iPad screen. */
-#results:has(.new-ship:not([hidden])) .medal { width: 90px; height: 90px; }
-.new-ship { text-align: center; }
-.new-ship p { margin: 0; }
-.news { display: flex; justify-content: center; gap: 48px; }
-.news:not(:has(> :not([hidden]))) { display: none; }
-/* A ship and a track in the same race: smaller, so they fit side by side on the smallest iPad. */
-.news:not(:has(> [hidden])) .new-de { font-size: 30px; }
-.new-names { white-space: nowrap; font-size: 28px; font-weight: 800; color: var(--amber); }
-.new-de { font-size: 36px; font-weight: 900; color: var(--cyan); }
+/* The medal, pay and button keep their places whatever he has won; only the middle changes: his rocket on an ordinary
+   day, or one card per kind of unlock. */
+#results { position: relative; gap: 16px; padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left)); }
+.result-top { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.result-mid { flex: 1 1 0; min-height: 0; max-height: 460px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.news { max-width: 100%; display: flex; align-items: stretch; justify-content: center; gap: 24px; }
+#result-rocket { height: clamp(220px, 34vh, 300px); aspect-ratio: 1; }
+.new-card { min-width: 370px; display: flex; flex-direction: column; align-items: center; padding: 18px 16px; background: #141F48; border: 4px solid var(--cyan); border-radius: 28px; }
+.new-card p { margin: 0; text-align: center; }
+.new-de { white-space: nowrap; font-size: 27px; font-weight: 900; color: var(--cyan); }
+.new-en { font-size: 22px; }
+.new-pics { position: relative; margin-top: 14px; display: flex; justify-content: center; gap: 16px; }
+.new-pics > svg.rocket { width: 150px; height: 150px; }
+.new-pics .track-pic { width: 166px; height: 112px; border-radius: 16px; }
+.new-pics .track-name { margin-top: 8px; font-size: 19px; font-weight: 800; color: var(--amber); }
+/* Three tracks at once still fit beside a ship on the smallest iPad. */
+.new-pics:has(> :nth-child(3)) { gap: 10px; }
+.new-pics > :nth-last-child(n+3) .track-pic, .new-pics > :nth-last-child(n+3) ~ * .track-pic { width: 146px; }
+.new-pics > :nth-last-child(n+3) .track-name, .new-pics > :nth-last-child(n+3) ~ * .track-name { font-size: 17px; }
+/* A single track has room for a larger picture. */
+.new-pics > :only-child .track-pic { width: 260px; }
+.new-pics > :only-child .track-name { font-size: 24px; }
+.result-pay { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pay-sum { margin: 0; font-size: 26px; font-weight: 700; }
 #hangar .row { flex-wrap: wrap; justify-content: center; max-width: 1100px; gap: 16px; }
 #hangar .row .big.alt { padding: 0 24px; }
 .vault { width: 340px; height: 255px; }
@@ -634,9 +643,6 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
   border-radius: 50%;
   box-shadow: inset 0 0 0 4px #05081A, 0 0 0 4px #05081A, 0 0 9px 6px #F4F6FFA6;
 }
-/* A track is a wide landscape, so its hatch has a wide window instead of a round porthole. */
-.ware .ware-art:has(.track-pic) { width: 100%; padding: 0; border-radius: 18px; }
-.ware-art .track-pic { height: 100%; border-radius: 12px; }
 .ware .big { padding: 0 28px; }
 .ware-art { width: 140px; height: 140px; }
 .ware-name { margin: 0; font-size: 24px; font-weight: 700; text-align: center; }
@@ -697,7 +703,7 @@ button.round .ico { width: 56px; height: 56px; }
 }
 /* Room for the Quit button below the pictures, so it never overlaps them on a smaller iPad. */
 #riddle { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
-.medal { width: 150px; height: 150px; }
+.medal { width: 116px; height: 116px; }
 #rotate .ico { width: 2.4em; height: 2.4em; margin-right: 0.4em; }
 .medal svg { width: 100%; height: 100%; }
 

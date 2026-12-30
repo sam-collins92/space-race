@@ -1,5 +1,5 @@
 // SPEC §4 race rules and §15 rocket rules. Pure functions, so tests/tests.html can check them.
-import { shuffle } from './engine.js';
+import { shuffle, RACE_LEN } from './engine.js';
 
 // Catch-up rule (SPEC §4, §21): added to the rivals' base chance (TIERS below). Starting values, to be tuned after testing.
 export const RIVAL_AHEAD = -0.2; // rival 2+ steps ahead of him
@@ -38,12 +38,12 @@ export const SHIPS = {
 export const SELL_BACK = 0.5; // of the price, for a bought ship
 
 // Tracks (SPEC §24): starting values, to be tuned after testing. The first track is open from the start.
-// price = bought; races / mastered = earned at that number. The rest is the track's one twist: wreckChance and boxAt
+// races / perfect / mastered = earned at that number (perfect: perfect races in a row). The rest is the track's one twist: wreckChance and boxAt
 // replace the standard WRECK_CHANCE and BOX_AT below; from riddle doubleFrom on, correct answers move him twice as far.
 export const TRACKS = {
   sternenstrasse: {},
   asteroidenguertel: { races: 10, wreckChance: 1 },
-  mondkrater: { price: 300, boxAt: [2, 5, 8, 11] }, // riddles 3, 6, 9 and 12 (counted from 0)
+  mondkrater: { perfect: 3, boxAt: [2, 5, 8, 11] }, // riddles 3, 6, 9 and 12 (counted from 0)
   kometenschweif: { mastered: 30, doubleFrom: 10 },
 };
 
@@ -126,9 +126,10 @@ export function sellShip(state, id) {
 }
 
 // How far he is towards an earned ship or track; undefined for the others.
-function goal(state, { wins, races, mastered }) {
+function goal(state, { wins, races, perfect, mastered }) {
   if (wins) return { need: wins, have: Math.min(wins, state.wins) };
   if (races) return { need: races, have: Math.min(races, state.racesPlayed) };
+  if (perfect) return { need: perfect, have: Math.min(perfect, state.perfectRow) };
   if (mastered) return { need: mastered, have: Math.min(mastered, Object.values(state.words).filter((w) => w.mastered).length) };
 }
 
@@ -148,13 +149,10 @@ function earn(state, all, owned) {
 export const earnShips = (state) => earn(state, SHIPS, state.ships);
 export const earnTracks = (state) => earn(state, TRACKS, state.tracks);
 
-// ---- SPEC §24 tracks ----
-export function buyTrack(state, id) {
-  const { price } = TRACKS[id];
-  if (!price || state.tracks.includes(id) || state.balance < price) return false;
-  state.balance -= price;
-  state.tracks.push(id);
-  return true;
+// SPEC §24: call once at the end of a race, before earnTracks(). Perfect = every riddle right (the Wreck's too) and 1st place.
+// A wrong answer or quitting already sets the count back to 0 during the race (js/main.js).
+export function countPerfect(state, correct, myPlace) {
+  state.perfectRow = correct === RACE_LEN && myPlace === 1 ? state.perfectRow + 1 : 0;
 }
 
 export const boxesOn = (track) => TRACKS[track].boxAt || BOX_AT;

@@ -99,12 +99,10 @@
       "use": "Comet tail! Answers count double now."
     }
   },
-  "shopTracks": "Tracks",
-  "trackInShop": "Buy it in the Shop",
-  "trackBought": "{name} is yours! Tap Race to choose it.",
   "newTrack": "Neue Strecke freigeschaltet!",
   "newTrackSub": "New track unlocked!",
   "goalRaces": "Finish {t} races: {n}/{t}",
+  "goalPerfect": "Perfect races in a row: {n} / {t}",
   "goalWins": "Win {t} races: {n}/{t}",
   "goalMastered": "Master {t} words: {n}/{t}",
   "sell": "Sell",

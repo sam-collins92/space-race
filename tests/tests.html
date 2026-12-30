@@ -22,7 +22,7 @@
     import { loadSave, writeSave, freshSave, SAVE_KEY, resetProgress, hashPin, STARTER_SHIPS } from '../js/save.js';
     import { interior, CONSTELLATIONS, SCENES, MYSTERY_BOX, WRECK, WARNING, COIN, VAULT, COUNTER, STAR, ICONS, medal, CODE_ROCKETS, rocketSVG, ITEM_IDS, itemSVG } from '../js/art.js';
     import { rivalP, place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
-      TRACKS, trackGoal, buyTrack, earnTracks, boxesOn, BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
+      TRACKS, trackGoal, countPerfect, earnTracks, boxesOn, BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
       MODULES, ENERGY_MAX, RECHARGE_PRICE, FUEL, buyModule, fitModule, removeModule, inSlot, working, orbitMax, openBox, lowEnergy, useEnergy, needsCharge, recharge,
       payRace, buy, interestOn, PRICES, INTEREST_CAP, useHint, hintCost, INTEREST_SHOWN, FREE_HINTS, HINT_PRICE } from '../js/race.js';
 
@@ -524,11 +524,29 @@
       return !earnTracks(s).length && s.tracks.includes('kometenschweif');
     })());
     check('Tracks: the goal shows his progress and stops at the target', JSON.stringify([trackGoal(pilot({ racesPlayed: 4 }), 'asteroidenguertel'), trackGoal(pilot({ racesPlayed: 25 }), 'asteroidenguertel')])
-      === '[{"need":10,"have":4},{"need":10,"have":10}]' && trackGoal(pilot(), 'mondkrater') === undefined);
-    check('Tracks: Mondkrater costs 300, once, and only if he can afford it; the others can\'t be bought', (() => {
-      const s = pilot({ balance: 650 }), poor = pilot({ balance: 299 });
-      return buyTrack(s, 'mondkrater') && s.balance === 350 && s.tracks.includes('mondkrater') && !buyTrack(s, 'mondkrater') && s.balance === 350
-        && !buyTrack(poor, 'mondkrater') && poor.balance === 299 && poor.tracks.length === 1 && others('mondkrater').every((t) => !buyTrack(s, t));
+      === '[{"need":10,"have":4},{"need":10,"have":10}]' && trackGoal(pilot(), 'sternenstrasse') === undefined);
+    // A series of races, each [correct answers, place], or 'quit' as the Quit race button does it.
+    const series = (...races) => {
+      const s = pilot(), won = [];
+      for (const r of races) {
+        if (r === 'quit') s.perfectRow = 0;
+        else { countPerfect(s, ...r); won.push(...earnTracks(s)); }
+      }
+      return { s, won: won.join() };
+    };
+    const P = [12, 1];
+    check('Tracks: 3 perfect races in a row unlock Mondkrater, not 2, and only once', series(P, P).won === '' && series(P, P, P).won === 'mondkrater' && series(P, P, P, P, [3, 3]).won === 'mondkrater');
+    check('Tracks: a race that isn\'t perfect sets the count back to 0', series(P, P, [8, 2]).s.perfectRow === 0 && series(P, P, [8, 2], P).won === '' && series(P, P, [8, 2], P, P, P).won === 'mondkrater');
+    check('Tracks: quitting a race sets the count back to 0', series(P, P, 'quit', P).won === '' && series(P, P, 'quit', P, P, P).won === 'mondkrater');
+    check('Tracks: 11 of 12 correct is not perfect, even in 1st place', series(P, P, [11, 1]).won === '' && series([11, 1]).s.perfectRow === 0);
+    check('Tracks: 12 of 12 correct in 2nd place is not perfect', series(P, P, [12, 2]).won === '' && series([12, 2]).s.perfectRow === 0);
+    check('Tracks: the count of perfect races survives a restart and shows on the card', (() => {
+      const store = { getItem: () => JSON.stringify(series(P).s), setItem() {} }, g = trackGoal(loadSave(store), 'mondkrater');
+      return g.have === 1 && g.need === 3;
+    })());
+    check('Tracks: a save from before perfect races starts at 0 and keeps a Mondkrater he already has', (() => {
+      const { perfectRow, ...old } = pilot({ tracks: ['sternenstrasse', 'mondkrater'] }), s = loadSave({ getItem: () => JSON.stringify(old), setItem() {} });
+      return s.perfectRow === 0 && s.tracks.includes('mondkrater');
     })());
     check('Tracks: earnings are identical on every track', [[12, 1, 34], [8, 2, 21], [0, 1, 0]].every(([right, p, want]) => TR.every((t) => {
       const s = pilot({ tracks: TR, lastTrack: t });
@@ -686,10 +704,10 @@
     check('PIN: stored as a hash, never as the digits', /^[0-9a-f]{64}$/.test(h1) && !h1.includes('1234') && h1 === await hashPin('1234') && h1 !== await hashPin('1235'));
     check('Reset: erases Sterntaler, unlocks, items, tracks, words and stars; ships back to the 3 Starters; keeps PIN and settings', (() => {
       const s = { ...freshSave(), pin: h1, settings: { racesPerDay: 1, speechRate: 1 }, rocket: 'rocket-2', ships: [...STARTER_SHIPS, 'rocket-2'], wins: 6, briefingSeen: true, balance: 99,
-        lastInterest: { date: T, amount: 5 }, unlocks: ['double-boosters'], orbit: ['asteroid'], modules: { shield: { ship: 'rocket-2', slot: 0, energy: 2 } }, racesPlayed: 7, tracks: ['sternenstrasse', 'mondkrater'], lastTrack: 'mondkrater', words: { 'de-rot': at(5, true) } };
+        lastInterest: { date: T, amount: 5 }, unlocks: ['double-boosters'], orbit: ['asteroid'], modules: { shield: { ship: 'rocket-2', slot: 0, energy: 2 } }, racesPlayed: 7, perfectRow: 2, tracks: ['sternenstrasse', 'mondkrater'], lastTrack: 'mondkrater', words: { 'de-rot': at(5, true) } };
       const r = resetProgress(s);
       return r.pin === h1 && r.settings.racesPerDay === 1 && r.settings.speechRate === 1 && r.balance === 0 && !r.unlocks.length
-        && !r.orbit.length && !Object.keys(r.modules).length && !Object.keys(r.words).length && r.lastInterest === null && r.wins === 0 && r.tracks.join() === 'sternenstrasse' && r.lastTrack === 'sternenstrasse' && r.ships.join() === STARTER_SHIPS.join() && r.rocket === 'rocket-1' && r.racesPlayed === 0 && r.version === 2;
+        && !r.orbit.length && !Object.keys(r.modules).length && !Object.keys(r.words).length && r.lastInterest === null && r.wins === 0 && r.perfectRow === 0 && r.tracks.join() === 'sternenstrasse' && r.lastTrack === 'sternenstrasse' && r.ships.join() === STARTER_SHIPS.join() && r.rocket === 'rocket-1' && r.racesPlayed === 0 && r.version === 2;
     })());
     check('Settings: races per day 1 blocks the 2nd race', !canRace(countRace({ date: null, count: 0 }, T), 1, T));
     check('Save: an older save without races played still loads', loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify({ version: 1, words: {} }) })).racesPlayed === 0);
