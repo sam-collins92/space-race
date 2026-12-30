@@ -43,14 +43,18 @@
 
     // ---- Hints (SPEC §11) ----
     if (packs) {
-      const word = (id) => pack.words.find((w) => w.id === id), met = { box: 1 };
-      const sun = pack.words.find((w) => w.word === 'Sonne'), eins = word('de-eins');
-      check('Hints: a taught word he hasn\'t met shows its hint; once met it is only spoken',
-        hintFor('Sonne', eins, packs, {}) === 'sun' && hintFor('Sonne', eins, packs, { [sun.id]: met }) === undefined);
-      check('Hints: found whatever the capitals, and in every pack\'s list',
-        packs.every((p) => Object.entries(p.hints).every(([k]) => !!hintFor(k.toUpperCase().replace('SS', 'ß'), eins, packs, {}) || k.includes('ss'))));
-      check('Hints: the riddle\'s own pack is asked first', hintFor('Seiten', packs[0].words[0], packs, {}) === packs[0].hints.seiten
-        && hintFor('Seiten', packs[1].words[0], packs, {}) === packs[1].hints.seiten && packs[0].hints.seiten !== packs[1].hints.seiten);
+      const word = (id) => pack.words.find((w) => w.id === id), eins = word('de-eins');
+      const bare = (token) => token.replace(/[^\p{L}-]/gu, ''), sounds = packs.flatMap((p) => p.sounds).flatMap((s) => s.de.split(' ')).map((s) => bare(s).toLowerCase());
+      const tokens = pack.words.flatMap((w) => w.riddles.flatMap((r) => r.de.split(' ').map((x) => ({ w, t: bare(x), k: bare(x).toLowerCase() })))).filter((x) => x.t);
+      const isAnswer = (x) => x.k === x.w.word.toLowerCase();
+      check('Hints: the answer word never shows a hint', pack.words.every((w) => !hintFor(w.word, w, packs) && !hintFor(w.word.toUpperCase(), w, packs)));
+      check('Hints: an animal sound never shows a hint', sounds.length > 0 && pack.words.every((w) => sounds.every((s) => !hintFor(s, w, packs))));
+      const none = tokens.filter((x) => !isAnswer(x) && !sounds.includes(x.k) && !hintFor(x.t, x.w, packs));
+      check('Hints: every other word in every riddle shows one', !none.length, [...new Set(none.map((x) => x.t))].join(', '));
+      const dots = pack.words.flatMap((w) => w.riddles.map((r) => ({ w, r }))).find(({ r }) => r.de.includes('Marienkäfer') && r.de.includes('Punkte'));
+      check('Hints: "Marienkäfer" shows "ladybird" in the riddle about its dots', !!dots && hintFor('Marienkäfer', dots.w, packs) === 'ladybird', dots?.r.de);
+      check('Hints: the riddle\'s own pack is asked first', hintFor('Seiten', packs[0].words[0], packs) === packs[0].hints.seiten
+        && hintFor('Seiten', packs[1].words[0], packs) === packs[1].hints.seiten && packs[0].hints.seiten !== packs[1].hints.seiten);
       check('Answer: "eins" has its own spoken answers for noses and suns', eins.riddles.map((r) => r.say).join() === ',Eine Nase!,Eine Sonne!');
     }
     const tapHints = (balance, ...taps) => {
@@ -171,6 +175,20 @@
       }
       check('Choices: 3 different pictures, exactly one correct', ok);
       check('Choices: others are met words from the same theme when possible', sameTheme);
+      const never = (progress) => {
+        const bad = new Set();
+        for (const w of words) for (let i = 0; i < 60; i++) {
+          const c = pickChoices(w, words, progress);
+          if (c.length !== 3 || c.filter((x) => x === w).length !== 1 || new Set(c.map((x) => x.emoji)).size !== 3) bad.add(w.id + ': not 3 pictures');
+          for (const x of c) for (const y of c) if (x.notWith?.includes(y.id)) bad.add(x.id + ' + ' + y.id);
+        }
+        return [...bad];
+      };
+      const everyone = Object.fromEntries(words.map((w) => [w.id, at(2)])), few = Object.fromEntries(['de-planet', 'de-erde', 'de-katze', 'de-tiger'].map((id) => [id, at(2)]));
+      const clashes = [...never(everyone), ...never(few), ...never({})];
+      check('Choices: words on a notWith list never appear together, and there are always 3 pictures', words.some((w) => w.notWith) && !clashes.length, clashes.slice(0, 5).join(', '));
+      check('Choices: the planet and the Earth never appear together', words.find((w) => w.id === 'de-planet').notWith.includes('de-erde') && !clashes.some((c) => c.includes('de-planet + de-erde') || c.includes('de-erde + de-planet')));
+      check('Content: every notWith id is a real word', words.every((w) => (w.notWith || []).every((id) => words.some((x) => x.id === id))));
       const fallback = pickChoices(cow, words, { 'de-rot': at(1) });
       check('Choices: falls back to other words when too few are met', fallback.length === 3 && fallback.includes(cow));
     }

@@ -171,13 +171,13 @@ Each word has 1–3 riddles (Riddle 1 is always the simplest).
 
 If a word has fewer riddles than the level asks for, use its highest available riddle.
 
-**Picture choices:** 3 buttons in random order: the correct emoji and 2 others. The 2 others come from **other words in the same theme that he has already met**. If there aren't enough, use any word he has met; if there still aren't enough, use any word in the same theme.
+**Picture choices:** 3 buttons in random order: the correct emoji and 2 others. The 2 others come from **other words in the same theme that he has already met**. If there aren't enough, use any word he has met; if there still aren't enough, use any word in the same theme. **Never use a word from the correct word's `notWith` list** (section 14), not even as a fallback, and never two wrong pictures that are on each other's list.
 
 ## 11. Tapping words (hints)
 
 - The riddle text is shown large. **Every word is tappable.**
-  - **A taught word he has already met:** the iPad speaks it.
-  - **A hint word** (from any installed pack's hint list, matched case-insensitively), **or a taught word he hasn't met yet** that is on a hint list: the iPad speaks it, and a small bubble shows its English hint for 3 seconds.
+  - **Any word** except the two kinds below, whether he has met it or not: the iPad speaks it, and a small bubble shows its English hint for 3 seconds. Hints come from the packs' hint lists (the riddle's own pack first), matched case-insensitively.
+  - **The riddle's own answer word:** the iPad speaks it, but never shows a hint.
   - **Hint cost:** hearing a word is always free. The English bubble costs: each race has **3 free hints**; after that, each hint takes **1 Sterntaler off this race's earnings** (section 8), shown in the bubble as "−1" and a coin. Tapping a word whose hint he already saw in this race is free. **A hint is never refused.** Quitting the race costs nothing.
   - **Hint counter:** a pill-shaped box at the top right of the riddle area, similar to the race's score box but quieter, and always the same size. An amber 💡 with the free hints left (3, 2, 1, 0), then a pink 💡 with the total Sterntaler this race's hints cost (−1, −2, …).
   - **An animal sound** (*Wau wau, Muh…*): the iPad speaks it.
@@ -213,7 +213,7 @@ If a word has fewer riddles than the level asks for, use its highest available r
 - **`content/de/pack1.json` and `content/de/pack2.json`** are supplied (already reviewed). **Do not edit them.** Pack 2 adds 88 words in 5 themes (blocks 3–7), introduced after Pack 1 in file order. Structure:
   ```
   { "pack": 1, "language": "de",
-    "words":   [ { "id", "word", "article", "emoji", "block", "theme", "spoken", "riddles": [ {"de","en","say"?}, … ] } ],
+    "words":   [ { "id", "word", "article", "emoji", "block", "theme", "spoken", "riddles": [ {"de","en","say"?}, … ], "notWith"? } ],
     "hints":   { "<word as written, lower-case key>": "<English>" },
     "sounds":  [ {"de","en"} ],
     "briefing":[ {"de","en"} ] }
@@ -221,6 +221,8 @@ If a word has fewer riddles than the level asks for, use its highest available r
   - The `en` fields of riddles are for reviewers only and **must never be shown in the game.**
   - Word `id` is stable. Progress is stored by `id`, never by position.
   - **`say` (optional, per riddle):** the spoken answer for that riddle, used instead of the word's `spoken`, for example "Eine Nase!" where *eins* must match the noun. Used after a tap on the answer and when a wrong answer reveals it.
+  - **`hints`** has an entry for every word that appears in a riddle, plural forms included, but not for animal sounds.
+  - **`notWith` (optional, per word):** a list of word `id`s that must never be shown as a picture choice together with this word, because they could fit the same riddle (for example planet and Earth).
   - Pack 2's `sounds` and `briefing` lists are empty; Pack 1's are used.
 - **`content/ui-en.json`:** all English interface text (buttons, labels, messages). Write it from this spec.
 - **Word packs are built into the game** (no downloading). Further packs are more `packN.json` files in the same format, loaded in number order, without touching existing progress.
@@ -300,12 +302,12 @@ Don't build: cosmetics or rocket paint, word-pack downloading, other languages, 
 - **Boxes:** moving up and down, Box 5 to Mastered, a wrong answer on a Mastered word goes to Box 5, Box 1 is the floor, due dates for each box.
 - **Race composition:** always 12 riddles; each new word appears twice, at least 3 apart; the brake gives 0 new words when more than 10 words are in Box 1; early races hold at most 6 new words.
 - **Riddle level** by box, including fallback for words with fewer riddles.
-- **Picture choices:** 3 distinct options, exactly one correct, and the others from the same theme when possible.
+- **Picture choices:** 3 distinct options, exactly one correct, and the others from the same theme when possible; words on a `notWith` list never together (for example planet and Earth).
 - **Economy:** race earnings (0 correct gives 0 in any place, 12 correct in 1st gives 34, 8 correct in 2nd gives 21); interest of 10% rounded down, the 50 cap, interest only once per day and only on race days, and no balance ever below 0.
 - **Catch-up rule** values of `p`.
 - **Rivals fire back:** never more than 1 shot per rival per race; at least 3 riddles between hits; no hit lands after riddle 10; a rival ahead of him never fires; a hit never takes him below 0; a correct answer on the same riddle still counts in full.
 - **Content files:** every word has 1–3 riddles; every riddle ends in "?"; every emoji is present; every id is unique across all packs; no emoji is used twice across packs.
-- **Hints:** 3 free per race, then 1 each; a repeat tap on the same word in a race is free; taken off the race's earnings, which never go below 0; never refused; an unmet taught word still shows its hint.
+- **Hints:** 3 free per race, then 1 each; a repeat tap on the same word in a race is free; taken off the race's earnings, which never go below 0; never refused; every riddle word shows one, met or not, except the answer word and animal sounds; "Marienkäfer" shows "ladybird" in the riddle about its dots.
 - **Ships:** starters can't be sold; selling the ship he's flying switches him to rocket-1; selling returns 50% (rounded down) and moves fitted modules back to storage; a ship never has more modules than slots.
 - **Modules:** each module's effect (section 22); energy drops by 1 per finished race only while fitted; an empty module does nothing and is never removed; recharge sets 5.
 - **Rival strength** per tier, including the catch-up offsets.

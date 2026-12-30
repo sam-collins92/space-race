@@ -92,25 +92,27 @@ export function shuffle(list) {
 }
 
 // SPEC §10 picture choices: the answer plus 2 others, preferring met words from the same theme.
+// Words that could also fit the riddle, or be mixed up with each other (notWith in the content files), are never shown together.
 export function pickChoices(word, words, progress) {
-  const others = words.filter((w) => w.emoji !== word.emoji);
+  const others = words.filter((w) => w !== word);
   const met = others.filter((w) => progress[w.id]);
   const tiers = [met.filter((w) => w.theme === word.theme), met, others.filter((w) => w.theme === word.theme), others];
   const picked = [];
+  const clash = (w) => [word, ...picked].some((p) => p.emoji === w.emoji || p.notWith?.includes(w.id) || w.notWith?.includes(p.id));
   for (const tier of tiers) {
     for (const w of shuffle(tier)) {
-      if (picked.length < 2 && !picked.some((p) => p.emoji === w.emoji)) picked.push(w);
+      if (picked.length < 2 && !clash(w)) picked.push(w);
     }
   }
   return shuffle([word, ...picked]);
 }
 
-// SPEC §11: the English for a tapped word in this word's riddle, or undefined if there is none to show (a taught
-// word he has met is only spoken). The packs translate a few words differently ("Seiten": sides / pages), each to
-// fit its own riddles, so the riddle's own pack is asked first.
-export function hintFor(tapped, word, packs, progress) {
+// SPEC §11: the English for a tapped word in this word's riddle. Undefined for the riddle's own answer, and for animal
+// sounds, which are on no hint list. The packs translate a few words differently ("Seiten": sides / pages), each to fit
+// its own riddles, so the riddle's own pack is asked first.
+export function hintFor(tapped, word, packs) {
   const key = tapped.toLowerCase();
-  if (packs.some((p) => p.words.some((w) => w.word.toLowerCase() === key && progress[w.id]))) return undefined;
+  if (key === word.word.toLowerCase()) return undefined;
   const own = packs.find((p) => p.words.includes(word));
   return [own, ...packs].map((p) => p.hints[key]).find(Boolean);
 }
