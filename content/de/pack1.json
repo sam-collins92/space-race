@@ -708,8 +708,8 @@
      "en": "Where is the dog?"
     },
     {
-     "de": "Ich sage: Wau wau! Wer bin ich?",
-     "en": "I say: Woof woof! Who am I?"
+     "de": "Ich mache: Wau wau! Wer bin ich?",
+     "en": "I go: Woof woof! Who am I?"
     },
     {
      "de": "Ich wedle mit dem Schwanz, wenn ich mich freue, und hole gern den Ball. Wer bin ich?",
@@ -731,13 +731,17 @@
      "en": "Where is the cat?"
     },
     {
-     "de": "Ich sage: Miau! Wer bin ich?",
-     "en": "I say: Meow! Who am I?"
+     "de": "Ich mache: Miau! Wer bin ich?",
+     "en": "I go: Meow! Who am I?"
     },
     {
      "de": "Ich trinke gern Milch und jage Mäuse. Wer bin ich?",
      "en": "I like drinking milk and I chase mice. Who am I?"
     }
+   ],
+   "notWith": [
+    "de-tiger",
+    "de-lowe"
    ]
   },
   {
@@ -830,6 +834,9 @@
      "de": "Ich habe eine große Mähne und brülle laut. Wer bin ich?",
      "en": "I have a big mane and roar loudly. Who am I?"
     }
+   ],
+   "notWith": [
+    "de-katze"
    ]
   },
   {
@@ -853,6 +860,9 @@
      "de": "Ich bin orange mit schwarzen Streifen. Wer bin ich?",
      "en": "I am orange with black stripes. Who am I?"
     }
+   ],
+   "notWith": [
+    "de-katze"
    ]
   },
   {
@@ -873,8 +883,8 @@
      "en": "I love eating bananas. Who am I?"
     },
     {
-     "de": "Ich klettere von Baum zu Baum und sage: U-u-a-a! Wer bin ich?",
-     "en": "I climb from tree to tree and say: Ooh-ooh-ah-ah! Who am I?"
+     "de": "Ich klettere von Baum zu Baum und mache: U-u-a-a! Wer bin ich?",
+     "en": "I climb from tree to tree and go: Ooh-ooh-ah-ah! Who am I?"
     }
    ]
   },
@@ -915,13 +925,16 @@
      "en": "Where is the bird?"
     },
     {
-     "de": "Ich habe Flügel und sage: Piep piep! Wer bin ich?",
-     "en": "I have wings and say: Tweet tweet! Who am I?"
+     "de": "Ich habe Flügel und mache: Piep piep! Wer bin ich?",
+     "en": "I have wings and go: Tweet tweet! Who am I?"
     },
     {
      "de": "Ich baue ein Nest im Baum und lege Eier. Wer bin ich?",
      "en": "I build a nest in the tree and lay eggs. Who am I?"
     }
+   ],
+   "notWith": [
+    "de-ente"
    ]
   },
   {
@@ -938,13 +951,16 @@
      "en": "Where is the duck?"
     },
     {
-     "de": "Ich sage: Quak quak! Ich kann schwimmen und fliegen. Wer bin ich?",
-     "en": "I say: Quack quack! I can swim and fly. Who am I?"
+     "de": "Ich mache: Quak quak! Ich kann schwimmen und fliegen. Wer bin ich?",
+     "en": "I go: Quack quack! I can swim and fly. Who am I?"
     },
     {
      "de": "Mich gibt es auch aus Gummi in der Badewanne. Wer bin ich?",
      "en": "There is also a rubber one of me in the bath. Who am I?"
     }
+   ],
+   "notWith": [
+    "de-vogel"
    ]
   },
   {
@@ -961,8 +977,8 @@
      "en": "Where is the horse?"
     },
     {
-     "de": "Du kannst auf mir reiten. Ich sage: Wieher! Wer bin ich?",
-     "en": "You can ride on me. I say: Neigh! Who am I?"
+     "de": "Ich wiehere laut, und du kannst auf mir reiten. Wer bin ich?",
+     "en": "I neigh loudly, and you can ride on me. Who am I?"
     },
     {
      "de": "Ich trage Hufeisen an den Füßen. Wer bin ich?",
@@ -984,8 +1000,8 @@
      "en": "Where is the cow?"
     },
     {
-     "de": "Ich sage: Muh! Wer bin ich?",
-     "en": "I say: Moo! Who am I?"
+     "de": "Ich mache: Muh! Wer bin ich?",
+     "en": "I go: Moo! Who am I?"
     },
     {
      "de": "Ich stehe auf der Wiese und gebe Milch. Wer bin ich?",
@@ -1007,8 +1023,8 @@
      "en": "Where is the pig?"
     },
     {
-     "de": "Ich sage: Grunz grunz! Wer bin ich?",
-     "en": "I say: Oink oink! Who am I?"
+     "de": "Ich mache: Grunz grunz! Wer bin ich?",
+     "en": "I go: Oink oink! Who am I?"
     },
     {
      "de": "Ich bin rosa und spiele gern im Schlamm. Wer bin ich?",
@@ -1030,8 +1046,8 @@
      "en": "Where is the sheep?"
     },
     {
-     "de": "Ich sage: Mäh! Wer bin ich?",
-     "en": "I say: Baa! Who am I?"
+     "de": "Ich mache: Mäh! Wer bin ich?",
+     "en": "I go: Baa! Who am I?"
     },
     {
      "de": "Aus meiner Wolle macht man Pullover. Wer bin ich?",
@@ -1103,8 +1119,8 @@
      "en": "I am very long and have no legs. Who am I?"
     },
     {
-     "de": "Ich habe keine Beine und sage: Zisch! Wer bin ich?",
-     "en": "I have no legs and say: Hiss! Who am I?"
+     "de": "Ich habe keine Beine und mache: Zisch! Wer bin ich?",
+     "en": "I have no legs and go: Hiss! Who am I?"
     }
    ]
   },
@@ -1126,8 +1142,8 @@
      "en": "I am green and I love jumping. Who am I?"
     },
     {
-     "de": "Ich sitze am Teich und sage: Quak! Vielleicht küsst mich eine Prinzessin. Wer bin ich?",
-     "en": "I sit by the pond and say: Croak! Maybe a princess will kiss me. Who am I?"
+     "de": "Ich sitze am Teich und mache: Quak! Vielleicht küsst mich eine Prinzessin. Wer bin ich?",
+     "en": "I sit by the pond and go: Croak! Maybe a princess will kiss me. Who am I?"
     }
    ]
   },
@@ -1291,6 +1307,7 @@
   "laufen": "to walk / run",
   "laut": "loud",
   "lege": "lay",
+  "mache": "go (making a sound)",
   "macht": "make",
   "man": "people / you",
   "manchmal": "sometimes",
@@ -1324,7 +1341,6 @@
   "rosa": "pink",
   "räder": "wheels",
   "rüssel": "trunk",
-  "sage": "say",
   "scheint": "shines",
   "schlafe": "sleep",
   "schlamm": "mud",
@@ -1377,7 +1393,7 @@
   "wenn": "when",
   "wer": "who",
   "wie": "how",
-  "wieher": "neigh",
+  "wiehere": "neigh",
   "wiese": "meadow",
   "winkst": "wave",
   "winter": "winter",
@@ -1428,10 +1444,6 @@
   {
    "de": "Zisch",
    "en": "hiss (snake)"
-  },
-  {
-   "de": "Wieher",
-   "en": "neigh (horse)"
   }
  ],
  "briefing": [

@@ -69,6 +69,10 @@
      "de": "Wenn du mich malst, habe ich fünf Zacken. Was bin ich?",
      "en": "When you draw me, I have five points. What am I?"
     }
+   ],
+   "notWith": [
+    "de-sonne",
+    "de-sternschnuppe"
    ]
   },
   {
@@ -92,6 +96,9 @@
      "de": "Am Morgen gehe ich auf, am Abend gehe ich unter. Was bin ich?",
      "en": "In the morning I rise, in the evening I set. What am I?"
     }
+   ],
+   "notWith": [
+    "de-stern"
    ]
   },
   {
@@ -115,6 +122,9 @@
      "de": "Ich bin blau vom Meer und grün vom Land. Was bin ich?",
      "en": "I am blue from the sea and green from the land. What am I?"
     }
+   ],
+   "notWith": [
+    "de-planet"
    ]
   },
   {
@@ -138,6 +148,9 @@
      "de": "Ich drehe mich um die Sonne. Die Erde ist auch einer von uns. Was bin ich?",
      "en": "I go round the sun. The Earth is one of us too. What am I?"
     }
+   ],
+   "notWith": [
+    "de-erde"
    ]
   },
   {
@@ -161,6 +174,9 @@
      "de": "Ich komme nur alle paar Jahre an der Erde vorbei und ziehe einen leuchtenden Schweif hinter mir her. Was bin ich?",
      "en": "I only pass the Earth every few years, pulling a glowing tail behind me. What am I?"
     }
+   ],
+   "notWith": [
+    "de-sternschnuppe"
    ]
   },
   {
@@ -253,6 +269,10 @@
      "de": "Ich falle ganz schnell vom Himmel und leuchte nur kurz. Was bin ich?",
      "en": "I fall from the sky very fast and only shine for a moment. What am I?"
     }
+   ],
+   "notWith": [
+    "de-stern",
+    "de-komet"
    ]
   },
   {
@@ -342,8 +362,8 @@
      "en": "I am made of metal and do what you tell me. Who am I?"
     },
     {
-     "de": "Ich brauche keinen Schlaf, aber ich brauche Strom. Ich sage: Bip bip! Wer bin ich?",
-     "en": "I don't need sleep, but I need electricity. I say: Beep beep! Who am I?"
+     "de": "Ich brauche keinen Schlaf, aber ich brauche Strom. Ich mache: Bip bip! Wer bin ich?",
+     "en": "I don't need sleep, but I need electricity. I go: Beep beep! Who am I?"
     }
    ]
   },
@@ -368,6 +388,11 @@
      "de": "Ich brauche Benzin oder Strom und parke vor deinem Haus. Was bin ich?",
      "en": "I need petrol or electricity and park outside your house. What am I?"
     }
+   ],
+   "notWith": [
+    "de-taxi",
+    "de-polizeiauto",
+    "de-feuerwehrauto"
    ]
   },
   {
@@ -414,6 +439,9 @@
      "de": "Ich habe viele Wagen hintereinander und halte am Bahnhof. Was bin ich?",
      "en": "I have many carriages one behind the other and stop at the station. What am I?"
     }
+   ],
+   "notWith": [
+    "de-u-bahn"
    ]
   },
   {
@@ -460,6 +488,9 @@
      "de": "Ich habe einen Kapitän und einen großen Anker. Viele Leute machen auf mir Urlaub. Was bin ich?",
      "en": "I have a captain and a big anchor. Lots of people go on holiday on me. What am I?"
     }
+   ],
+   "notWith": [
+    "de-boot"
    ]
   },
   {
@@ -552,6 +583,9 @@
      "de": "Du ruderst oder segelst mit mir. Was bin ich?",
      "en": "You row or sail with me. What am I?"
     }
+   ],
+   "notWith": [
+    "de-schiff"
    ]
   },
   {
@@ -598,6 +632,9 @@
      "de": "Ich mache: Tatü tata! und fahre schnell zum Feuer. Was bin ich?",
      "en": "I go: Nee-naw! and drive fast to the fire. What am I?"
     }
+   ],
+   "notWith": [
+    "de-auto"
    ]
   },
   {
@@ -644,6 +681,9 @@
      "de": "Ich habe ein blaues Licht auf dem Dach und fange Diebe. Was bin ich?",
      "en": "I have a blue light on the roof and catch thieves. What am I?"
     }
+   ],
+   "notWith": [
+    "de-auto"
    ]
   },
   {
@@ -713,6 +753,9 @@
      "de": "Ich fahre durch dunkle Tunnel unter der Stadt. Was bin ich?",
      "en": "I go through dark tunnels under the city. What am I?"
     }
+   ],
+   "notWith": [
+    "de-zug"
    ]
   },
   {
@@ -736,6 +779,9 @@
      "de": "Ich bin oft gelb und habe ein Schild auf dem Dach. Was bin ich?",
      "en": "I am often yellow and have a sign on my roof. What am I?"
     }
+   ],
+   "notWith": [
+    "de-auto"
    ]
   },
   {
@@ -1288,6 +1334,9 @@
      "de": "Bevor du rausgehst, ziehst du mich an und bindest eine Schleife. Was bin ich?",
      "en": "Before you go out, you put me on and tie a bow. What am I?"
     }
+   ],
+   "notWith": [
+    "de-stiefel"
    ]
   },
   {
@@ -1334,6 +1383,9 @@
      "de": "Baseballspieler tragen mich auf dem Kopf. Was bin ich?",
      "en": "Baseball players wear me on their heads. What am I?"
     }
+   ],
+   "notWith": [
+    "de-hut"
    ]
   },
   {
@@ -1357,6 +1409,9 @@
      "de": "Ich sitze auf dem Kopf und gehöre zu einem feinen Anzug. Was bin ich?",
      "en": "I sit on your head and go with a smart suit. What am I?"
     }
+   ],
+   "notWith": [
+    "de-mutze"
    ]
   },
   {
@@ -1472,6 +1527,9 @@
      "de": "Ich gehe bis über deine Knöchel, damit du keine nassen Füße bekommst. Was bin ich?",
      "en": "I go up over your ankles so your feet don't get wet. What am I?"
     }
+   ],
+   "notWith": [
+    "de-schuh"
    ]
   },
   {
