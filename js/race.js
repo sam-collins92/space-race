@@ -37,6 +37,16 @@ export const SHIPS = {
 };
 export const SELL_BACK = 0.5; // of the price, for a bought ship
 
+// Tracks (SPEC §24): starting values, to be tuned after testing. The first track is open from the start.
+// price = bought; races / mastered = earned at that number. The rest is the track's one twist: wreckChance and boxAt
+// replace the standard WRECK_CHANCE and BOX_AT below; from riddle doubleFrom on, correct answers move him twice as far.
+export const TRACKS = {
+  sternenstrasse: {},
+  asteroidenguertel: { races: 10, wreckChance: 1 },
+  mondkrater: { price: 300, boxAt: [2, 5, 8, 11] }, // riddles 3, 6, 9 and 12 (counted from 0)
+  kometenschweif: { mastered: 30, doubleFrom: 10 },
+};
+
 // Modules and energy (SPEC §22–23): starting values, to be tuned after testing. active = needs energy.
 export const MODULES = {
   cargo: { price: 150 },
@@ -115,22 +125,39 @@ export function sellShip(state, id) {
   return true;
 }
 
-// How far he is towards an earned ship; undefined for the others.
-export function shipGoal(state, id) {
-  const { wins, mastered } = SHIPS[id];
+// How far he is towards an earned ship or track; undefined for the others.
+function goal(state, { wins, races, mastered }) {
   if (wins) return { need: wins, have: Math.min(wins, state.wins) };
+  if (races) return { need: races, have: Math.min(races, state.racesPlayed) };
   if (mastered) return { need: mastered, have: Math.min(mastered, Object.values(state.words).filter((w) => w.mastered).length) };
 }
 
-// Call at the end of a race: adds the ships he has just earned and returns them. Once earned, a ship stays his.
-export function earnShips(state) {
-  const fresh = Object.keys(SHIPS).filter((id) => {
-    const goal = shipGoal(state, id);
-    return goal && goal.have >= goal.need && !state.ships.includes(id);
+export const shipGoal = (state, id) => goal(state, SHIPS[id]);
+export const trackGoal = (state, id) => goal(state, TRACKS[id]);
+
+function earn(state, all, owned) {
+  const fresh = Object.keys(all).filter((id) => {
+    const g = goal(state, all[id]);
+    return g && g.have >= g.need && !owned.includes(id);
   });
-  state.ships.push(...fresh);
+  owned.push(...fresh);
   return fresh;
 }
+
+// Call at the end of a race: adds the ships / tracks he has just earned and returns them. Once earned, they stay his.
+export const earnShips = (state) => earn(state, SHIPS, state.ships);
+export const earnTracks = (state) => earn(state, TRACKS, state.tracks);
+
+// ---- SPEC §24 tracks ----
+export function buyTrack(state, id) {
+  const { price } = TRACKS[id];
+  if (!price || state.tracks.includes(id) || state.balance < price) return false;
+  state.balance -= price;
+  state.tracks.push(id);
+  return true;
+}
+
+export const boxesOn = (track) => TRACKS[track].boxAt || BOX_AT;
 
 // ---- SPEC §22 modules: state.modules = id → { ship, slot, energy }; ship null = in his module store ----
 export function buyModule(state, id) {
@@ -280,7 +307,8 @@ export const mayWarn = (rival, me, n, lastHit) =>
 // One answered riddle, in order: a warned hit, his move (in full, boosted or not), the Wreck's result,
 // the rivals' moves, then perhaps a new warning. The hit comes first so a correct answer always ends with him moving forward.
 // pre = his distance after the hit and before his move, so the game can show the two apart.
-// race = { racers: [me, rival, rival], n, lastHit, streak, rivalP, mods } (rivalP: see TIERS; mods: see working()).
+// race = { racers: [me, rival, rival], n, lastHit, streak, rivalP, mods, doubleFrom } (rivalP: see TIERS; mods: see working();
+// doubleFrom: see TRACKS, undefined on the other tracks). The Fuel boost is an item, not a step from the answer, so it's never doubled.
 // A shot the Shield blocks still counts as a hit for the gap between hits.
 export function afterRiddle(race, correct, salvage = false) {
   const [me, ...rivals] = race.racers;
@@ -296,7 +324,7 @@ export function afterRiddle(race, correct, salvage = false) {
   const pre = me.dist;
   const boosted = correct && me.boost > 0;
   const turbo = correct && race.mods.has('turbo') && race.streak % TURBO_EVERY === 0;
-  const moved = correct + boosted + turbo;
+  const moved = (correct + boosted + turbo) * (race.n >= race.doubleFrom ? 2 : 1);
   if (boosted) me.boost--;
   me.dist += moved;
   const claw = race.mods.has('claw');
@@ -316,11 +344,11 @@ export function afterRiddle(race, correct, salvage = false) {
 // (boosters, Fuel), so every step still shows; it never shrinks, so nobody moves without a reason.
 export const trackLen = (prev, dists, left) => Math.max(prev, ...dists.map((d) => d + left));
 
-// SPEC §7: half the races, at one random allowed riddle. Only on a review word without a Funkspruch,
+// SPEC §7: half the races (every race on the Asteroid Belt), at one random allowed riddle, never on a box. Only on a review word without a Funkspruch,
 // so a new word still appears twice and keeps its Funkspruch. -1 = no Wreck this race.
-export function wreckSlot(ids, progress, speakAt) {
-  const ok = WRECK_AT.filter((i) => progress[ids[i]] && !speakAt.has(i));
-  return ok.length && Math.random() < WRECK_CHANCE ? ok[Math.floor(Math.random() * ok.length)] : -1;
+export function wreckSlot(ids, progress, speakAt, track) {
+  const ok = WRECK_AT.filter((i) => !boxesOn(track).includes(i) && progress[ids[i]] && !speakAt.has(i));
+  return ok.length && Math.random() < (TRACKS[track].wreckChance ?? WRECK_CHANCE) ? ok[Math.floor(Math.random() * ok.length)] : -1;
 }
 
 // The harder riddle's word: Box 1–2, most-missed first (ties at random); undefined if there is none.

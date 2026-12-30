@@ -94,6 +94,14 @@
     </div>
     <div id="rockets"></div>
   </section>
+  <section id="tracks" class="screen" hidden>
+    <h2 data-ui="chooseTrack"></h2>
+    <div id="track-cards"></div>
+    <div class="row">
+      <button class="big alt home"><span class="ico" data-icon="prev"></span> <span data-ui="hangar"></span></button>
+      <button id="go" class="big"><span class="ico" data-icon="race"></span> <span data-ui="go"></span></button>
+    </div>
+  </section>
   <section id="race-screen" class="screen" hidden>
     <div id="track">
       <div id="planets"></div>
@@ -117,7 +125,10 @@
     <div id="medal" class="medal"></div>
     <p id="place" class="place"></p>
     <div id="result-rocket" class="hangar-rocket"></div>
-    <div id="new-ship" class="new-ship" hidden><p id="new-ship-de" lang="de" data-ui="newShip"></p><p class="sub" data-ui="newShipSub"></p></div>
+    <div class="news">
+      <div id="new-ship" class="new-ship" hidden><p class="new-de" lang="de" data-ui="newShip"></p><p class="sub" data-ui="newShipSub"></p></div>
+      <div id="new-track" class="new-ship" hidden><p class="new-de" lang="de" data-ui="newTrack"></p><p class="sub" data-ui="newTrackSub"></p><p id="new-track-names" class="new-names" lang="de"></p></div>
+    </div>
     <p class="win"><span class="coin-slot"></span> <span id="earned"></span></p>
     <p id="pay-sum" class="pay-sum"></p>
     <p id="new-stars" class="win" hidden></p>
@@ -145,6 +156,8 @@
       <div id="wares" class="wares"></div>
       <h2 data-ui="shopModules"></h2>
       <div id="module-wares" class="wares"></div>
+      <h2 data-ui="shopTracks"></h2>
+      <div id="track-wares" class="wares"></div>
     </div>
   </section>
   <section id="sternbild" class="screen" hidden>

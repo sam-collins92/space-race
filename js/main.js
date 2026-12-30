@@ -1,10 +1,10 @@
 import { VERSION } from './version.js';
 import { loadJSON, PACK_FILES } from './content.js';
 import { speak, germanVoice, voiceReady, hasSpoken, unlockSpeech } from './voice.js';
-import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, progressReport, hintFor, RACE_LEN } from './engine.js';
+import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, progressReport, hintFor, shuffle, RACE_LEN } from './engine.js';
 import { loadSave, writeSave, resetProgress, hashPin } from './save.js';
 import { place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, PAY_CORRECT, SPEAK_REWARD, afterRiddle, trackLen, useItem, wreckSlot, salvageWord,
-  BOX_AT, BOOSTS, payRace, useHint, hintCost, FREE_HINTS, buy, PRICES, SHOP_ITEMS, interestOn, FUEL, CLAW_FUEL, openBox,
+  TRACKS, trackGoal, buyTrack, earnTracks, boxesOn, BOOSTS, payRace, useHint, hintCost, FREE_HINTS, buy, PRICES, SHOP_ITEMS, interestOn, FUEL, CLAW_FUEL, openBox,
   MODULES, ENERGY_MAX, RECHARGE_PRICE, buyModule, fitModule, removeModule, inSlot, working, orbitMax, lowEnergy, useEnergy, needsCharge, recharge } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, BOLT, MYSTERY_BOX, WRECK, WARNING,
   COIN, VAULT, COUNTER, STAR, ICONS, medal, CONSTELLATIONS } from './art.js';
@@ -24,7 +24,7 @@ const TEST = new URLSearchParams(location.search).has('sternbild-test');
 const store = TEST ? { data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; } } : localStorage;
 const state = loadSave(store);
 const save = () => writeSave(state, store);
-let ui, packs, words, drawings = [];
+let ui, packs, words, drawings = [], backgrounds = [];
 const mine = () => shipLook(state.rocket, drawings, CODE_ROCKETS); // the picture of the ship he flies
 const say = (text) => speak(text, state.settings.speechRate);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -49,6 +49,14 @@ const loadItems = () => Promise.all(ITEM_IDS.map((id) => new Promise((r) => {
   img.onerror = () => r();
   img.src = `art/items/${id}.png`;
 })));
+
+// The supplied track backgrounds (SPEC §24); a missing one keeps the code-drawn scenery.
+const loadBackgrounds = () => Promise.all(Object.keys(TRACKS).map((id) => new Promise((r) => {
+  const img = new Image();
+  img.onload = () => r(id);
+  img.onerror = () => r(null);
+  img.src = `art/tracks/${id}.jpg`;
+}))).then((ids) => ids.filter(Boolean));
 
 async function start() {
   $('version').textContent = 'v' + VERSION;
@@ -76,10 +84,10 @@ async function start() {
     return;
   }
   words = packs.flatMap((p) => p.words);
-  [drawings] = await Promise.all([loadDrawings(), loadItems()]);
+  [drawings, backgrounds] = await Promise.all([loadDrawings(), loadBackgrounds(), loadItems()]);
   state.rocket = myShip(state);
 
-  $('race').onclick = race;
+  $('race').onclick = trackScreen;
   $('choose-btn').onclick = () => dockScreen();
   $('choose-back').onclick = showHangar;
   $('to-hangar').onclick = showHangar;
@@ -115,6 +123,7 @@ async function start() {
   if (TEST) {
     state.briefingSeen = true;
     state.balance = 5000; // enough to buy, fly and sell every ship
+    state.racesPlayed = 9; // so one finished race unlocks both earned tracks
     state.settings.racesPerDay = null; // so a module's 5 races of energy can be played through in one go
     words.forEach((w, i) => { if (i < 30 || i % 3 !== 2) state.words[w.id] = { box: 5, mastered: true, due: '2099-01-01', timesWrong: 0, lastWrong: null }; });
     $('test-note').hidden = false;
@@ -376,12 +385,60 @@ function askQuit() {
   $('quit-race').onclick = close(true);
 }
 
-async function race() {
+// Code-drawn scenery changes every race (SPEC §4): a new one is dealt to each track when Track select opens,
+// so a track without its own background races through the scene its card showed.
+let scenes;
+const dealScenes = () => {
+  const deck = shuffle(SCENES);
+  scenes = Object.fromEntries(Object.keys(TRACKS).map((id, i) => [id, deck[i % deck.length]]));
+};
+dealScenes();
+const backdrop = (id) => (backgrounds.includes(id) ? `<img src="art/tracks/${id}.jpg" alt="">` : scenes[id]);
+
+// SPEC §3/§24: opens after tapping Race, with the last-used track already picked.
+function trackScreen() {
+  dealScenes();
+  let picked = state.lastTrack;
+  $('track-cards').replaceChildren(...Object.entries(TRACKS).map(([id, { price, races }]) => {
+    const owned = state.tracks.includes(id), card = document.createElement(owned ? 'button' : 'div'), name = note('track-name', ui.tracks[id].name);
+    card.className = 'track-card' + (owned ? '' : ' locked') + (id === picked ? ' picked' : '');
+    card.innerHTML = `<div class="track-pic">${backdrop(id)}</div>` + (owned ? '' : `<span class="ico">${ICONS.lock}</span>`);
+    name.lang = 'de';
+    card.append(name, note('', ui.tracks[id].twist));
+    if (owned) {
+      card.setAttribute('aria-pressed', id === picked);
+      card.onclick = () => {
+        picked = id;
+        for (const c of $('track-cards').querySelectorAll('button')) {
+          c.classList.toggle('picked', c === card);
+          c.setAttribute('aria-pressed', c === card);
+        }
+      };
+    } else {
+      const line = note('unlock', '');
+      if (price) {
+        line.innerHTML = `<span class="price">${COIN} ${price}</span>`;
+        line.append(ui.trackInShop);
+      } else {
+        const { have, need } = trackGoal(state, id);
+        line.textContent = (races ? ui.goalRaces : ui.goalMastered).replaceAll('{t}', need).replace('{n}', have);
+      }
+      card.append(line);
+    }
+    return card;
+  }));
+  $('go').onclick = () => race(picked);
+  show('tracks');
+}
+
+async function race(track) {
   const today = isoDate();
   if (!canRace(state.racesToday, state.settings.racesPerDay, today)) return;
+  state.lastTrack = track;
+  save();
   const ids = composeRace(words, state.words, today);
   const speakAt = speakingSlots(ids, state.words);
-  const wreckAt = wreckSlot(ids, state.words, speakAt);
+  const wreckAt = wreckSlot(ids, state.words, speakAt, track);
   const [a, b] = pickRivals(mine(), drawings, CODE_ROCKETS);
   const racers = [[mine(), 'cyan'], [a, 'magenta'], [b, 'amber']].map(([rocket, color]) => {
     const el = document.createElement('div');
@@ -391,7 +448,7 @@ async function race() {
   });
   const [me, ...rivals] = racers;
   const mods = working(state); // the Shield and the Laser cannon leave this set once used
-  const run = { racers, n: 0, lastHit: -Infinity, streak: 0, rivalP: TIERS[SHIPS[state.rocket].tier].rivalP, mods };
+  const run = { racers, n: 0, lastHit: -Infinity, streak: 0, rivalP: TIERS[SHIPS[state.rocket].tier].rivalP, mods, doubleFrom: TRACKS[track].doubleFrom };
   const myRacer = me.el.firstChild;
   // Owner request: he can quit mid-race. Every pause in the race goes through go(), which holds while
   // "Quit this race?" is open and never returns once he has quit, so an abandoned race does nothing more.
@@ -404,7 +461,8 @@ async function race() {
   $('quit').hidden = false;
   state.hintsUsed = [];
   showHintCount();
-  $('planets').innerHTML = SCENES[Math.floor(Math.random() * SCENES.length)];
+  $('track-cards').replaceChildren(); // a scene's clip shape is found by its id, which must not also sit on a hidden card
+  $('planets').innerHTML = backdrop(track);
   $('lanes').replaceChildren(rivals[0].el, me.el, rivals[1].el); // his lane in the middle, so his orbit fits on the track
   len = RACE_LEN;
   draw(racers);
@@ -473,9 +531,10 @@ async function race() {
         riddle = word.riddles[word.riddles.length - 1]; // its highest riddle level
       }
     }
-    const isBox = BOX_AT.includes(i);
+    const isBox = boxesOn(track).includes(i);
     if (isBox) thing = ahead(me, MYSTERY_BOX);
 
+    if (i + 1 === TRACKS[track].doubleFrom) banner(ui.tracks[track].use, ICONS.race);
     itemsAllowed(true);
     const wasMastered = state.words[word.id]?.mastered;
     const correct = await go(askRiddle(word, riddle.de));
@@ -546,10 +605,10 @@ async function race() {
   state.racesPlayed++;
   if (p === 1) state.wins++;
   const pay = payRace(state, p, right, today);
-  const newShips = earnShips(state);
+  const newShips = earnShips(state), newTracks = earnTracks(state);
   useEnergy(state);
   save();
-  results(p, right, pay, newStars, newShips);
+  results(p, right, pay, newStars, newShips, newTracks);
 }
 
 // SPEC §5: up to 3 items (4 with the Cargo bay) circling his rocket. In a race they're buttons (tap → use); in the
@@ -654,12 +713,14 @@ function flash(el, cls = 'surge') {
   el.classList.add(cls);
 }
 
-function results(p, right, { earned, bonus, hints }, stars, ships) {
+function results(p, right, { earned, bonus, hints }, stars, ships, tracks) {
   $('medal').innerHTML = medal(p);
   $('place').textContent = ui.places[p - 1];
   // A ship he has just earned takes the place of his own rocket (SPEC §21).
   $('result-rocket').innerHTML = (ships.length ? ships.map((id) => shipLook(id, drawings, CODE_ROCKETS)) : [mine()]).map((r) => rocketSVG(r, 'cyan')).join('');
   $('new-ship').hidden = !ships.length;
+  $('new-track').hidden = !tracks.length;
+  $('new-track-names').textContent = tracks.map((id) => ui.tracks[id].name).join(' · ');
   $('earned').textContent = ui.earned.replace('{n}', earned);
   // Without a correct answer the place pays nothing, so it isn't listed.
   $('pay-sum').textContent = ui.paySum.replace('{n}', right).replace('{each}', PAY_CORRECT).replace('{sum}', right * PAY_CORRECT)
@@ -735,6 +796,10 @@ function shopScreen(msg = '') {
       owned: !!state.modules[id], got: ui.moduleOwned, purchase: () => buyModule(state, id), bought: ui.moduleBought,
     });
   }));
+  $('track-wares').replaceChildren(...Object.keys(TRACKS).filter((id) => TRACKS[id].price).map((id) => ware({
+    art: `<div class="track-pic">${backdrop(id)}</div>`, name: ui.tracks[id].name, price: TRACKS[id].price, lines: [note('ware-effect', ui.tracks[id].twist)],
+    owned: state.tracks.includes(id), got: ui.unlocked, purchase: () => buyTrack(state, id), bought: ui.trackBought,
+  })));
   show('shop');
   $('shelves').scrollTop = top;
 }
