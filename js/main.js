@@ -132,6 +132,15 @@ function showBalance() {
   for (const el of document.querySelectorAll('.balance')) el.setAttribute('aria-label', `${state.balance} ${ui.balance}`);
 }
 
+// Owner request: his Sterntaler on the track change the moment he earns or spends some during a race.
+const signed = (n) => (n < 0 ? '−' : '+') + Math.abs(n);
+function purse(change) {
+  showBalance();
+  const el = Object.assign(document.createElement('span'), { className: 'change' + (change < 0 ? ' less' : ''), textContent: signed(change) });
+  el.onanimationend = () => el.remove();
+  $('purse').append(el);
+}
+
 function showHangar() {
   showBalance();
   $('my-rocket').innerHTML = rocketSVG(mine(), 'cyan');
@@ -144,21 +153,18 @@ function showHangar() {
 
 const moduleText = (text, id) => text.replace('{name}', ui.modules[id].name).replace('{n}', RECHARGE_PRICE);
 
-// SPEC §23: a fitted module with 1 race left, or empty, can be recharged right here.
+// SPEC §23: warns about a fitted module with 1 race left, or empty. Tapping it opens the Space Dock, where he recharges.
 function energyReminder() {
   $('energy').replaceChildren(...lowEnergy(state).map((id) => {
-    const card = document.createElement('div');
-    card.className = 'low';
-    card.innerHTML = `<div><span class="ico">${ICONS[id]}</span></div>`;
-    card.firstChild.append(note('', moduleText(state.modules[id].energy ? ui.lowEnergy : ui.noEnergy, id)));
-    if (state.balance < RECHARGE_PRICE) card.firstChild.append(note('need', ui.needMore.replace('{n}', RECHARGE_PRICE - state.balance)));
-    card.append(rechargeButton(id, showHangar, $('hangar')));
-    return card;
+    const b = Object.assign(document.createElement('button'), { className: 'low', onclick: () => dockScreen() });
+    b.innerHTML = `<span class="ico">${ICONS[id]}</span><span></span>`;
+    b.lastChild.textContent = moduleText(state.modules[id].energy ? ui.lowEnergy : ui.noEnergy, id);
+    return b;
   }));
 }
 
-function rechargeButton(id, redraw, screen) {
-  const b = Object.assign(document.createElement('button'), { className: 'recharge', disabled: !needsCharge(state, id) || state.balance < RECHARGE_PRICE });
+function rechargeButton(id) {
+  const b = Object.assign(document.createElement('button'), { className: 'recharge', disabled: state.balance < RECHARGE_PRICE });
   b.innerHTML = `<span class="ico">${ICONS.charge}</span><span></span><span class="price">${COIN}${RECHARGE_PRICE}</span>`;
   b.children[1].textContent = ui.recharge;
   b.setAttribute('aria-label', moduleText(ui.rechargeFor, id));
@@ -166,8 +172,8 @@ function rechargeButton(id, redraw, screen) {
     if (!recharge(state, id)) return;
     save();
     sfx('plink');
-    redraw();
-    comic('KLING!', screen);
+    dockScreen(moduleText(ui.recharged, id));
+    comic('KLING!', $('choose'));
   };
   return b;
 }
@@ -246,7 +252,7 @@ function dockScreen(msg = '') {
   show('choose');
 }
 
-// One upgrade slot of the ship he flies: tap it to fit or remove a module. An active module also gets its Recharge button.
+// One upgrade slot of the ship he flies: tap it to fit or remove a module. A module that is nearly or fully empty also gets its Recharge button.
 function slotEl(slot) {
   const el = document.createElement('div'), b = document.createElement('button'), id = inSlot(state, slot);
   el.className = 'mod-slot';
@@ -260,7 +266,10 @@ function slotEl(slot) {
     b.classList.toggle('flat', !energy);
     b.insertAdjacentHTML('beforeend', `<span class="energy"><span class="ico">${ICONS.charge}</span>${energy}/${ENERGY_MAX}</span>`);
     label = ui.slotFull.replace('{name}', label).replace('{e}', energy).replace('{max}', ENERGY_MAX);
-    el.append(rechargeButton(id, () => dockScreen(moduleText(ui.recharged, id)), $('choose')));
+    if (needsCharge(state, id)) {
+      el.classList.add('warn-low');
+      el.append(rechargeButton(id));
+    }
   }
   b.setAttribute('aria-label', `${ui.slot.replace('{n}', slot + 1)}: ${label}`);
   return el;
@@ -405,6 +414,7 @@ async function race() {
   state.hintsUsed = [];
   hintsPaid = 0;
   showHintCount();
+  showBalance();
   $('planets').innerHTML = SCENES[Math.floor(Math.random() * SCENES.length)];
   $('lanes').replaceChildren(rivals[0].el, me.el, rivals[1].el); // his lane in the middle, so his orbit fits on the track
   len = RACE_LEN;
@@ -520,7 +530,10 @@ async function race() {
     if (isBox && correct) {
       const { items, coins } = openBox(state, place(me.dist, rivals.map((r) => r.dist)), mods), names = items.map((x) => ui.items[x].name);
       if (items.length) showOrbit(state.orbit.length - items.length);
-      if (coins) comic('KLING!', $('track'));
+      if (coins) {
+        comic('KLING!', $('track'));
+        purse(coins);
+      }
       banner([names.length === 2 ? ui.newItems.replace('{a}', names[0]).replace('{b}', names[1]) : names.length ? ui.newItem.replace('{name}', names[0]) : '',
         coins ? ui.orbitFull.replace('{n}', coins) : ''].join(' ').trim(), items.map((x) => itemSVG(x)).join(''));
       save();
@@ -661,10 +674,13 @@ function results(p, right, { earned, bonus, interest }, stars, ships) {
   // A ship he has just earned takes the place of his own rocket (SPEC §21).
   $('result-rocket').innerHTML = (ships.length ? ships.map((id) => shipLook(id, drawings, CODE_ROCKETS)) : [mine()]).map((r) => rocketSVG(r, 'cyan')).join('');
   $('new-ship').hidden = !ships.length;
-  $('earned').textContent = ui.earned.replace('{n}', earned);
+  // The hints were already paid during the race; here they only count in the race's total.
+  const total = earned - hintsPaid;
+  $('earned').textContent = ui.earned.replace('{n}', signed(total));
   // Without a correct answer the place pays nothing, so it isn't listed.
   $('pay-sum').textContent = ui.paySum.replace('{n}', right).replace('{each}', PAY_CORRECT).replace('{sum}', right * PAY_CORRECT)
-    + (right ? ui.payPlace.replace('{place}', ui.placeShort[p - 1]).replace('{n}', bonus) : '');
+    + (right ? ui.payPlace.replace('{place}', ui.placeShort[p - 1]).replace('{n}', bonus) : '')
+    + (hintsPaid ? ui.payHints.replace('{n}', hintsPaid) : '');
   $('interest-win').innerHTML = `<span class="ico">${ICONS.bank}</span>`;
   $('interest-win').append(ui.interestWin.replace('{n}', interest));
   $('interest-win').hidden = !interest;
@@ -672,7 +688,7 @@ function results(p, right, { earned, bonus, interest }, stars, ships) {
   $('new-stars').hidden = !stars.length;
   show('results');
   sfx('chime');
-  if (earned || interest) setTimeout(() => { comic('KLING!', $('results')); sfx('plink'); }, 700);
+  if (total > 0 || interest) setTimeout(() => { comic('KLING!', $('results')); sfx('plink'); }, 700);
   if (ships.length) setTimeout(() => { zisch($('result-rocket')); }, 1900); // after KLING! has faded
 }
 
@@ -918,6 +934,7 @@ async function funkspruch(word) {
     const both = async () => { await hear(); await playBlob(rec); };
     await both();
     state.balance += SPEAK_REWARD;
+    purse(SPEAK_REWARD);
     save();
     comic('KLING!', $('funk'));
     sfx('plink');
@@ -1000,6 +1017,7 @@ function showRiddleText(text, word) {
       if (!hint) return;
       const cost = payHint(state, clean.toLowerCase());
       hintsPaid += cost;
+      if (cost) purse(-cost);
       save();
       showHintCount();
       showBubble(b, hint, cost);

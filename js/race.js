@@ -18,8 +18,8 @@ export const PRICES = { 'double-boosters': 150, 'rapid-missile-shooter': 300, 't
 // Ships (SPEC §21): starting values, to be tuned after testing. rivalP = the rivals' base chance to move after a riddle.
 export const TIERS = {
   starter: { slots: 1, rivalP: 0.7 },
-  advanced: { slots: 2, rivalP: 0.75 },
-  elite: { slots: 3, rivalP: 0.8 },
+  advanced: { slots: 2, rivalP: 0.725 },
+  elite: { slots: 3, rivalP: 0.75 },
 };
 // WHICH DRAWING SITS IN WHICH TIER, the owner's choice. price = bought; wins / mastered = earned at that number.
 // The first ship is the one he starts with.
@@ -51,7 +51,7 @@ export const TURBO_EVERY = 3; // correct answers in a row for each extra step
 export const RADAR_CHANCE = 0.25; // of 2 items in a mystery box
 export const ENERGY_MAX = 5; // races per full cell
 export const RECHARGE_PRICE = 15;
-export const LOW_ENERGY = 1; // races left when the Hangar reminds him
+export const LOW_ENERGY = 1; // races left when the Hangar reminds him and the Space Dock offers a recharge
 
 export const FREE_HINTS = 3; // per race (SPEC §11)
 export const HINT_PRICE = 1; // Sterntaler per hint after that
@@ -160,15 +160,16 @@ const fitted = (state) => Object.keys(state.modules).filter((id) => state.module
 // The modules that work right now: fitted to the ship he flies, and not empty.
 export const working = (state) => new Set(fitted(state).filter((id) => !MODULES[id].active || state.modules[id].energy > 0));
 
-// Fitted modules the Hangar reminds him about: 1 race left, or already empty.
-export const lowEnergy = (state) => fitted(state).filter((id) => MODULES[id].active && state.modules[id].energy <= LOW_ENERGY);
+// 1 race left, or already empty.
+export const needsCharge = (state, id) => !!MODULES[id].active && state.modules[id].energy <= LOW_ENERGY;
+
+// Fitted modules the Hangar reminds him about.
+export const lowEnergy = (state) => fitted(state).filter((id) => needsCharge(state, id));
 
 // Call once at the end of each finished race.
 export function useEnergy(state) {
   for (const id of fitted(state)) if (state.modules[id].energy > 0) state.modules[id].energy--;
 }
-
-export const needsCharge = (state, id) => !!MODULES[id].active && state.modules[id].energy < ENERGY_MAX;
 
 export function recharge(state, id) {
   if (!needsCharge(state, id) || state.balance < RECHARGE_PRICE) return false;
