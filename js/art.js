@@ -367,19 +367,23 @@ export const ICONS = {
   // Change PIN: a key.
   key: icon(`${ht(`<path d="M46 42H94V58H86V72H74V58H46Z" fill="#FFB000"/>`)}${ht(`<circle cx="28" cy="50" r="24" fill="#FFB000"/>`)}<circle cx="24" cy="50" r="8" fill="#1E2A55"/>`),
   // Modules (SPEC §22), named by their id in js/race.js. A cargo crate, a shield, a grabbing claw on an arm,
-  // an engine with a big flame, a radar dish with a signal, and a laser cannon on its mount.
-  cargo: icon(`${ht(`<rect x="8" y="24" width="84" height="66" rx="8" fill="#FFB000"/>`)}<path d="M8 46H92M36 24V90M64 24V90" fill="none"/>
-    <path d="M36 24V12H64V24" fill="none" stroke="#2DE2E6" stroke-width="8"/><rect x="40" y="54" width="20" height="18" rx="3" fill="#2DE2E6"/>`),
+  // an engine flying to the right, a radar dish with a signal, and a ray gun.
+  cargo: icon(`${ht(`<rect x="16" y="32" width="68" height="52" rx="7" fill="#FFB000"/>`)}<path d="M16 50H84M38 32V84M62 32V84" fill="none"/>
+    <path d="M39 32V22H61V32" fill="none" stroke="#2DE2E6" stroke-width="7"/><rect x="42" y="56" width="16" height="15" rx="3" fill="#2DE2E6"/>`),
   shield: icon(`${ht(`<path d="M50 6L90 20V48Q88 80 50 96Q12 80 10 48V20Z" fill="#2DE2E6"/>`)}
     <path d="M50 24L74 32V50Q72 68 50 78Q28 68 26 50V32Z" fill="#1E2A55"/><path d="${starPath(50, 50, 16)}" fill="#FFB000"/>`),
   claw: icon(`${ht(`<rect x="40" y="4" width="20" height="38" rx="6" fill="#8A9BD0"/>`)}
     ${ht(`<path d="M40 44L16 58L22 90L38 96L32 70L50 58L68 70L62 96L78 90L84 58L60 44Z" fill="#FF3EA5"/>`)}<circle cx="50" cy="44" r="12" fill="#FFB000"/>`),
-  turbo: icon(`<path d="M32 56Q22 82 50 98Q78 82 68 56Z" fill="#FFB000"/><path d="M42 58Q38 74 50 84Q62 74 58 58Z" fill="#F4F6FF"/>
-    ${ht(`<path d="M34 6H66L64 30L78 58H22L36 30Z" fill="#FF3EA5"/>`)}<path d="M36 30H64M29 44H71" fill="none"/>`),
-  radar: icon(`${ht(`<path d="M14 34A40 40 0 0 0 70 82Z" fill="#2DE2E6"/>`)}<path d="M42 58L62 36" fill="none"/><circle cx="64" cy="34" r="8" fill="#FF3EA5"/>
-    <path d="M66 14Q84 16 86 34" fill="none" stroke="#FFB000" stroke-width="8"/><path d="M28 78L18 96H52L44 82" fill="#8A9BD0"/>`),
-  laser: icon(`${ht(`<path d="M8 38L58 24V60L8 58Z" fill="#8A9BD0"/>`)}<rect x="56" y="32" width="18" height="20" rx="4" fill="#FF3EA5"/>
-    <path d="M80 42H96M80 28L92 18M80 56L92 66" fill="none" stroke="#2DE2E6" stroke-width="7"/>${ht(`<path d="M22 60L12 92H54L42 60Z" fill="#2A3A70"/>`)}`),
+  turbo: icon(`<g transform="rotate(90 50 50)"><path d="M32 56Q22 82 50 98Q78 82 68 56Z" fill="#FFB000"/><path d="M42 58Q38 74 50 84Q62 74 58 58Z" fill="#F4F6FF"/>
+    ${ht(`<path d="M34 6H66L64 30L78 58H22L36 30Z" fill="#FF3EA5"/>`)}<path d="M36 30H64M29 44H71" fill="none"/></g>`),
+  radar: icon(`${ht(`<path d="M42 56L30 88H70L56 56Z" fill="#8A9BD0"/>`)}
+    ${ht(`<path d="M20 26A36 36 0 0 0 71 75Z" fill="#2DE2E6"/>`)}<path d="M46 50L62 34" fill="none"/><circle cx="63" cy="33" r="7" fill="#FF3EA5"/>
+    <path d="M66 15Q81 18 83 33" fill="none" stroke="#FFB000" stroke-width="7"/>`),
+  // A toy ray gun: grip and trigger, a finned barrel, and a glowing muzzle.
+  laser: icon(`${ht(`<path d="M20 48H44L36 84H14Z" fill="#FF3EA5"/>`)}<path d="M42 52Q44 68 58 64Q62 60 60 52" fill="none"/>
+    ${ht(`<path d="M10 30Q12 22 24 22H60L66 28V46L60 52H18Q8 50 10 30Z" fill="#8A9BD0"/>`)}<path d="M22 22L30 12H44V22" fill="#FFB000"/>
+    <circle cx="28" cy="37" r="7" fill="#2DE2E6"/><path d="M44 28V46M53 28V46" fill="none"/>
+    <rect x="66" y="31" width="14" height="12" rx="2" fill="#2A3A70"/><circle cx="85" cy="37" r="8" fill="#2DE2E6"/>`),
   // Space Dock: an empty upgrade slot.
   plus: icon(`<path d="M50 18V82M18 50H82" fill="none" stroke-width="24"/><path d="M50 18V82M18 50H82" fill="none" stroke="#2DE2E6" stroke-width="12"/>`),
   // Space Dock: a ship he doesn't have yet.

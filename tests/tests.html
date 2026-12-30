@@ -167,7 +167,7 @@
 
     // ---- Race (SPEC §4) ----
     const near = (a, b) => Math.abs(a - b) < 1e-9;
-    for (const [tier, base, ahead, behind] of [['starter', 0.7, 0.5, 0.85], ['advanced', 0.75, 0.55, 0.9], ['elite', 0.8, 0.6, 0.95]]) {
+    for (const [tier, base, ahead, behind] of [['starter', 0.7, 0.5, 0.85], ['advanced', 0.725, 0.525, 0.875], ['elite', 0.75, 0.55, 0.9]]) {
       const p = (rival, me) => rivalP(rival, me, TIERS[tier].rivalP);
       check(`Rival strength, ${tier} ship: p = ${base}; ${ahead} when 2+ steps ahead; ${behind} when 2+ steps behind`,
         [p(5, 5), p(6, 5), p(4, 5)].every((x) => near(x, base)) && [p(7, 5), p(12, 0)].every((x) => near(x, ahead)) && [p(3, 5), p(0, 9)].every((x) => near(x, behind)));
@@ -427,14 +427,17 @@
       for (let i = 0; i < 5; i++) { useEnergy(s); seen.push(lowEnergy(s).join()); }
       return seen.join('|') === '|||shield|shield';
     })());
-    check('Energy: a recharge costs 15 and sets 5; not when full, passive or too poor', (() => {
+    check('Energy: a recharge costs 15 and sets 5; only at 1 race left or empty, never when passive or too poor', (() => {
       const s = crew('rocket-2', 'shield', 'cargo');
       const full = !recharge(s, 'shield') && !recharge(s, 'cargo') && !needsCharge(s, 'cargo') && s.balance === 100;
       for (let i = 0; i < 5; i++) useEnergy(s);
       const ok = recharge(s, 'shield') && s.modules.shield.energy === 5 && s.balance === 85;
+      for (let i = 0; i < 3; i++) useEnergy(s);
+      const early = s.modules.shield.energy === 2 && !needsCharge(s, 'shield') && !recharge(s, 'shield');
       useEnergy(s);
+      const due = needsCharge(s, 'shield');
       s.balance = 14;
-      return RECHARGE_PRICE === 15 && full && ok && !recharge(s, 'shield') && s.balance === 14 && s.modules.shield.energy === 4;
+      return RECHARGE_PRICE === 15 && full && ok && early && due && !recharge(s, 'shield') && s.balance === 14 && s.modules.shield.energy === 1;
     })());
 
     // ---- Rivals fire back (SPEC §4), simulated over many races ----

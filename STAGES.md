@@ -112,7 +112,7 @@ Built after user testing of version 1. The same rules apply as for Stages 1–7.
 **Test on the iPad:**
 1. Buy the Cargo bay and fit it. **Expected:** the orbit holds 4 items.
 2. Buy the Shield, fit it and race until a rival fires. **Expected:** the shot bounces off with "BUMM!" and no step is lost.
-3. Race 4 times with the Shield fitted. **Expected:** the Hangar shows "Shield: 1 race left. Recharge for 15?". Recharging costs 15 and refills it.
+3. Race 4 times with the Shield fitted. **Expected:** the Hangar shows "Shield: 1 race left. Recharge it in the Space Dock!". Tapping it opens the Space Dock, where recharging costs 15 and refills it.
 4. Let it run empty. **Expected:** 🔋 shows, the shield does nothing, and the module stays fitted.
 
 ## Stage 11 – Tracks
