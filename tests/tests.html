@@ -223,9 +223,13 @@
       const free = Object.keys(SHIPS).filter((id) => !SHIPS[id].price);
       return free.length === 6 && free.every((id) => !canSell(s, id) && !sellShip(s, id) && !buyShip(none, id)) && s.balance === 9999 && s.ships.length === 9 && none.ships.length === 3;
     })());
-    check('Ships: the ship he\'s flying can\'t be sold, nor one he doesn\'t own', (() => {
-      const s = pilot({ ships: [...STARTER_SHIPS, 'rocket-2'], rocket: 'rocket-2' });
-      return !sellShip(s, 'rocket-2') && !sellShip(s, 'rocket-3') && s.balance === 0 && s.ships.includes('rocket-2');
+    check('Ships: selling the ship he\'s flying puts him back in rocket-1; selling another keeps his ship', (() => {
+      const s = pilot({ ships: [...STARTER_SHIPS, 'rocket-2', 'rocket-3'], rocket: 'rocket-2' });
+      return sellShip(s, 'rocket-3') && s.rocket === 'rocket-2' && sellShip(s, 'rocket-2') && s.rocket === 'rocket-1' && s.balance === 400;
+    })());
+    check('Ships: a ship he doesn\'t own can\'t be sold', (() => {
+      const s = pilot();
+      return !canSell(s, 'rocket-3') && !sellShip(s, 'rocket-3') && s.balance === 0 && s.ships.length === 3;
     })());
     check('Ships: selling returns 50%, puts its modules back in his store, and it can be bought again at full price', (() => {
       const s = pilot({ balance: 400, modules: { shield: { ship: 'rocket-2', slot: 0, energy: 3 }, turbo: { ship: 'rocket-1', slot: 0, energy: 5 } } });

@@ -83,13 +83,14 @@ export function buyShip(state, id) {
 
 export const sellPrice = (id) => Math.floor(SHIPS[id].price * SELL_BACK);
 
-// Only a bought ship he isn't flying.
-export const canSell = (state, id) => !!SHIPS[id].price && state.ships.includes(id) && state.rocket !== id;
+// Only a bought ship.
+export const canSell = (state, id) => !!SHIPS[id].price && state.ships.includes(id);
 
 export function sellShip(state, id) {
   if (!canSell(state, id)) return false;
   state.balance += sellPrice(id);
   state.ships = state.ships.filter((s) => s !== id);
+  state.rocket = myShip(state); // sold the one he was flying: back to the first Starter
   for (const m of Object.values(state.modules)) if (m.ship === id) m.ship = m.slot = null; // back to his module store
   return true;
 }

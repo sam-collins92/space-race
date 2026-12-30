@@ -103,7 +103,7 @@ Built after user testing of version 1. The same rules apply as for Stages 1–7.
 **Done when:** the ship and rival-strength self-checks pass.
 **Test on the iPad:**
 1. Open the Space Dock. **Expected:** 3 rows; the 3 Starter ships owned; the others locked, showing a price or a condition with progress.
-2. Buy an Advanced ship (if he has 400 Sterntaler), fly it, then switch back and sell it. **Expected:** half the price is returned; selling the ship he's flying isn't possible.
+2. Buy an Advanced ship (if he has 400 Sterntaler), fly it, then sell it. **Expected:** half the price is returned, and he flies rocket-1 again.
 3. **Expected:** Starter ships have no Sell button.
 
 ## Stage 10 – Modules and energy
