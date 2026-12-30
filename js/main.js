@@ -254,7 +254,8 @@ async function race() {
   };
   $('quit').hidden = false;
   state.hintsUsed = [];
-  showHintTokens();
+  hintsPaid = 0;
+  showHintCount();
   $('planets').innerHTML = SCENES[Math.floor(Math.random() * SCENES.length)];
   $('lanes').replaceChildren(rivals[0].el, me.el, rivals[1].el); // his lane in the middle, so his orbit fits on the track
   len = RACE_LEN;
@@ -795,7 +796,7 @@ function askRiddle(word, text) {
 function showRiddleText(text, word) {
   // 88px-tall word buttons (SPEC §15) make a long riddle 3 lines tall: smaller text (still over 28px) and
   // pictures (still over 88px) keep everything on the smallest iPad screen.
-  $('riddle').classList.toggle('long', text.length > 60);
+  $('riddle').classList.toggle('long', text.length > 50);
   $('riddle-text').replaceChildren(...text.split(' ').flatMap((token, i) => {
     const b = document.createElement('button');
     b.className = 'word';
@@ -806,18 +807,23 @@ function showRiddleText(text, word) {
       const hint = hintFor(clean, word, packs, state.words);
       if (!hint) return;
       const cost = payHint(state, clean.toLowerCase());
+      hintsPaid += cost;
       save();
-      showHintTokens();
+      showHintCount();
       showBubble(b, hint, cost);
     };
     return i ? [' ', b] : [b];
   }));
 }
 
-function showHintTokens() {
+// Free hints left (3 to 0), then the Sterntaler this race's hints have cost so far (−1, −2, …).
+let hintsPaid = 0;
+function showHintCount() {
   const left = Math.max(0, FREE_HINTS - state.hintsUsed.length);
-  $('hints').innerHTML = Array.from({ length: FREE_HINTS }, (_, i) => `<span class="ico${i < left ? '' : ' used'}">${ICONS.hint}</span>`).join('');
-  $('hints').setAttribute('aria-label', ui.hintsLeft.replace('{n}', left));
+  $('hints').classList.toggle('paid', hintsPaid > 0);
+  $('hint-bulb').innerHTML = hintsPaid ? ICONS.hintPaid : ICONS.hint;
+  $('hint-n').textContent = hintsPaid ? '−' + hintsPaid : left;
+  $('hints').setAttribute('aria-label', hintsPaid ? ui.hintsPaid.replace('{n}', hintsPaid) : ui.hintsLeft.replace('{n}', left));
 }
 
 let bubbleTimer;

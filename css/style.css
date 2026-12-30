@@ -108,13 +108,31 @@ button.big.alt { font-size: 26px; color: var(--text); background: #1E2A55; borde
   border-top: 4px solid #1E2A55;
 }
 
-/* SPEC §11: the free hints left. A used one leaves its space empty, so the riddle never shifts. */
-#hints { flex: none; display: flex; flex-direction: column; gap: 4px; }
-#hints .ico { width: 28px; height: 28px; }
-#hints .used { visibility: hidden; }
+/* SPEC §11, owner request: the hint counter, top right of the riddle area. Its shape echoes the score box above it, but
+   it is quieter: filled, with no bright border. The number's fixed width keeps the pill the same size at 3 and at −12. */
+#hints {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right));
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  font-size: 26px;
+  font-weight: 800;
+  background: #1E2A55;
+  border: 3px solid #4A5C9E;
+  border-radius: 40px;
+  pointer-events: none;
+}
+#hints .ico { width: 32px; height: 32px; }
+#hint-n { width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+#hints.paid #hint-n { color: #FF8AC8; }
 #bubble svg.coin { width: 1em; height: 1em; vertical-align: -0.12em; }
 
 .riddle-row { display: flex; align-items: center; gap: 24px; max-width: 100%; }
+/* Keeps the replay button clear of the hint counter. Long riddles need the full width, and their button sits lower anyway. */
+#riddle:not(.long) .riddle-row { max-width: calc(100% - 220px); }
 
 #riddle-text { margin: 0; font-size: 40px; font-weight: 700; line-height: 1; text-align: center; }
 #riddle.long #riddle-text { font-size: 32px; }
@@ -156,6 +174,10 @@ button.pic {
   border-radius: 28px;
   /* Soft neon outline so emoji match his glowing drawings (SPEC §15). */
   filter: drop-shadow(0 0 6px #2DE2E655);
+}
+/* On the smallest iPads a full-size left picture would reach the Quit race button below a two-line riddle. */
+@media (max-width: 1060px) {
+  button.pic { width: 150px; height: 150px; font-size: 92px; }
 }
 #choices.done { pointer-events: none; }
 
