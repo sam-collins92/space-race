@@ -379,11 +379,8 @@
     check('Version in sw.js matches js/version.js (' + VERSION + ')', sw.includes(`const VERSION = '${VERSION}';`));
 
     // ---- Light rim (SPEC §15 ink outlines on the dark background) ----
-    const strengths = (svg) => {
-      const box = Object.assign(document.createElement('div'), { innerHTML: svg });
-      return [...box.querySelectorAll('svg > .rim:first-child [style]')].map((e) => +e.style.getPropertyValue('--s'));
-    };
-    const rimmed = (svg) => strengths(svg).length > 0;
+    const halo = (svg) => [...Object.assign(document.createElement('div'), { innerHTML: svg }).querySelectorAll('svg > .rim')];
+    const rimmed = (svg) => halo(svg).some((g) => g.children.length);
     const ink = { SCENES, MYSTERY_BOX, WRECK, WARNING, COIN, VAULT, COUNTER, STAR, ICONS, medal: [1, 2, 3].map(medal) };
     const bare = Object.entries(ink).flatMap(([n, a]) => (typeof a === 'string' ? [a] : Object.values(a)).filter((s) => !rimmed(s)).map(() => n));
     check('Light rim: every ink-outlined picture gets it', !bare.length, bare.join(', '));
@@ -393,8 +390,10 @@
     check('Light rim: fades out in many small steps, not one or two hard rings', COIN.split('class="rim"').length > 12);
     check('Light rim: clipped details (flag checks, planet stripes) stay visible',
       [ICONS.flag, SCENES[2]].every((svg) => svg.match(/<clipPath/g).length === 1));
-    const [coin] = strengths(COIN), vault = strengths(VAULT);
-    check('Light rim: within one picture, strong on dark shapes and softer on bright ones', coin < 0.3 && Math.max(...vault) > 0.8 && vault.includes(coin), `coin ${coin}, vault ${vault.join(' ')}`);
+    const strength = (svg) => halo(svg).map((g) => g.style.opacity).join();
+    check('Light rim: same strength for every dark outline, whatever the colour inside; none for bright lines',
+      Object.values(ink).flatMap((a) => (typeof a === 'string' ? [a] : Object.values(a))).every((svg) => strength(svg) === strength(VAULT))
+      && halo(ICONS.speaker)[0].children.length === 1); // the speaker itself, not its cyan sound waves
 
     // ---- Updates never lose his drawings: the real sw.js, run with a pretend network and storage ----
     const install = (status) => {

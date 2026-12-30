@@ -2,10 +2,10 @@
 export const COLORS = { cyan: '#2DE2E6', magenta: '#FF3EA5', amber: '#FFB000' };
 const INK = '#05081A';
 const W = 4; // the shared ink-outline thickness of code-drawn scenery
-// Every ink-outlined picture is made here, and gets its halo here: faint light copies of each shape's outline behind
-// the picture, each wider than the last, which together fade out like a glow. (Not a blur filter: Safari can't size
-// one in screen pixels inside a drawing.) Each shape's own colour sets its strength (owner feedback): strong around
-// dark shapes, barely there around bright ones. The look is in css/style.css (.rim).
+// Every ink-outlined picture is made here, and gets its halo here: faint light copies of its dark outlines behind the
+// picture, each wider than the last, which together fade out like a glow. (Not a blur filter: Safari can't size one
+// in screen pixels inside a drawing.) Only the outline counts, not the colour inside it (owner feedback): every dark
+// outline gets the same glow, and bright lines get none. The look is in css/style.css (.rim).
 const HALO = 16; // copies, each reaching half a screen pixel further and fainter, so no step is visible as a ring
 const ink = (viewBox, width, body, attrs = '') => {
   const root = `stroke="${INK}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -13,19 +13,13 @@ const ink = (viewBox, width, body, attrs = '') => {
   t.innerHTML = `<svg ${root}>${body}</svg>`;
   const svg = t.content.firstChild;
   const get = (e, name) => e.closest(`[${name}]`)?.getAttribute(name);
-  const color = (e) => [get(e, 'fill'), get(e, 'stroke')].find((c) => c?.[0] === '#' && c !== INK);
-  const shapes = [...svg.querySelectorAll('path, circle, rect, ellipse, text')];
-  const styles = shapes.map((e) => {
-    if (e.closest('clipPath, [clip-path], text') || get(e, 'fill') === 'url(#ht)' || get(e, 'stroke') !== INK || e.matches('.in')) return null; // no dark outline to lift, or marked as a detail inside a shape
-    // A line drawn in ink and again in a colour on top counts as that colour.
-    const d = e.getAttribute('d'), c = color(e) || (d && shapes.filter((o) => o.getAttribute('d') === d).map(color).find(Boolean)) || INK;
-    const brightness = [0.299, 0.587, 0.114].reduce((sum, k, i) => sum + (k * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16)) / 255, 0);
-    return `--w:${get(e, 'stroke-width')};--s:${Math.min(1, Math.max(0.2, 1.3 - 1.6 * brightness)).toFixed(2)}`;
-  });
-  shapes.forEach((e, i) => (styles[i] ? e.setAttribute('style', styles[i]) : e.remove()));
-  svg.querySelectorAll('clipPath').forEach((e) => e.remove()); // a second, empty one would hide what the real one clips
-  const rim = svg.innerHTML;
-  return `<svg viewBox="${viewBox}" aria-hidden="true" ${root} ${attrs}>${Array.from({ length: HALO }, (_, k) => `<g class="rim" style="--r:${(k + 1) / 2};--o:${(0.15 * (1 - k / HALO)).toFixed(3)}">${rim}</g>`).join('')}${body}</svg>`;
+  // Clip paths go too: a second, empty one would hide what the real one clips.
+  for (const e of svg.querySelectorAll('path, circle, rect, ellipse, text, clipPath')) {
+    if (get(e, 'stroke') !== INK || get(e, 'fill') === 'url(#ht)' || e.matches('text, clipPath, clipPath *')) e.remove();
+    else e.setAttribute('style', `--w:${get(e, 'stroke-width')}`);
+  }
+  const copies = Array.from({ length: HALO }, (_, k) => `<g class="rim" style="--r:${(k + 1) / 2};opacity:${(0.14 * (1 - k / HALO)).toFixed(3)}">${svg.innerHTML}</g>`);
+  return `<svg viewBox="${viewBox}" aria-hidden="true" ${root} ${attrs}>${copies.join('')}${body}</svg>`;
 };
 const LINE = 1.6; // rocket line width, matched to his pencil lines so all rockets look alike
 
@@ -248,8 +242,8 @@ export function itemSVG(id, color = 'cyan') {
 // Mystery box (SPEC §6): an amber crate with a big question mark.
 export const MYSTERY_BOX = ink('0 0 100 100', W, `
   <rect x="10" y="10" width="80" height="80" rx="12" fill="#FFB000"/><rect x="10" y="10" width="80" height="80" rx="12" fill="url(#ht)"/>
-  <path class="in" d="M10 30H90" fill="none"/><path class="in" d="M36 50Q36 38 50 38Q64 38 64 50Q64 58 52 62V68" fill="none" stroke-width="9"/>
-  <circle class="in" cx="52" cy="80" r="4" fill="${INK}"/>
+  <path d="M10 30H90" fill="none"/><path d="M36 50Q36 38 50 38Q64 38 64 50Q64 58 52 62V68" fill="none" stroke-width="9"/>
+  <circle cx="52" cy="80" r="4" fill="${INK}"/>
 `);
 
 // The Wreck (SPEC §7): a broken, tilted rocket hull with loose bolts.
@@ -257,7 +251,7 @@ export const WRECK = ink('0 0 200 200', W, `
   <g transform="rotate(-35 100 100)">
     <path d="M100 20C130 44 134 90 130 140L118 128L108 146L96 130L84 148L70 134C66 90 70 44 100 20Z" fill="#8A7BA8"/>
     <path d="M100 20C130 44 134 90 130 140L118 128L108 146L96 130L84 148L70 134C66 90 70 44 100 20Z" fill="url(#ht)"/>
-    <circle cx="100" cy="70" r="14" fill="#2DE2E6"/><path class="in" d="M92 64L106 78M96 84L104 92" fill="none"/>
+    <circle cx="100" cy="70" r="14" fill="#2DE2E6"/><path d="M92 64L106 78M96 84L104 92" fill="none"/>
     <path d="M70 110L46 140L66 136ZM130 112L148 132" fill="#FF3EA5"/>
   </g>
   <g fill="#FFB000"><circle cx="40" cy="60" r="6"/><circle cx="164" cy="150" r="5"/><path d="M150 40L160 52L148 56Z"/></g>
@@ -265,7 +259,7 @@ export const WRECK = ink('0 0 200 200', W, `
 
 // ⚠️ marker on a rival about to fire (SPEC §4): a shape, so colour is not the only signal.
 export const WARNING = ink('0 0 100 90', 6, `<path d="M50 6L94 84H6Z" fill="#FFB000"/>
-  <path class="in" d="M50 32V56" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="70" r="6" fill="${INK}" stroke="none"/>`);
+  <path d="M50 32V56" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="70" r="6" fill="${INK}" stroke="none"/>`);
 
 // ---- Economy (SPEC §15): Sterntaler coin, Sternenbank vault, Shop counter ----
 const starPath = (cx, cy, r) => 'M' + [...Array(10)].map((_, i) => {
@@ -295,7 +289,7 @@ export const VAULT = ink('0 0 320 240', W, `
 
 // The Shop is a space trading post: a round hub with a coin sign, solar-panel wings and blinking docking lights.
 export const COUNTER = ink('0 0 600 160', W, `
-  ${[[20, 60], [420, 60]].map(([x, y]) => ht(`<rect x="${x}" y="${y}" width="160" height="40" fill="#2DE2E6"/>`) + `<path class="in" d="M${x + 40} ${y}V${y + 40}M${x + 80} ${y}V${y + 40}M${x + 120} ${y}V${y + 40}" fill="none"/>`).join('')}
+  ${[[20, 60], [420, 60]].map(([x, y]) => ht(`<rect x="${x}" y="${y}" width="160" height="40" fill="#2DE2E6"/>`) + `<path d="M${x + 40} ${y}V${y + 40}M${x + 80} ${y}V${y + 40}M${x + 120} ${y}V${y + 40}" fill="none"/>`).join('')}
   <path d="M180 80H230M370 80H420" fill="none" stroke-width="8"/>
   ${ht(`<rect x="220" y="30" width="160" height="100" rx="50" fill="#FF3EA5"/>`)}
   <path d="M300 30V8" fill="none"/>${sparkle(300, 8, 9)}
@@ -330,19 +324,19 @@ export const ICONS = {
   star: STAR,
   // Say it out loud: a face in profile with sound coming out of its mouth.
   speak: icon(`${ht(`<path d="M44 92V74Q20 76 22 56L12 50L22 40Q20 8 52 8Q80 8 80 40Q80 64 62 72V92Z" fill="#2DE2E6"/>`)}
-    <circle class="in" cx="44" cy="32" r="5" fill="${INK}"/><path d="M86 52Q94 60 86 68M92 42Q104 60 92 78" fill="none" stroke="#FFB000" stroke-width="7"/>`),
+    <circle cx="44" cy="32" r="5" fill="${INK}"/><path d="M86 52Q94 60 86 68M92 42Q104 60 92 78" fill="none" stroke="#FFB000" stroke-width="7"/>`),
   // Turn sideways: an iPad standing up, an arrow round to lying down.
   rotate: icon(`${ht(`<rect x="12" y="8" width="40" height="62" rx="6" fill="#2A3A70"/>`)}
     ${ht(`<rect x="34" y="70" width="62" height="26" rx="5" fill="#2DE2E6"/>`)}
     <path d="M60 22A30 30 0 0 1 84 50" fill="none" stroke="#FFB000" stroke-width="8"/><path d="M74 50L96 50L85 64Z" fill="#FFB000"/>`),
-  mic: icon(`${ht(`<rect x="34" y="6" width="32" height="54" rx="16" fill="#2DE2E6"/>`)}<path class="in" d="M40 22H60M40 34H60M40 46H60" fill="none" stroke-width="4"/>
+  mic: icon(`${ht(`<rect x="34" y="6" width="32" height="54" rx="16" fill="#2DE2E6"/>`)}<path d="M40 22H60M40 34H60M40 46H60" fill="none" stroke-width="4"/>
     <path d="M22 44Q22 74 50 74Q78 74 78 44" fill="none" stroke="#FF3EA5" stroke-width="8"/><path d="M50 74V90M32 92H68" fill="none" stroke="#FFB000" stroke-width="8"/>`),
   // A finger tapping one of the picture buttons, with a little tap ripple.
   tap: icon(`${ht(`<rect x="8" y="58" width="60" height="38" rx="10" fill="#1E2A55"/>`)}<circle cx="38" cy="77" r="9" fill="#FF3EA5"/>
     <path d="M22 60Q18 50 24 44M54 60Q58 50 52 44" fill="none" stroke="#FFB000" stroke-width="5"/>
     <g transform="translate(40 66) scale(0.68) rotate(180) translate(-62 -4)">
       <path d="M50 58Q44 46 54 42L54 12Q54 4 62 4Q70 4 70 12V34Q78 30 84 36Q92 34 94 44V66Q94 88 74 92H64Q54 90 50 78Z" fill="#F4F6FF"/>
-      <path class="in" d="M70 34V46M84 36V48" fill="none"/></g>`),
+      <path d="M70 34V46M84 36V48" fill="none"/></g>`),
   // A chequered finish flag on a pole; the squares are clipped to the waving cloth.
   flag: icon(`<clipPath id="flag-cloth"><path d="M16 10Q40 2 56 12Q72 22 92 12V58Q72 68 56 58Q40 48 16 56Z"/></clipPath>
     <path d="M16 96V8" fill="none" stroke="#FFB000" stroke-width="8"/>
@@ -354,19 +348,19 @@ export const ICONS = {
     <path d="M80 50A30 30 0 0 1 28 70" fill="none" stroke="#FF3EA5" stroke-width="10"/><path d="M38 82L12 72L30 52Z" fill="#FF3EA5"/>`),
   dock: icon(`${ht(`<path d="M8 92V50A42 42 0 0 1 92 50V92H76V52A26 26 0 0 0 24 52V92Z" fill="#FF3EA5"/>`)}
     <path d="M50 34C60 44 60 60 58 74H42C40 60 40 44 50 34Z" fill="#2DE2E6"/><path d="M44 74L50 88L56 74Z" fill="#FFB000"/>
-    <path class="in" d="M4 92H96" fill="none"/>`),
+    <path d="M4 92H96" fill="none"/>`),
   // The Wreck's choice (owner request: drawn, not emoji). Fly past: an arrow swooping over a wreck chunk.
-  flyPast: icon(`${ht(`<path d="M24 92L32 66L56 62L68 84L50 96Z" fill="#8A9BD0"/>`)}<path class="in" d="M40 70L48 78" fill="none"/>
+  flyPast: icon(`${ht(`<path d="M24 92L32 66L56 62L68 84L50 96Z" fill="#8A9BD0"/>`)}<path d="M40 70L48 78" fill="none"/>
     <path d="M8 62Q22 14 72 26" fill="none" stroke-width="17"/><path d="M8 62Q22 14 72 26" fill="none" stroke="#2DE2E6" stroke-width="9"/>
     <path d="M66 10L96 32L62 44Z" fill="#2DE2E6"/>`),
   // Salvage: an open-ended wrench.
   salvage: icon(`<g transform="rotate(45 50 50)">${ht(`<rect x="41" y="40" width="18" height="58" rx="9" fill="#FFB000"/>`)}
-    ${ht(`<circle cx="50" cy="28" r="25" fill="#FFB000"/>`)}<path class="in" d="M40 2V26H60V2" fill="#1E2A55"/></g>`),
+    ${ht(`<circle cx="50" cy="28" r="25" fill="#FFB000"/>`)}<path d="M40 2V26H60V2" fill="#1E2A55"/></g>`),
   // Change PIN: a key.
-  key: icon(`${ht(`<path d="M46 42H94V58H86V72H74V58H46Z" fill="#FFB000"/>`)}${ht(`<circle cx="28" cy="50" r="24" fill="#FFB000"/>`)}<circle class="in" cx="24" cy="50" r="8" fill="#1E2A55"/>`),
+  key: icon(`${ht(`<path d="M46 42H94V58H86V72H74V58H46Z" fill="#FFB000"/>`)}${ht(`<circle cx="28" cy="50" r="24" fill="#FFB000"/>`)}<circle cx="24" cy="50" r="8" fill="#1E2A55"/>`),
   // Parent area (SPEC §18): a gear, a cross for Cancel, and the PIN keypad's delete key.
   gear: icon(`${[0, 45, 90, 135].map((a) => `<rect x="41" y="4" width="18" height="92" rx="4" fill="#8A9BD0" transform="rotate(${a} 50 50)"/>`).join('')}
-    ${ht(`<circle cx="50" cy="50" r="32" fill="#8A9BD0"/>`)}<circle class="in" cx="50" cy="50" r="13" fill="#0B1433"/>`),
+    ${ht(`<circle cx="50" cy="50" r="32" fill="#8A9BD0"/>`)}<circle cx="50" cy="50" r="13" fill="#0B1433"/>`),
   cross: icon(`<path d="M22 22L78 78M78 22L22 78" fill="none" stroke-width="24"/><path d="M22 22L78 78M78 22L22 78" fill="none" stroke="#FF3EA5" stroke-width="12"/>`),
   del: icon(`${ht(`<path d="M6 50L32 18H94V82H32Z" fill="#2A3A70"/>`)}<path d="M50 36L76 64M76 36L50 64" fill="none" stroke="#FF3EA5" stroke-width="9"/>`),
 };
