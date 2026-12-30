@@ -15,6 +15,18 @@ export const INTEREST = 0.1; // of the balance, paid when the day's first race f
 export const INTEREST_CAP = 50; // most interest in one day
 export const PRICES = { 'double-boosters': 150, 'rapid-missile-shooter': 300, 'takeaway-satellite': 500 };
 
+export const FREE_HINTS = 3; // per race (SPEC §11)
+export const HINT_PRICE = 1; // Sterntaler per hint after that
+
+// Call when a hint is shown; returns what it cost. Never refused: with an empty bank it's free.
+export function payHint(state, word) {
+  if (state.hintsUsed.includes(word)) return 0;
+  const cost = state.hintsUsed.length < FREE_HINTS ? 0 : Math.min(HINT_PRICE, state.balance);
+  state.hintsUsed.push(word);
+  state.balance -= cost;
+  return cost;
+}
+
 export const interestOn = (balance) => Math.min(INTEREST_CAP, Math.floor(balance * INTEREST));
 
 // SPEC §8, at the end of a race. Interest is on the savings he raced in with (so not on the first day),

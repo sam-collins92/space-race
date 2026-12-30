@@ -4,6 +4,9 @@ export async function loadJSON(path) {
   return res.json();
 }
 
+// SPEC §14: in number order; new words are introduced pack by pack. sw.js must list the same files.
+export const PACK_FILES = ['content/de/pack1.json', 'content/de/pack2.json'];
+
 // Returns one result per SPEC §20 content check, so tests.html can list them.
 export function checkContent(pack) {
   const words = pack.words || [];

@@ -1,8 +1,11 @@
 // SPEC §17. The store is a parameter so tests/tests.html can use a fake one and never touch the real save.
 export const SAVE_KEY = 'spacerace.save';
 
+export const STARTER_SHIPS = ['rocket-1', 'rocket-7', 'rocket-8']; // SPEC §21
+
+// ships, modules, tracks, lastTrack and wins are saved from version 2 on, but only used from Stages 9–11.
 export const freshSave = () => ({
-  version: 1,
+  version: 2,
   pin: null,
   settings: { racesPerDay: 3, speechRate: 0.8 },
   rocket: null,
@@ -12,8 +15,20 @@ export const freshSave = () => ({
   unlocks: [],
   orbit: [],
   racesToday: { date: null, count: 0 },
-  racesPlayed: 0,
+  racesPlayed: 0, // finished races
+  wins: 0,
+  hintsUsed: [], // words whose English he has seen in the current race
+  ships: [...STARTER_SHIPS],
+  modules: {}, // id → { ship, slot, energy }
+  tracks: ['sternenstrasse'],
+  lastTrack: 'sternenstrasse',
   words: {},
+});
+
+// Everything he has is kept; only what version 1 didn't have yet is added (SPEC §17). Version 1 never counted wins.
+export const upgradeV1 = (s) => ({
+  ...freshSave(), ...s, version: 2,
+  rocket: s.rocket == null || STARTER_SHIPS.includes(s.rocket) ? s.rocket : STARTER_SHIPS[0],
 });
 
 export function loadSave(store = localStorage) {
@@ -27,7 +42,13 @@ export function loadSave(store = localStorage) {
   try {
     const s = JSON.parse(raw);
     // Spreading over freshSave() lets a future version add fields without losing old progress.
-    if (s && s.version === 1 && s.words && typeof s.words === 'object') return { ...freshSave(), ...s };
+    if (s && s.words && typeof s.words === 'object') {
+      if (s.version === 2) return { ...freshSave(), ...s };
+      if (s.version === 1) {
+        try { store.setItem(SAVE_KEY + '.v1', raw); } catch {}
+        return upgradeV1(s);
+      }
+    }
   } catch {}
   // Unreadable: keep a copy before starting fresh, so nothing is silently destroyed.
   try { store.setItem(SAVE_KEY + '.broken', raw); } catch {}

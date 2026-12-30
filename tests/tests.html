@@ -15,26 +15,48 @@
   <p id="summary">Running…</p>
   <ul id="list"></ul>
   <script type="module">
-    import { loadJSON, checkContent } from '../js/content.js';
+    import { loadJSON, checkContent, PACK_FILES } from '../js/content.js';
     import { pickVoice } from '../js/voice.js';
     import { VERSION } from '../js/version.js';
-    import { answer, riddleFor, composeRace, pickChoices, speakingSlots, addDays, progressReport, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
-    import { loadSave, writeSave, freshSave, SAVE_KEY, resetProgress, hashPin } from '../js/save.js';
+    import { answer, riddleFor, composeRace, pickChoices, speakingSlots, addDays, progressReport, hintFor, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
+    import { loadSave, writeSave, freshSave, SAVE_KEY, resetProgress, hashPin, STARTER_SHIPS } from '../js/save.js';
     import { interior, CONSTELLATIONS, SCENES, MYSTERY_BOX, WRECK, WARNING, COIN, VAULT, COUNTER, STAR, ICONS, medal, CODE_ROCKETS, rocketSVG, ITEM_IDS, itemSVG } from '../js/art.js';
     import { rivalP, place, canRace, countRace, myRocket, pickRivals, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
       BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
-      payRace, buy, interestOn, PRICES, RACE_PAY, INTEREST_CAP } from '../js/race.js';
+      payRace, buy, interestOn, PRICES, RACE_PAY, INTEREST_CAP, payHint, FREE_HINTS, HINT_PRICE } from '../js/race.js';
 
     const results = [];
     const check = (name, ok, detail = '') => results.push({ name, ok, detail });
 
-    let pack;
+    // pack: all packs' words together, as the game uses them.
+    let packs, pack;
     try {
-      pack = await loadJSON('../content/de/pack1.json');
+      packs = await Promise.all(PACK_FILES.map((f) => loadJSON('../' + f)));
+      pack = { words: packs.flatMap((p) => p.words) };
+      check('Packs: Pack 1 (51 words) then Pack 2 (88 words), in number order',
+        packs.map((p) => p.pack + ':' + p.words.length).join() === '1:51,2:88');
       for (const r of checkContent(pack)) check(r.name, r.fails.length === 0, r.fails.join(', '));
     } catch (e) {
       check('Content file loads', false, e.message);
     }
+
+    // ---- Hints (SPEC §11) ----
+    if (packs) {
+      const word = (id) => pack.words.find((w) => w.id === id), met = { box: 1 };
+      const sun = pack.words.find((w) => w.word === 'Sonne'), eins = word('de-eins');
+      check('Hints: a taught word he hasn\'t met shows its hint; once met it is only spoken',
+        hintFor('Sonne', eins, packs, {}) === 'sun' && hintFor('Sonne', eins, packs, { [sun.id]: met }) === undefined);
+      check('Hints: found whatever the capitals, and in every pack\'s list',
+        packs.every((p) => Object.entries(p.hints).every(([k]) => !!hintFor(k.toUpperCase().replace('SS', 'ß'), eins, packs, {}) || k.includes('ss'))));
+      check('Hints: the riddle\'s own pack is asked first', hintFor('Seiten', packs[0].words[0], packs, {}) === packs[0].hints.seiten
+        && hintFor('Seiten', packs[1].words[0], packs, {}) === packs[1].hints.seiten && packs[0].hints.seiten !== packs[1].hints.seiten);
+      check('Answer: "eins" has its own spoken answers for noses and suns', eins.riddles.map((r) => r.say).join() === ',Eine Nase!,Eine Sonne!');
+    }
+    const tapHints = (balance, ...taps) => { const s = { ...freshSave(), balance }; return { costs: taps.map((w) => payHint(s, w)).join(), left: s.balance }; };
+    check('Hints: 3 free per race, then 1 Sterntaler each', FREE_HINTS === 3 && HINT_PRICE === 1
+      && tapHints(10, 'a', 'b', 'c', 'd', 'e').costs === '0,0,0,1,1' && tapHints(10, 'a', 'b', 'c', 'd', 'e').left === 8);
+    check('Hints: tapping the same word again in a race is free', tapHints(10, 'a', 'a', 'b', 'c', 'd', 'd', 'a').costs === '0,0,0,0,1,0,0');
+    check('Hints: never refused and never below 0 with an empty bank', tapHints(1, 'a', 'b', 'c', 'd', 'e').costs === '0,0,0,1,0' && tapHints(1, 'a', 'b', 'c', 'd', 'e').left === 0);
 
     // ---- Boxes (SPEC §9) ----
     const T = '2026-12-31';
@@ -65,7 +87,7 @@
       for (let run = 0; run < 20; run++) {
         const prog = {};
         let day = '2027-01-01';
-        for (let race = 0; race < 40; race++) {
+        for (let race = 0; race < 100; race++) {
           const ids = composeRace(words, prog, day);
           const newIds = [...new Set(ids.filter((id) => !prog[id]))];
           const box1 = Object.values(prog).filter((p) => p.box === 1 && !p.mastered).length;
@@ -81,6 +103,10 @@
           if (race % 2) day = addDays(day, 1);
         }
       }
+      const done1 = {};
+      packs[0].words.forEach((w) => { done1[w.id] = at(3); });
+      check('Race: Pack 2 starts after Pack 1, in file order', composeRace(words, done1, T).filter((id) => !done1[id]).slice(0, 3).join()
+        === packs[1].words.slice(0, 3).map((w) => w.id).join());
       check('Race: always 12 riddles, each new word exactly twice, at least 3 apart, brake respected', !problems.length, problems.slice(0, 3).join('; '));
       check('Race: early races hold at most 6 new words (first race: 6)', maxNew <= MAX_NEW && firstRaceNew === MAX_NEW, 'max ' + maxNew + ', first ' + firstRaceNew);
 
@@ -304,6 +330,12 @@
         CONSTELLATIONS[t]?.pts.length === pack.words.filter((w) => w.theme === t).length), themes.join(', '));
       check('Sternbild: picture lines join existing stars, all inside the sky', Object.values(CONSTELLATIONS).every(({ pts, lines }) =>
         lines.every(([a, b]) => pts[a] && pts[b]) && pts.every(([x, y]) => x >= 0 && x <= 200 && y >= 0 && y <= 100)));
+      // Closer than 9 units, two stars would touch. Page 1 is left as the owner approved it.
+      const crowded = packs.slice(1).flatMap((p) => {
+        const all = [...new Set(p.words.map((w) => w.theme))].flatMap((t) => (CONSTELLATIONS[t]?.pts || []).map((xy, i) => ({ xy, name: t + ' ' + i })));
+        return all.flatMap((a, i) => all.slice(i + 1).filter((b) => Math.hypot(a.xy[0] - b.xy[0], a.xy[1] - b.xy[1]) < 9).map((b) => a.name + ' / ' + b.name));
+      });
+      check('Sternbild: no two stars on page 2 sit on top of each other', !crowded.length, crowded.join('; '));
     }
 
     // ---- Economy (SPEC §8) ----
@@ -341,7 +373,7 @@
     // ---- Saving (SPEC §17), on a fake store so the real save is never touched ----
     const fakeStore = (init = {}) => ({ data: { ...init }, getItem(k) { return k in this.data ? this.data[k] : null; }, setItem(k, v) { this.data[k] = String(v); } });
     let st = fakeStore();
-    check('Save: missing save starts fresh (version 1)', JSON.stringify(loadSave(st)) === JSON.stringify(freshSave()) && freshSave().version === 1);
+    check('Save: missing save starts fresh (version 2)', JSON.stringify(loadSave(st)) === JSON.stringify(freshSave()) && freshSave().version === 2);
     const s1 = freshSave();
     s1.words['de-rot'] = answer(undefined, true, T);
     writeSave(s1, st);
@@ -350,7 +382,24 @@
     const s2 = loadSave(st);
     check('Save: unreadable save starts fresh and keeps a .broken copy', Object.keys(s2.words).length === 0 && st.data[SAVE_KEY + '.broken'] === '{not json');
     const throwing = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('full'); } };
-    check('Save: storage errors never crash', loadSave(throwing).version === 1 && writeSave(s1, throwing) === false);
+    check('Save: storage errors never crash', loadSave(throwing).version === 2 && writeSave(s1, throwing) === false);
+
+    // A real version 1 save, with something in every field.
+    const v1 = { version: 1, pin: 'abc', settings: { racesPerDay: 5, speechRate: 1 }, rocket: 'rocket-4', briefingSeen: true, balance: 432,
+      lastInterest: { date: T, amount: 12 }, unlocks: ['double-boosters'], orbit: ['asteroid', 'rocket-booster'], racesToday: { date: T, count: 2 },
+      racesPlayed: 17, words: { 'de-rot': at(5, true), 'de-blau': { ...at(3), timesWrong: 4, lastWrong: T } } };
+    st = fakeStore({ [SAVE_KEY]: JSON.stringify(v1) });
+    const up = loadSave(st);
+    check('Upgrade: a version 1 save becomes version 2 with nothing lost', up.version === 2
+      && Object.keys(v1).filter((k) => !['version', 'rocket'].includes(k)).every((k) => JSON.stringify(up[k]) === JSON.stringify(v1[k])));
+    check('Upgrade: the version 1 save is kept as a copy', st.data[SAVE_KEY + '.v1'] === JSON.stringify(v1));
+    check('Upgrade: 3 Starter ships; a ship he doesn\'t own becomes rocket-1, a Starter or no pick stays', up.ships.join() === STARTER_SHIPS.join()
+      && up.ships.join() === 'rocket-1,rocket-7,rocket-8' && up.rocket === 'rocket-1'
+      && ['rocket-1', null].every((rocket) => loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify({ ...v1, rocket }) })).rocket === rocket));
+    check('Upgrade: races finished carries on, wins start at 0', up.racesPlayed === 17 && up.wins === 0);
+    writeSave({ ...up, balance: 500, rocket: 'rocket-4' }, st);
+    check('Upgrade: happens only once; the next launch loads the version 2 save as it is', loadSave(st).balance === 500 && loadSave(st).rocket === 'rocket-4'
+      && st.data[SAVE_KEY + '.v1'] === JSON.stringify(v1));
 
     const ui = await loadJSON('../content/ui-en.json').catch(() => null);
     // ---- Parent area (SPEC §17–18) ----
@@ -361,7 +410,7 @@
         lastInterest: { date: T, amount: 5 }, unlocks: ['double-boosters'], orbit: ['asteroid'], racesPlayed: 7, words: { 'de-rot': at(5, true) } };
       const r = resetProgress(s);
       return r.pin === h1 && r.settings.racesPerDay === 1 && r.settings.speechRate === 1 && r.balance === 0 && !r.unlocks.length
-        && !r.orbit.length && !Object.keys(r.words).length && r.lastInterest === null && r.racesPlayed === 0 && r.version === 1;
+        && !r.orbit.length && !Object.keys(r.words).length && r.lastInterest === null && r.racesPlayed === 0 && r.version === 2;
     })());
     check('Settings: races per day 1 blocks the 2nd race', !canRace(countRace({ date: null, count: 0 }, T), 1, T));
     check('Save: an older save without races played still loads', loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify({ version: 1, words: {} }) })).racesPlayed === 0);
@@ -377,6 +426,7 @@
 
     const sw = await fetch('../sw.js').then((r) => r.text());
     check('Version in sw.js matches js/version.js (' + VERSION + ')', sw.includes(`const VERSION = '${VERSION}';`));
+    check('Offline: every word pack is stored on the iPad', PACK_FILES.every((f) => sw.includes(`'${f}'`)));
 
     // ---- Light rim (SPEC §15 ink outlines on the dark background) ----
     const halo = (svg) => [...Object.assign(document.createElement('div'), { innerHTML: svg }).querySelectorAll('svg > .rim')];

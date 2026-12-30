@@ -52,7 +52,7 @@
         <h2 data-ui="speechSpeed"></h2>
         <div id="set-speech" class="seg"></div>
         <h2 data-ui="wordPacks"></h2>
-        <p id="packs"></p>
+        <div id="packs"></div>
         <h2 data-ui="reset"></h2>
         <p data-ui="resetNote"></p>
         <button id="reset-btn" class="big alt"><span class="ico" data-icon="again"></span> <span data-ui="reset"></span></button>
@@ -99,6 +99,7 @@
       <div class="riddle-row">
         <p id="riddle-text" lang="de"></p>
         <button id="replay" class="round"><span class="ico" data-icon="speaker"></span></button>
+        <div id="hints" role="img"></div>
       </div>
       <div id="choices"></div>
       <button id="quit" class="big alt"><span class="ico" data-icon="home"></span> <span data-ui="quit"></span></button>
@@ -129,10 +130,14 @@
   </section>
   <section id="sternbild" class="screen" hidden>
     <p id="test-note" class="note" data-ui="testNote" hidden></p>
-    <p id="star-count" class="sub"></p>
+    <p class="sub"><span id="star-count"></span> <span id="star-dots" class="page-dots" aria-hidden="true"></span></p>
     <div id="sky"></div>
     <p id="star-word" class="star-word" lang="de"></p>
-    <button class="big alt home"><span class="ico" data-icon="home"></span> <span data-ui="hangar"></span></button>
+    <div class="row">
+      <button id="star-prev" class="round"><span class="ico" data-icon="prev"></span></button>
+      <button class="big alt home"><span class="ico" data-icon="home"></span> <span data-ui="hangar"></span></button>
+      <button id="star-next" class="round"><span class="ico" data-icon="nextPage"></span></button>
+    </div>
   </section>
   <section id="funk" class="overlay" hidden>
     <div class="funk-card">
