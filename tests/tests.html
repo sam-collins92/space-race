@@ -21,9 +21,9 @@
     import { answer, riddleFor, composeRace, pickChoices, speakingSlots, addDays, progressReport, hintFor, RACE_LEN, NEW_GAP, MAX_NEW } from '../js/engine.js';
     import { loadSave, writeSave, freshSave, SAVE_KEY, resetProgress, hashPin, STARTER_SHIPS } from '../js/save.js';
     import { interior, CONSTELLATIONS, SCENES, MYSTERY_BOX, WRECK, WARNING, COIN, VAULT, COUNTER, STAR, ICONS, medal, CODE_ROCKETS, rocketSVG, ITEM_IDS, itemSVG } from '../js/art.js';
-    import { rivalP, place, canRace, countRace, myRocket, pickRivals, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
+    import { rivalP, place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
       BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
-      payRace, buy, interestOn, PRICES, RACE_PAY, INTEREST_CAP, payHint, FREE_HINTS, HINT_PRICE } from '../js/race.js';
+      payRace, buy, interestOn, PRICES, INTEREST_CAP, payHint, FREE_HINTS, HINT_PRICE } from '../js/race.js';
 
     const results = [];
     const check = (name, ok, detail = '') => results.push({ name, ok, detail });
@@ -165,9 +165,21 @@
     }
 
     // ---- Race (SPEC §4) ----
-    check('Catch-up: p = 0.7 when within 1 step', rivalP(5, 5) === 0.7 && rivalP(6, 5) === 0.7 && rivalP(4, 5) === 0.7);
-    check('Catch-up: p = 0.5 when the rival is 2+ steps ahead', rivalP(7, 5) === 0.5 && rivalP(12, 0) === 0.5);
-    check('Catch-up: p = 0.85 when the rival is 2+ steps behind', rivalP(3, 5) === 0.85 && rivalP(0, 9) === 0.85);
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    for (const [tier, base, ahead, behind] of [['starter', 0.7, 0.5, 0.85], ['advanced', 0.75, 0.55, 0.9], ['elite', 0.8, 0.6, 0.95]]) {
+      const p = (rival, me) => rivalP(rival, me, TIERS[tier].rivalP);
+      check(`Rival strength, ${tier} ship: p = ${base}; ${ahead} when 2+ steps ahead; ${behind} when 2+ steps behind`,
+        [p(5, 5), p(6, 5), p(4, 5)].every((x) => near(x, base)) && [p(7, 5), p(12, 0)].every((x) => near(x, ahead)) && [p(3, 5), p(0, 9)].every((x) => near(x, behind)));
+    }
+    check('Rival strength: a race really uses the tier of his ship', Object.values(TIERS).every(({ rivalP: base }) => {
+      let moves = 0;
+      for (let i = 0; i < 20000; i++) {
+        const race = { racers: [{ dist: 5 }, { dist: 5 }, { dist: 5 }], n: 0, lastHit: 0, rivalP: base };
+        afterRiddle(race, false);
+        moves += race.racers[1].dist - 5;
+      }
+      return Math.abs(moves / 20000 - base) < 0.02;
+    }));
     check('Place: ranked by distance, ties go to the player',
       place(8, [5, 6]) === 1 && place(6, [6, 6]) === 1 && place(6, [7, 6]) === 2 && place(2, [7, 3]) === 3);
     const D = '2027-01-05';
@@ -181,8 +193,9 @@
 
     // ---- Rockets (SPEC §15) ----
     const DR = ['rocket-1', 'rocket-2', 'rocket-3'], CR = ['code-1', 'code-2', 'code-3'];
-    check('Rocket: default is rocket-1, or code-drawn when no drawings', myRocket(null, DR, CR) === 'rocket-1' && myRocket(null, [], CR) === 'code-1');
-    check('Rocket: his pick is kept, a missing drawing falls back', myRocket('rocket-3', DR, CR) === 'rocket-3' && myRocket('rocket-6', DR, CR) === 'rocket-1');
+    check('Rocket: default is rocket-1; his pick is kept while he owns it', myShip(freshSave()) === 'rocket-1'
+      && myShip({ ...freshSave(), rocket: 'rocket-8' }) === 'rocket-8' && myShip({ ...freshSave(), rocket: 'rocket-4' }) === 'rocket-1');
+    check('Rocket: a ship without its drawing is shown code-drawn', shipLook('rocket-3', DR, CR) === 'rocket-3' && Object.keys(SHIPS).every((id) => CR.includes(shipLook(id, [], CR))));
     check('Rocket: rivals are 2 other, different rockets, drawings first', (() => {
       for (let i = 0; i < 200; i++) {
         const r = pickRivals('rocket-2', DR, CR);
@@ -195,9 +208,49 @@
       return one.join() === 'rocket-2,code-1' && none.join() === 'code-1,code-3';
     })());
 
+    // ---- Ships (SPEC §21) ----
+    const pilot = (more) => ({ ...freshSave(), rocket: 'rocket-1', ...more });
+    const masteredWords = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['w' + i, at(5, true)]));
+    check('Ships: 9 ships, 3 per tier, with 1 / 2 / 3 upgrade slots', Object.keys(SHIPS).length === 9
+      && Object.keys(TIERS).every((t) => Object.values(SHIPS).filter((s) => s.tier === t).length === 3) && Object.values(TIERS).map((t) => t.slots).join() === '1,2,3');
+    check('Ships: buying costs the price, once, and never more than he has', (() => {
+      const s = pilot({ balance: 900 }), poor = pilot({ balance: 399 });
+      return buyShip(s, 'rocket-2') && s.balance === 500 && s.ships.includes('rocket-2') && !buyShip(s, 'rocket-2') && s.balance === 500
+        && !buyShip(poor, 'rocket-2') && poor.balance === 399 && poor.ships.length === 3;
+    })());
+    check('Ships: Starter and earned ships can\'t be bought or sold', (() => {
+      const s = pilot({ balance: 9999, ships: Object.keys(SHIPS), rocket: 'rocket-2' }), none = pilot({ balance: 9999 });
+      const free = Object.keys(SHIPS).filter((id) => !SHIPS[id].price);
+      return free.length === 6 && free.every((id) => !canSell(s, id) && !sellShip(s, id) && !buyShip(none, id)) && s.balance === 9999 && s.ships.length === 9 && none.ships.length === 3;
+    })());
+    check('Ships: the ship he\'s flying can\'t be sold, nor one he doesn\'t own', (() => {
+      const s = pilot({ ships: [...STARTER_SHIPS, 'rocket-2'], rocket: 'rocket-2' });
+      return !sellShip(s, 'rocket-2') && !sellShip(s, 'rocket-3') && s.balance === 0 && s.ships.includes('rocket-2');
+    })());
+    check('Ships: selling returns 50%, puts its modules back in his store, and it can be bought again at full price', (() => {
+      const s = pilot({ balance: 400, modules: { shield: { ship: 'rocket-2', slot: 0, energy: 3 }, turbo: { ship: 'rocket-1', slot: 0, energy: 5 } } });
+      return buyShip(s, 'rocket-2') && sellShip(s, 'rocket-2') && s.balance === 200 && !s.ships.includes('rocket-2')
+        && s.modules.shield.ship === null && s.modules.shield.slot === null && s.modules.shield.energy === 3 && s.modules.turbo.ship === 'rocket-1'
+        && !buyShip(s, 'rocket-2') && sellPrice('rocket-9') === 600;
+    })());
+    check('Ships: earned at 10 wins, 50 and 100 mastered words, not before, and only once', (() => {
+      const got = (more) => earnShips(pilot(more)).join();
+      const s = pilot({ wins: 10, words: masteredWords(100) });
+      return got({ wins: 9, words: masteredWords(49) }) === '' && got({ wins: 10 }) === 'rocket-4' && got({ words: masteredWords(50) }) === 'rocket-5'
+        && got({ words: masteredWords(99) }) === 'rocket-5' && earnShips(s).join() === 'rocket-4,rocket-5,rocket-6' && !earnShips(s).length && s.ships.length === 6;
+    })());
+    check('Ships: an earned ship stays his even if a word drops back', (() => {
+      const s = pilot({ words: masteredWords(50) });
+      earnShips(s);
+      s.words.w0.mastered = false;
+      return !earnShips(s).length && s.ships.includes('rocket-5');
+    })());
+    check('Ships: the goal shows his progress and stops at the target', JSON.stringify([shipGoal(pilot({ wins: 4 }), 'rocket-4'), shipGoal(pilot({ wins: 12 }), 'rocket-4')])
+      === '[{"need":10,"have":4},{"need":10,"have":10}]' && shipGoal(pilot(), 'rocket-1') === undefined);
+
     // ---- Items (SPEC §5) ----
     const R = (dist, more = {}) => ({ dist, skip: 0, ...more });
-    const newRace = (d0 = 0, d1 = 0, d2 = 0) => ({ racers: [R(d0), R(d1), R(d2)], n: 0, lastHit: -Infinity });
+    const newRace = (d0 = 0, d1 = 0, d2 = 0) => ({ racers: [R(d0), R(d1), R(d2)], n: 0, lastHit: -Infinity, rivalP: TIERS.starter.rivalP });
     check('Items: boosters make the next 1 / 3 / 2 correct answers move +2, then +1', Object.entries(BOOSTS).every(([id, n]) => {
       const race = newRace(), [me, ...riv] = race.racers;
       useItem(id, me, riv);
@@ -340,21 +393,25 @@
 
     // ---- Economy (SPEC §8) ----
     const wallet = (balance, lastInterest = null) => ({ ...freshSave(), balance, lastInterest });
-    check('Economy: race pays 30 / 20 / 10', [1, 2, 3].every((p) => payRace(wallet(0), p, T).earned === RACE_PAY[p - 1]) && RACE_PAY.join() === '30,20,10');
+    const paid = (correct, p) => { const s = wallet(0), r = payRace(s, p, correct, T); return s.balance === r.earned ? r.earned : 'balance ' + s.balance; };
+    check('Economy: 0 correct gives 0, whatever the place', [1, 2, 3].every((p) => paid(0, p) === 0));
+    check('Economy: 12 correct in 1st gives 34', paid(12, 1) === 34);
+    check('Economy: 8 correct in 2nd gives 21', paid(8, 2) === 21);
+    check('Economy: 3rd place has no bonus (8 correct gives 16)', paid(8, 3) === 16);
     check('Economy: interest is 10% rounded down', interestOn(99) === 9 && interestOn(9) === 0 && interestOn(250) === 25);
     check('Economy: interest is capped at ' + INTEREST_CAP + ' a day', interestOn(500) === 50 && interestOn(100000) === 50);
     check('Economy: first race of the day pays interest on the savings he raced in with', (() => {
-      const s = wallet(200, { date: '2026-12-30', amount: 0 }); const r = payRace(s, 1, T);
-      return r.interest === 20 && s.balance === 250 && s.lastInterest.date === T && s.lastInterest.amount === 20;
+      const s = wallet(200, { date: '2026-12-30', amount: 0 }); const r = payRace(s, 1, 10, T);
+      return r.interest === 20 && s.balance === 200 + 20 + 30 && s.lastInterest.date === T && s.lastInterest.amount === 20;
     })());
     check('Economy: interest only once per day', (() => {
-      const s = wallet(200); payRace(s, 1, T); const r = payRace(s, 3, T);
+      const s = wallet(200); payRace(s, 1, 10, T); const r = payRace(s, 3, 5, T);
       return r.interest === 0 && s.balance === 200 + 20 + 30 + 10 && s.lastInterest.amount === 20;
     })());
     check('Economy: days without a race pay nothing (no catching up)', (() => {
-      const s = wallet(200, { date: '2026-12-20', amount: 0 }); return payRace(s, 3, T).interest === 20;
+      const s = wallet(200, { date: '2026-12-20', amount: 0 }); return payRace(s, 3, 5, T).interest === 20;
     })());
-    check('Economy: first day ever, empty bank: no interest', payRace(wallet(0), 1, T).interest === 0);
+    check('Economy: first day ever, empty bank: no interest', payRace(wallet(0), 1, 12, T).interest === 0);
     check('Economy: buying lowers the balance and unlocks', (() => {
       const s = wallet(160); return buy(s, 'double-boosters') && s.balance === 10 && s.unlocks.includes('double-boosters');
     })());
@@ -405,12 +462,12 @@
     // ---- Parent area (SPEC §17–18) ----
     const h1 = await hashPin('1234');
     check('PIN: stored as a hash, never as the digits', /^[0-9a-f]{64}$/.test(h1) && !h1.includes('1234') && h1 === await hashPin('1234') && h1 !== await hashPin('1235'));
-    check('Reset: erases Sterntaler, unlocks, items, words and stars; keeps PIN and settings', (() => {
-      const s = { ...freshSave(), pin: h1, settings: { racesPerDay: 1, speechRate: 1 }, rocket: 'rocket-2', briefingSeen: true, balance: 99,
+    check('Reset: erases Sterntaler, unlocks, items, words and stars; ships back to the 3 Starters; keeps PIN and settings', (() => {
+      const s = { ...freshSave(), pin: h1, settings: { racesPerDay: 1, speechRate: 1 }, rocket: 'rocket-2', ships: [...STARTER_SHIPS, 'rocket-2'], wins: 6, briefingSeen: true, balance: 99,
         lastInterest: { date: T, amount: 5 }, unlocks: ['double-boosters'], orbit: ['asteroid'], racesPlayed: 7, words: { 'de-rot': at(5, true) } };
       const r = resetProgress(s);
       return r.pin === h1 && r.settings.racesPerDay === 1 && r.settings.speechRate === 1 && r.balance === 0 && !r.unlocks.length
-        && !r.orbit.length && !Object.keys(r.words).length && r.lastInterest === null && r.racesPlayed === 0 && r.version === 2;
+        && !r.orbit.length && !Object.keys(r.words).length && r.lastInterest === null && r.wins === 0 && r.ships.join() === STARTER_SHIPS.join() && r.rocket === 'rocket-1' && r.racesPlayed === 0 && r.version === 2;
     })());
     check('Settings: races per day 1 blocks the 2nd race', !canRace(countRace({ date: null, count: 0 }, T), 1, T));
     check('Save: an older save without races played still loads', loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify({ version: 1, words: {} }) })).racesPlayed === 0);
@@ -446,16 +503,19 @@
       && halo(ICONS.speaker)[0].children.length === 1); // the speaker itself, not its cyan sound waves
 
     // ---- Updates never lose his drawings: the real sw.js, run with a pretend network and storage ----
+    let stored = [];
     const install = (status) => {
       let done;
-      const on = {}, store = { addAll: async () => {}, put: async () => {} };
+      const on = {}, store = { addAll: async () => {}, put: async (file) => { stored.push(file); } };
       const self = { addEventListener: (type, fn) => { on[type] = fn; }, skipWaiting: async () => {} };
       new Function('self', 'caches', 'fetch', sw)(self, { open: async () => store }, async (r) => ({ ok: !r.url.includes('rocket-3'), status: r.url.includes('rocket-3') ? status : 200 }));
       on.install({ waitUntil: (p) => { done = p; } });
       return done.then(() => true, () => false);
     };
     check('Update: a drawing that fails to download stops the update, so the old version stays', !(await install(503)));
+    stored = [];
     check('Update: a drawing that was never uploaded does not stop it', await install(404));
+    check('Offline: every other ship drawing is stored on the iPad', Object.keys(SHIPS).every((id) => id === 'rocket-3' || stored.includes(`art/rockets/${id}.png`)));
 
     // Fake check data proves the checker itself catches problems.
     const broken = { words: [

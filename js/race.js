@@ -1,19 +1,40 @@
 // SPEC §4 race rules and §15 rocket rules. Pure functions, so tests/tests.html can check them.
 import { shuffle } from './engine.js';
 
-// Catch-up rule (SPEC §4): starting values, to be tuned after testing.
-export const RIVAL_P = 0.7;
-export const RIVAL_P_AHEAD = 0.5; // rival 2+ steps ahead of him
-export const RIVAL_P_BEHIND = 0.85; // rival 2+ steps behind him
+// Catch-up rule (SPEC §4, §21): added to the rivals' base chance (TIERS below). Starting values, to be tuned after testing.
+export const RIVAL_AHEAD = -0.2; // rival 2+ steps ahead of him
+export const RIVAL_BEHIND = 0.15; // rival 2+ steps behind him
 export const CATCH_UP_GAP = 2;
 
 // Economy (SPEC §8): starting values, to be tuned after testing.
 export const SPEAK_REWARD = 1; // Sterntaler per Funkspruch recording
 export const BOX_FULL_REWARD = 5; // Sterntaler from a mystery box when the orbit is full
-export const RACE_PAY = [30, 20, 10]; // Sterntaler for 1st, 2nd, 3rd place
+export const PAY_CORRECT = 2; // Sterntaler per correct answer in a finished race
+export const PLACE_BONUS = [10, 5, 0]; // on top, for 1st, 2nd, 3rd place; needs at least 1 correct answer
 export const INTEREST = 0.1; // of the balance, paid when the day's first race finishes
 export const INTEREST_CAP = 50; // most interest in one day
 export const PRICES = { 'double-boosters': 150, 'rapid-missile-shooter': 300, 'takeaway-satellite': 500 };
+
+// Ships (SPEC §21): starting values, to be tuned after testing. rivalP = the rivals' base chance to move after a riddle.
+export const TIERS = {
+  starter: { slots: 1, rivalP: 0.7 },
+  advanced: { slots: 2, rivalP: 0.75 },
+  elite: { slots: 3, rivalP: 0.8 },
+};
+// WHICH DRAWING SITS IN WHICH TIER, the owner's choice. price = bought; wins / mastered = earned at that number.
+// The first ship is the one he starts with.
+export const SHIPS = {
+  'rocket-1': { tier: 'starter' },
+  'rocket-7': { tier: 'starter' },
+  'rocket-8': { tier: 'starter' },
+  'rocket-2': { tier: 'advanced', price: 400 },
+  'rocket-3': { tier: 'advanced', price: 400 },
+  'rocket-4': { tier: 'advanced', wins: 10 },
+  'rocket-9': { tier: 'elite', price: 1200 },
+  'rocket-5': { tier: 'elite', mastered: 50 },
+  'rocket-6': { tier: 'elite', mastered: 100 },
+};
+export const SELL_BACK = 0.5; // of the price, for a bought ship
 
 export const FREE_HINTS = 3; // per race (SPEC §11)
 export const HINT_PRICE = 1; // Sterntaler per hint after that
@@ -31,15 +52,16 @@ export const interestOn = (balance) => Math.min(INTEREST_CAP, Math.floor(balance
 
 // SPEC §8, at the end of a race. Interest is on the savings he raced in with (so not on the first day),
 // once per calendar day; nothing is ever deducted. lastInterest = { date, amount } of the last payment.
-export function payRace(state, myPlace, today) {
+export function payRace(state, myPlace, correct, today) {
   let interest = 0;
   if (state.lastInterest?.date !== today) {
     interest = interestOn(state.balance);
     state.lastInterest = { date: today, amount: interest };
   }
-  const earned = RACE_PAY[myPlace - 1];
+  const bonus = correct ? PLACE_BONUS[myPlace - 1] : 0;
+  const earned = correct * PAY_CORRECT + bonus;
   state.balance += interest + earned;
-  return { earned, interest };
+  return { earned, bonus, interest };
 }
 
 // False (and nothing changes) if it's already his or he can't afford it, so the balance never goes below 0.
@@ -50,10 +72,56 @@ export function buy(state, id) {
   return true;
 }
 
-export function rivalP(rival, me) {
-  if (rival - me >= CATCH_UP_GAP) return RIVAL_P_AHEAD;
-  if (me - rival >= CATCH_UP_GAP) return RIVAL_P_BEHIND;
-  return RIVAL_P;
+// ---- SPEC §21 ships ----
+export function buyShip(state, id) {
+  const { price } = SHIPS[id];
+  if (!price || state.ships.includes(id) || state.balance < price) return false;
+  state.balance -= price;
+  state.ships.push(id);
+  return true;
+}
+
+export const sellPrice = (id) => Math.floor(SHIPS[id].price * SELL_BACK);
+
+// Only a bought ship he isn't flying.
+export const canSell = (state, id) => !!SHIPS[id].price && state.ships.includes(id) && state.rocket !== id;
+
+export function sellShip(state, id) {
+  if (!canSell(state, id)) return false;
+  state.balance += sellPrice(id);
+  state.ships = state.ships.filter((s) => s !== id);
+  for (const m of Object.values(state.modules)) if (m.ship === id) m.ship = m.slot = null; // back to his module store
+  return true;
+}
+
+// How far he is towards an earned ship; undefined for the others.
+export function shipGoal(state, id) {
+  const { wins, mastered } = SHIPS[id];
+  if (wins) return { need: wins, have: Math.min(wins, state.wins) };
+  if (mastered) return { need: mastered, have: Math.min(mastered, Object.values(state.words).filter((w) => w.mastered).length) };
+}
+
+// Call at the end of a race: adds the ships he has just earned and returns them. Once earned, a ship stays his.
+export function earnShips(state) {
+  const fresh = Object.keys(SHIPS).filter((id) => {
+    const goal = shipGoal(state, id);
+    return goal && goal.have >= goal.need && !state.ships.includes(id);
+  });
+  state.ships.push(...fresh);
+  return fresh;
+}
+
+// The ship he flies: his pick if he owns it, else the first Starter.
+export const myShip = (state) => (state.ships.includes(state.rocket) ? state.rocket : Object.keys(SHIPS)[0]);
+
+// The picture of a ship: its drawing, or a code-drawn rocket while the drawing is missing (SPEC §15).
+export const shipLook = (id, drawings, code) => (drawings.includes(id) ? id : code[(id.split('-')[1] - 1) % code.length]);
+
+// base = the rivals' chance for the tier of the ship he flies.
+export function rivalP(rival, me, base) {
+  if (rival - me >= CATCH_UP_GAP) return base + RIVAL_AHEAD;
+  if (me - rival >= CATCH_UP_GAP) return base + RIVAL_BEHIND;
+  return base;
 }
 
 // 1, 2 or 3. Ties go to the player.
@@ -68,12 +136,7 @@ export function countRace(racesToday, today) {
   return { date: today, count: racesToday.date === today ? racesToday.count + 1 : 1 };
 }
 
-// His pick if it still exists, else rocket-1, else the first code-drawn rocket.
-export function myRocket(saved, drawings, code) {
-  return [...drawings, ...code].includes(saved) ? saved : drawings[0] || code[0];
-}
-
-// 2 other rockets, random from his drawings first, code-drawn ones filling any gap.
+// 2 other rockets (owned or not), random from the drawings first, code-drawn ones filling any gap.
 export function pickRivals(mine, drawings, code) {
   return [...shuffle(drawings.filter((r) => r !== mine)), ...code.filter((r) => r !== mine)].slice(0, 2);
 }
@@ -129,7 +192,7 @@ export const mayWarn = (rival, me, n, lastHit) =>
 // One answered riddle, in order: a warned hit, his move (in full, boosted or not), the Wreck's result,
 // the rivals' moves, then perhaps a new warning. The hit comes first so a correct answer always ends with him moving forward.
 // pre = his distance after the hit and before his move, so the game can show the two apart.
-// race = { racers: [me, rival, rival], n, lastHit }.
+// race = { racers: [me, rival, rival], n, lastHit, rivalP } (rivalP: see TIERS).
 export function afterRiddle(race, correct, salvage = false) {
   const [me, ...rivals] = race.racers;
   race.n++;
@@ -146,7 +209,7 @@ export function afterRiddle(race, correct, salvage = false) {
   if (salvage) me.dist = correct ? me.dist + FUEL : Math.max(0, me.dist - 1);
   for (const r of rivals) {
     if (r.skip) r.skip--;
-    else if (Math.random() < rivalP(r.dist, me.dist)) r.dist++;
+    else if (Math.random() < rivalP(r.dist, me.dist, race.rivalP)) r.dist++;
   }
   // A hit always lands one riddle after its warning, so no warning is pending here.
   const warn = shuffle(rivals).find((r) => mayWarn(r, me, race.n, race.lastHit));

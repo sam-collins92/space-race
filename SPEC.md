@@ -120,7 +120,7 @@ All values are **starting values, to be tuned after testing.** They live as name
 
 | What | Value |
 |---|---|
-| Race earnings | 1st place **30**, 2nd **20**, 3rd **10** Sterntaler |
+| Race earnings | **2** Sterntaler per correct answer, plus a place bonus: 1st **+10**, 2nd **+5**, 3rd **+0**. A race with **no correct answers earns nothing,** whatever the place. Wreck salvage and mystery-box riddles count like any other riddle. The Results screen shows the breakdown, for example "8 correct × 2 = 16, 2nd place +5" |
 | Speaking step | **+1** per recording |
 | Mystery box with full orbit | **+5** |
 | **Sternenbank interest** | When the **first race of a calendar day** finishes, the bank pays **10% of the balance** (rounded down), **capped at 50 per day.** No interest on days without a race, and **nothing is ever deducted** |
@@ -301,7 +301,7 @@ Don't build: cosmetics or rocket paint, word-pack downloading, other languages, 
 - **Race composition:** always 12 riddles; each new word appears twice, at least 3 apart; the brake gives 0 new words when more than 10 words are in Box 1; early races hold at most 6 new words.
 - **Riddle level** by box, including fallback for words with fewer riddles.
 - **Picture choices:** 3 distinct options, exactly one correct, and the others from the same theme when possible.
-- **Economy:** interest of 10% rounded down, the 50 cap, interest only once per day and only on race days, and no balance ever below 0.
+- **Economy:** race earnings (0 correct gives 0 in any place, 12 correct in 1st gives 34, 8 correct in 2nd gives 21); interest of 10% rounded down, the 50 cap, interest only once per day and only on race days, and no balance ever below 0.
 - **Catch-up rule** values of `p`.
 - **Rivals fire back:** never more than 1 shot per rival per race; at least 3 riddles between hits; no hit lands after riddle 10; a rival ahead of him never fires; a hit never takes him below 0; a correct answer on the same riddle still counts in full.
 - **Content files:** every word has 1–3 riddles; every riddle ends in "?"; every emoji is present; every id is unique across all packs; no emoji is used twice across packs.

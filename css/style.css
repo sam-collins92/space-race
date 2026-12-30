@@ -361,33 +361,37 @@ svg.rocket { display: block; width: 100%; height: 100%; overflow: visible; }
 @keyframes fly { 50% { transform: translateY(-24px); } }
 .brief-de { margin: 0; font-size: 40px; font-weight: 700; }
 
-/* ---- Choose your rocket ---- */
-#choose { padding-top: calc(24px + env(safe-area-inset-top)); position: relative; }
-/* A scrolling box cuts off whatever sticks out of it: the padding leaves room for the picked card's 24px glow and ✓ badge. */
-#rockets { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 1100px; padding: 28px; overflow-y: auto; }
-button.rocket-card {
-  width: 170px;
-  height: 170px;
-  padding: 14px;
-  background: #141F48;
-  border: 4px solid #2A3A70;
-  border-radius: 28px;
+/* ---- Space Dock (SPEC §3, §21): 3 rows, one per tier ---- */
+#choose {
+  position: relative;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: calc(16px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
 }
-/* Picked: thicker border, glow and ✓ badge, so colour is not the only signal. */
-button.rocket-card.picked { position: relative; border: 8px solid var(--cyan); box-shadow: 0 0 24px var(--cyan); }
-button.rocket-card.picked::after {
-  content: '✓';
-  position: absolute;
-  top: -18px;
-  right: -18px;
-  width: 52px;
-  height: 52px;
-  font-size: 36px;
-  line-height: 52px;
-  color: var(--night);
-  background: var(--cyan);
-  border-radius: 50%;
-}
+.dock-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; max-width: 1240px; }
+.dock-money { width: 280px; }
+#choose-msg { margin: 0; min-height: 26px; font-size: 20px; font-weight: 700; color: var(--cyan); }
+.dock-slots { display: flex; align-items: center; gap: 14px; font-size: 20px; font-weight: 700; }
+#slot-ship { width: 72px; height: 72px; }
+#slots { display: flex; gap: 10px; }
+.mod-slot { width: 64px; height: 64px; border: 3px dashed var(--cyan); border-radius: 16px; opacity: 0.7; }
+/* A scrolling box cuts off whatever sticks out of it: the padding leaves room for the picked card's glow and ✓ badge. */
+#rockets { flex: 1; min-height: 0; width: 100%; max-width: 1280px; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 14px; overflow-y: auto; }
+.tier { flex: 1 1 0; min-height: 174px; max-height: 230px; display: grid; grid-template: minmax(0, 1fr) / 116px repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tier h2 { margin: 0; align-self: center; font-size: 22px; color: var(--amber); }
+.ship { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px 0 0; background: #141F48; border: 4px solid #2A3A70; border-radius: 28px; }
+.ship-pic { position: relative; flex: 1; min-width: 88px; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; font: inherit; font-size: 22px; font-weight: 800; color: var(--text); background: none; border: 0; border-radius: 24px; }
+.ship-pic svg.rocket { width: 100%; height: auto; flex: 1; min-height: 0; }
+.ship.locked .ship-pic svg.rocket { opacity: 0.35; }
+.ship.locked .ship-pic .ico { position: absolute; left: 10px; top: 10px; width: 40px; height: 40px; }
+.ship .big { padding: 0 16px; font-size: 24px; }
+.ship-info { flex: none; width: 132px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ship-info .big { width: 100%; }
+.ship-info .need { font-size: 18px; }
+.goal { margin: 0; font-size: 22px; font-weight: 700; text-align: center; }
+/* Flying: thicker border, glow, ✓ badge and the "Flying ✓" text, so colour is not the only signal. */
+.ship.picked { padding: 0; border: 8px solid var(--cyan); box-shadow: 0 0 20px var(--cyan); }
+.sell-ship { width: 200px; height: 200px; }
 
 /* ---- Results ---- */
 .medal { font-size: 140px; line-height: 1; animation: burst-in 0.6s ease-out; }
@@ -502,7 +506,14 @@ svg.item-art { display: block; width: 100%; height: 100%; overflow: visible; }
 .coin-slot { display: inline-flex; }
 .win { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 32px; font-weight: 800; color: var(--amber); }
 #results { position: relative; gap: 10px; }
-#results .hangar-rocket { width: 140px; height: 140px; margin: 0; }
+#results .hangar-rocket { width: auto; height: 140px; margin: 0; display: flex; gap: 24px; }
+#results .hangar-rocket svg { width: 140px; }
+.pay-sum { margin: 0; font-size: 28px; font-weight: 700; }
+/* A new ship adds two lines: a smaller medal keeps the button on the smallest iPad screen. */
+#results:has(.new-ship:not([hidden])) .medal { width: 90px; height: 90px; }
+.new-ship { text-align: center; }
+.new-ship p { margin: 0; }
+#new-ship-de { font-size: 36px; font-weight: 900; color: var(--cyan); }
 #hangar .row { flex-wrap: wrap; justify-content: center; max-width: 1100px; gap: 16px; }
 #hangar .row .big.alt { padding: 0 24px; }
 .vault { width: 340px; height: 255px; }

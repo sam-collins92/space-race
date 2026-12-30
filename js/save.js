@@ -1,9 +1,11 @@
+import { SHIPS } from './race.js';
+
 // SPEC §17. The store is a parameter so tests/tests.html can use a fake one and never touch the real save.
 export const SAVE_KEY = 'spacerace.save';
 
-export const STARTER_SHIPS = ['rocket-1', 'rocket-7', 'rocket-8']; // SPEC §21
+export const STARTER_SHIPS = Object.keys(SHIPS).filter((id) => SHIPS[id].tier === 'starter'); // SPEC §21
 
-// ships, modules, tracks, lastTrack and wins are saved from version 2 on, but only used from Stages 9–11.
+// modules, tracks and lastTrack are saved from version 2 on, but only used from Stages 10–11.
 export const freshSave = () => ({
   version: 2,
   pin: null,
@@ -25,10 +27,12 @@ export const freshSave = () => ({
   words: {},
 });
 
+const starterOnly = (rocket) => (rocket == null || STARTER_SHIPS.includes(rocket) ? rocket : STARTER_SHIPS[0]);
+
 // Everything he has is kept; only what version 1 didn't have yet is added (SPEC §17). Version 1 never counted wins.
 export const upgradeV1 = (s) => ({
   ...freshSave(), ...s, version: 2,
-  rocket: s.rocket == null || STARTER_SHIPS.includes(s.rocket) ? s.rocket : STARTER_SHIPS[0],
+  rocket: starterOnly(s.rocket),
 });
 
 export function loadSave(store = localStorage) {
@@ -64,10 +68,10 @@ export function writeSave(state, store = localStorage) {
   }
 }
 
-// SPEC §18: erases Sterntaler, unlocks, orbit items and words. Keeps the PIN and settings, and also his rocket,
-// the briefing and today's race count, which aren't progress (and a reset must not lift the daily cap).
+// SPEC §18: erases Sterntaler, unlocks, ships, orbit items and words. Keeps the PIN and settings, and also the Starter
+// ship he flies, the briefing and today's race count, which aren't progress (and a reset must not lift the daily cap).
 export const resetProgress = (s) => ({
-  ...freshSave(), pin: s.pin, settings: s.settings, rocket: s.rocket, briefingSeen: s.briefingSeen, racesToday: s.racesToday,
+  ...freshSave(), pin: s.pin, settings: s.settings, rocket: starterOnly(s.rocket), briefingSeen: s.briefingSeen, racesToday: s.racesToday,
 });
 
 // SPEC §17: the PIN is stored as a hash, never as plain text.
