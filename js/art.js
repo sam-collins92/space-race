@@ -242,6 +242,9 @@ export function itemSVG(id, color = 'cyan') {
   return `<svg class="item-art" viewBox="0 0 100 100" aria-hidden="true">${fill}<g filter="url(#glow-${color})">${body}</g></svg>`;
 }
 
+// The Laser cannon's shot: round, because it can fly in any direction.
+export const BOLT = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="22" fill="${COLORS.cyan}" fill-opacity="0.3"/><circle cx="30" cy="30" r="14" fill="${COLORS.cyan}"/><circle cx="30" cy="30" r="7" fill="#fff"/></svg>`;
+
 // Mystery box (SPEC §6): an amber crate with a big question mark.
 export const MYSTERY_BOX = ink('0 0 100 100', W, `
   <rect x="10" y="10" width="80" height="80" rx="12" fill="#FFB000"/><rect x="10" y="10" width="80" height="80" rx="12" fill="url(#ht)"/>
@@ -363,6 +366,22 @@ export const ICONS = {
     ${ht(`<circle cx="50" cy="28" r="25" fill="#FFB000"/>`)}<path d="M40 2V26H60V2" fill="#1E2A55"/></g>`),
   // Change PIN: a key.
   key: icon(`${ht(`<path d="M46 42H94V58H86V72H74V58H46Z" fill="#FFB000"/>`)}${ht(`<circle cx="28" cy="50" r="24" fill="#FFB000"/>`)}<circle cx="24" cy="50" r="8" fill="#1E2A55"/>`),
+  // Modules (SPEC §22), named by their id in js/race.js. A cargo crate, a shield, a grabbing claw on an arm,
+  // an engine with a big flame, a radar dish with a signal, and a laser cannon on its mount.
+  cargo: icon(`${ht(`<rect x="8" y="24" width="84" height="66" rx="8" fill="#FFB000"/>`)}<path d="M8 46H92M36 24V90M64 24V90" fill="none"/>
+    <path d="M36 24V12H64V24" fill="none" stroke="#2DE2E6" stroke-width="8"/><rect x="40" y="54" width="20" height="18" rx="3" fill="#2DE2E6"/>`),
+  shield: icon(`${ht(`<path d="M50 6L90 20V48Q88 80 50 96Q12 80 10 48V20Z" fill="#2DE2E6"/>`)}
+    <path d="M50 24L74 32V50Q72 68 50 78Q28 68 26 50V32Z" fill="#1E2A55"/><path d="${starPath(50, 50, 16)}" fill="#FFB000"/>`),
+  claw: icon(`${ht(`<rect x="40" y="4" width="20" height="38" rx="6" fill="#8A9BD0"/>`)}
+    ${ht(`<path d="M40 44L16 58L22 90L38 96L32 70L50 58L68 70L62 96L78 90L84 58L60 44Z" fill="#FF3EA5"/>`)}<circle cx="50" cy="44" r="12" fill="#FFB000"/>`),
+  turbo: icon(`<path d="M32 56Q22 82 50 98Q78 82 68 56Z" fill="#FFB000"/><path d="M42 58Q38 74 50 84Q62 74 58 58Z" fill="#F4F6FF"/>
+    ${ht(`<path d="M34 6H66L64 30L78 58H22L36 30Z" fill="#FF3EA5"/>`)}<path d="M36 30H64M29 44H71" fill="none"/>`),
+  radar: icon(`${ht(`<path d="M14 34A40 40 0 0 0 70 82Z" fill="#2DE2E6"/>`)}<path d="M42 58L62 36" fill="none"/><circle cx="64" cy="34" r="8" fill="#FF3EA5"/>
+    <path d="M66 14Q84 16 86 34" fill="none" stroke="#FFB000" stroke-width="8"/><path d="M28 78L18 96H52L44 82" fill="#8A9BD0"/>`),
+  laser: icon(`${ht(`<path d="M8 38L58 24V60L8 58Z" fill="#8A9BD0"/>`)}<rect x="56" y="32" width="18" height="20" rx="4" fill="#FF3EA5"/>
+    <path d="M80 42H96M80 28L92 18M80 56L92 66" fill="none" stroke="#2DE2E6" stroke-width="7"/>${ht(`<path d="M22 60L12 92H54L42 60Z" fill="#2A3A70"/>`)}`),
+  // Space Dock: an empty upgrade slot.
+  plus: icon(`<path d="M50 18V82M18 50H82" fill="none" stroke-width="24"/><path d="M50 18V82M18 50H82" fill="none" stroke="#2DE2E6" stroke-width="12"/>`),
   // Space Dock: a ship he doesn't have yet.
   lock: icon(`<path d="M28 48V32A22 22 0 0 1 72 32V48" fill="none" stroke-width="20"/><path d="M28 48V32A22 22 0 0 1 72 32V48" fill="none" stroke="#8A9BD0" stroke-width="10"/>
     ${ht(`<rect x="14" y="44" width="72" height="50" rx="10" fill="#FFB000"/>`)}<path d="M50 62V76" fill="none" stroke-width="12"/>`),

@@ -23,7 +23,61 @@
   "fly": "Fly",
   "flying": "Flying ✓",
   "slots": "Upgrade slots",
-  "slotsEmpty": "Upgrade slots: {n}, all empty",
+  "slot": "Slot {n}",
+  "slotEmpty": "empty",
+  "slotFull": "{name}, {e} of {max} races of energy left",
+  "slotAsk": "Which module goes in this slot?",
+  "fit": "Fit",
+  "remove": "Remove",
+  "onShip": "On ship {n}",
+  "inOtherSlot": "In slot {n}",
+  "inStore": "Not fitted",
+  "noModules": "You have no modules yet. You can buy them in the Shop!",
+  "moduleFitted": "{name} fitted!",
+  "moduleRemoved": "{name} is back in your store.",
+  "recharge": "Recharge",
+  "rechargeFor": "Recharge {name} for {n} Sterntaler",
+  "recharged": "{name} is full again!",
+  "lowEnergy": "{name}: 1 race left. Recharge for {n}?",
+  "noEnergy": "{name}: empty. Recharge for {n}?",
+  "energyLeft": "{e}/{max} races",
+  "shopItems": "Items",
+  "shopModules": "Modules",
+  "needsEnergy": "Energy for {max} races",
+  "noEnergyNeeded": "Never needs energy",
+  "moduleOwned": "Yours ✓",
+  "moduleBought": "{name} is yours! Fit it in the Space Dock.",
+  "fire": "Fire!",
+  "modules": {
+    "cargo": {
+      "name": "Cargo bay",
+      "effect": "Hold 4 items instead of 3."
+    },
+    "shield": {
+      "name": "Shield",
+      "effect": "Blocks the first rival shot in each race.",
+      "use": "Shield! The shot bounced off."
+    },
+    "claw": {
+      "name": "Salvage claw",
+      "effect": "The Wreck gives +4 steps, and a wrong answer there costs nothing.",
+      "use": "Salvage claw! No step lost."
+    },
+    "turbo": {
+      "name": "Turbo engine",
+      "effect": "Every 3rd correct answer in a row gives +1 extra step.",
+      "use": "Turbo engine! +1 extra step."
+    },
+    "radar": {
+      "name": "Lucky radar",
+      "effect": "Mystery boxes sometimes give 2 items."
+    },
+    "laser": {
+      "name": "Laser cannon",
+      "effect": "Once per race: a rival skips its next move.",
+      "use": "Laser cannon! A rival skips its next move."
+    }
+  },
   "goalWins": "Win {t} races: {n}/{t}",
   "goalMastered": "Master {t} words: {n}/{t}",
   "sell": "Sell",
@@ -75,10 +129,11 @@
     },
     "fuel-boost": {
       "name": "Fuel boost",
-      "use": "Fuel boost! +3 steps."
+      "use": "Fuel boost! +{n} steps."
     }
   },
   "newItem": "New item: {name}!",
+  "newItems": "2 new items: {a} and {b}!",
   "orbitFull": "Your orbit is full! +{n} Sterntaler",
   "wreckTitle": "Das Wrack!",
   "wreckAsk": "Fly past or salvage?",

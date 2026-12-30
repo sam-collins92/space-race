@@ -3,9 +3,10 @@ import { loadJSON, PACK_FILES } from './content.js';
 import { speak, germanVoice, voiceReady, hasSpoken, unlockSpeech } from './voice.js';
 import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, progressReport, hintFor, RACE_LEN } from './engine.js';
 import { loadSave, writeSave, resetProgress, hashPin } from './save.js';
-import { place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, PAY_CORRECT, SPEAK_REWARD, afterRiddle, trackLen, useItem, boxItem, itemPool, wreckSlot, salvageWord,
-  BOX_AT, ORBIT_MAX, BOX_FULL_REWARD, BOOSTS, payRace, payHint, FREE_HINTS, buy, PRICES, SHOP_ITEMS, interestOn } from './race.js';
-import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, MYSTERY_BOX, WRECK, WARNING,
+import { place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, PAY_CORRECT, SPEAK_REWARD, afterRiddle, trackLen, useItem, wreckSlot, salvageWord,
+  BOX_AT, BOOSTS, payRace, payHint, FREE_HINTS, buy, PRICES, SHOP_ITEMS, interestOn, FUEL, CLAW_FUEL, openBox,
+  MODULES, ENERGY_MAX, RECHARGE_PRICE, buyModule, fitModule, removeModule, inSlot, working, orbitMax, lowEnergy, useEnergy, needsCharge, recharge } from './race.js';
+import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, BOLT, MYSTERY_BOX, WRECK, WARNING,
   COIN, VAULT, COUNTER, STAR, ICONS, medal, CONSTELLATIONS } from './art.js';
 import { sfx, unlockAudio, playBlob } from './sound.js';
 import { record, micOff } from './mic.js';
@@ -114,6 +115,7 @@ async function start() {
   if (TEST) {
     state.briefingSeen = true;
     state.balance = 5000; // enough to buy, fly and sell every ship
+    state.settings.racesPerDay = null; // so a module's 5 races of energy can be played through in one go
     words.forEach((w, i) => { if (i < 30 || i % 3 !== 2) state.words[w.id] = { box: 5, mastered: true, due: '2099-01-01', timesWrong: 0, lastWrong: null }; });
     $('test-note').hidden = false;
     return sternbild();
@@ -136,7 +138,46 @@ function showHangar() {
   $('my-rocket').append(orbitEl());
   $('status').innerHTML = `<span class="ico">${STAR}</span> ${ui.starsTotal.replace('{n}', words.filter((w) => state.words[w.id]?.mastered).length).replace('{t}', words.length)}`;
   raceButton();
+  energyReminder();
   show('hangar');
+}
+
+const moduleText = (text, id) => text.replace('{name}', ui.modules[id].name).replace('{n}', RECHARGE_PRICE);
+
+// SPEC §23: a fitted module with 1 race left, or empty, can be recharged right here.
+function energyReminder() {
+  $('energy').replaceChildren(...lowEnergy(state).map((id) => {
+    const card = document.createElement('div');
+    card.className = 'low';
+    card.innerHTML = `<div><span class="ico">${ICONS[id]}</span></div>`;
+    card.firstChild.append(note('', moduleText(state.modules[id].energy ? ui.lowEnergy : ui.noEnergy, id)));
+    if (state.balance < RECHARGE_PRICE) card.firstChild.append(note('need', ui.needMore.replace('{n}', RECHARGE_PRICE - state.balance)));
+    card.append(rechargeButton(id, showHangar, $('hangar')));
+    return card;
+  }));
+}
+
+function rechargeButton(id, redraw, screen) {
+  const b = Object.assign(document.createElement('button'), { className: 'recharge', disabled: !needsCharge(state, id) || state.balance < RECHARGE_PRICE });
+  b.innerHTML = `<span class="ico">${ICONS.charge}</span><span></span><span class="price">${COIN}${RECHARGE_PRICE}</span>`;
+  b.children[1].textContent = ui.recharge;
+  b.setAttribute('aria-label', moduleText(ui.rechargeFor, id));
+  b.onclick = () => {
+    if (!recharge(state, id)) return;
+    save();
+    sfx('plink');
+    redraw();
+    comic('KLING!', screen);
+  };
+  return b;
+}
+
+const note = (className, textContent) => Object.assign(document.createElement('p'), { className, textContent });
+function bigButton(icon, label, onclick, className = 'big alt') {
+  const b = Object.assign(document.createElement('button'), { className, onclick });
+  b.innerHTML = `<span class="ico">${icon}</span> <span></span>`;
+  b.lastChild.textContent = label;
+  return b;
 }
 
 // The daily limit resets at midnight (iPad clock), so this also runs every minute and whenever the game
@@ -194,8 +235,7 @@ function dockScreen(msg = '') {
   $('choose-msg').textContent = msg;
   const { slots } = TIERS[SHIPS[state.rocket].tier];
   $('slot-ship').innerHTML = rocketSVG(mine(), 'cyan');
-  $('slots').innerHTML = '<span class="mod-slot"></span>'.repeat(slots);
-  $('slots').setAttribute('aria-label', ui.slotsEmpty.replace('{n}', slots));
+  $('slots').replaceChildren(...Array.from({ length: slots }, (_, slot) => slotEl(slot)));
   $('rockets').replaceChildren(...Object.keys(TIERS).map((tier) => {
     const row = document.createElement('div');
     row.className = 'tier';
@@ -206,15 +246,57 @@ function dockScreen(msg = '') {
   show('choose');
 }
 
+// One upgrade slot of the ship he flies: tap it to fit or remove a module. An active module also gets its Recharge button.
+function slotEl(slot) {
+  const el = document.createElement('div'), b = document.createElement('button'), id = inSlot(state, slot);
+  el.className = 'mod-slot';
+  b.className = 'slot-btn' + (id ? '' : ' free');
+  b.innerHTML = `<span class="ico">${ICONS[id || 'plus']}</span>`;
+  b.onclick = () => askModule(slot);
+  el.append(b);
+  let label = id ? ui.modules[id].name : ui.slotEmpty;
+  if (id && MODULES[id].active) {
+    const { energy } = state.modules[id];
+    b.classList.toggle('flat', !energy);
+    b.insertAdjacentHTML('beforeend', `<span class="energy"><span class="ico">${ICONS.charge}</span>${energy}/${ENERGY_MAX}</span>`);
+    label = ui.slotFull.replace('{name}', label).replace('{e}', energy).replace('{max}', ENERGY_MAX);
+    el.append(rechargeButton(id, () => dockScreen(moduleText(ui.recharged, id)), $('choose')));
+  }
+  b.setAttribute('aria-label', `${ui.slot.replace('{n}', slot + 1)}: ${label}`);
+  return el;
+}
+
+// SPEC §3: his module store, opened from one slot.
+function askModule(slot) {
+  const owned = Object.keys(MODULES).filter((id) => state.modules[id]);
+  const close = () => { $('fit-ask').hidden = true; };
+  $('fit-q').textContent = owned.length ? ui.slotAsk : ui.noModules;
+  $('store').replaceChildren(...owned.map((id) => {
+    const card = document.createElement('div'), { ship, slot: at, energy } = state.modules[id], here = ship === state.rocket && at === slot;
+    card.className = 'stored' + (here ? ' owned' : '');
+    card.innerHTML = `<span class="ico">${ICONS[id]}</span>`;
+    const where = !ship ? ui.inStore : ship === state.rocket ? ui.inOtherSlot.replace('{n}', at + 1) : ui.onShip.replace('{n}', ship.split('-')[1]);
+    const info = document.createElement('div');
+    info.append(note('ware-name', ui.modules[id].name), note('need', [here ? ui.slot.replace('{n}', slot + 1) : where,
+      ...(MODULES[id].active ? [ui.energyLeft.replace('{e}', energy).replace('{max}', ENERGY_MAX)] : [])].join(' · ')));
+    card.append(info, bigButton(here ? ICONS.cross : ICONS[id], here ? ui.remove : ui.fit, () => {
+      if (here) removeModule(state, id);
+      else if (!fitModule(state, id, slot)) return;
+      save();
+      close();
+      dockScreen(moduleText(here ? ui.moduleRemoved : ui.moduleFitted, id));
+      sfx(here ? 'plink' : 'whoosh');
+    }));
+    return card;
+  }));
+  $('fit-shop').hidden = owned.length > 0;
+  $('fit-shop').onclick = () => { close(); shopScreen(); };
+  $('fit-no').onclick = close;
+  $('fit-ask').hidden = false;
+}
+
 function shipCard(id) {
   const card = document.createElement('div'), owned = state.ships.includes(id), flying = id === state.rocket;
-  const text = (className, textContent) => Object.assign(document.createElement('p'), { className, textContent });
-  const button = (icon, label, onclick) => {
-    const b = Object.assign(document.createElement('button'), { className: 'big alt', onclick });
-    b.innerHTML = `<span class="ico">${icon}</span> <span></span>`;
-    b.lastChild.textContent = label;
-    return b;
-  };
   card.className = 'ship' + (flying ? ' picked' : '') + (owned ? '' : ' locked');
   const pic = document.createElement(owned ? 'button' : 'div');
   pic.className = 'ship-pic';
@@ -232,14 +314,14 @@ function shipCard(id) {
       comic('ZISCH!', now);
       sfx('whoosh');
     };
-    if (canSell(state, id)) card.append(button(COIN, ui.sell, () => askSell(id)));
+    if (canSell(state, id)) card.append(bigButton(COIN, ui.sell, () => askSell(id)));
     return card;
   }
   const info = document.createElement('div'), { price, wins } = SHIPS[id];
   info.className = 'ship-info';
   if (price) {
     info.innerHTML = `<p class="price">${COIN} ${price}</p>`;
-    const b = button(COIN, ui.buy, () => {
+    const b = bigButton(COIN, ui.buy, () => {
       if (!buyShip(state, id)) return;
       save();
       sfx('plink');
@@ -248,10 +330,10 @@ function shipCard(id) {
     });
     b.disabled = state.balance < price;
     info.append(b);
-    if (b.disabled) info.append(text('need', ui.needMore.replace('{n}', price - state.balance)));
+    if (b.disabled) info.append(note('need', ui.needMore.replace('{n}', price - state.balance)));
   } else {
     const { have, need } = shipGoal(state, id);
-    info.append(text('goal', (wins ? ui.goalWins : ui.goalMastered).replaceAll('{t}', need).replace('{n}', have)));
+    info.append(note('goal', (wins ? ui.goalWins : ui.goalMastered).replaceAll('{t}', need).replace('{n}', have)));
   }
   card.append(info);
   return card;
@@ -308,7 +390,8 @@ async function race() {
     return { el, color, dist: 0, skip: 0 };
   });
   const [me, ...rivals] = racers;
-  const run = { racers, n: 0, lastHit: -Infinity, rivalP: TIERS[SHIPS[state.rocket].tier].rivalP };
+  const mods = working(state); // the Shield and the Laser cannon leave this set once used
+  const run = { racers, n: 0, lastHit: -Infinity, streak: 0, rivalP: TIERS[SHIPS[state.rocket].tier].rivalP, mods };
   const myRacer = me.el.firstChild;
   // Owner request: he can quit mid-race. Every pause in the race goes through go(), which holds while
   // "Quit this race?" is open and never returns once he has quit, so an abandoned race does nothing more.
@@ -343,13 +426,29 @@ async function race() {
     o.classList.toggle('off', !itemsOn);
     myRacer.append(o);
   };
-  const itemsAllowed = (on) => { itemsOn = on; myRacer.querySelector('.orbit').classList.toggle('off', !on); };
+  const itemsAllowed = (on) => {
+    itemsOn = on;
+    myRacer.querySelector('.orbit').classList.toggle('off', !on);
+    $('laser').disabled = !on;
+  };
+  async function hitOne(r, svg) {
+    await shot(myRacer, r.el.firstChild, svg);
+    comic('BUMM!', r.el.firstChild);
+    flash(r.el, 'shake');
+  }
+  $('laser').hidden = !mods.has('laser');
+  $('laser').onclick = () => {
+    if (!itemsOn || !mods.delete('laser')) return; // once per race
+    $('laser').hidden = true;
+    banner(ui.modules.laser.use, ICONS.laser);
+    for (const r of useItem('laser', me, rivals)) hitOne(r, BOLT);
+  };
   async function useOrbit(k) {
     if (!itemsOn) return;
     const [id] = state.orbit.splice(k, 1);
     save();
     showOrbit();
-    banner(id);
+    banner(ui.items[id].use, itemSVG(id));
     const hit = useItem(id, me, rivals);
     if (BOOSTS[id]) zisch(myRacer);
     else if (id === 'distraction-satellite') for (const r of rivals) r.el.classList.add('blur');
@@ -358,16 +457,11 @@ async function race() {
       comic('KNATTER!', $('track'));
       sfx('sputter');
     } else {
-      for (const r of hit) { // one hit after another, as in his sketch
-        await shot(myRacer, r.el.firstChild, id, 'cyan');
-        comic('BUMM!', r.el.firstChild);
-        flash(r.el, 'shake');
-      }
+      for (const r of hit) await hitOne(r, itemSVG(id)); // one hit after another, as in his sketch
     }
   }
   showOrbit();
 
-  let streak = 0;
   const newStars = [];
   for (const [i, id] of ids.entries()) {
     $('finish').classList.toggle('near', i >= RACE_LEN - 3);
@@ -390,7 +484,6 @@ async function race() {
     itemsAllowed(false);
     const out = afterRiddle(run, correct, salvage);
     for (const r of rivals) r.el.classList.remove('blur');
-    streak = correct ? streak + 1 : 0;
     right += correct;
     score();
     len = trackLen(len, racers.map((r) => r.dist), RACE_LEN - run.n);
@@ -399,8 +492,12 @@ async function race() {
     // A rival's hit lands first; his answer shows after it, so a correct answer always ends with him moving forward.
     if (out.hit) {
       out.hit.el.querySelector('.warn')?.remove();
-      await go(shot(out.hit.el.firstChild, myRacer, Math.random() < 0.5 ? 'asteroid' : 'rapid-missile-shooter', out.hit.color));
-      knatter(me);
+      await go(shot(out.hit.el.firstChild, myRacer, itemSVG(Math.random() < 0.5 ? 'asteroid' : 'rapid-missile-shooter', out.hit.color), out.blocked && (() => {
+        comic('BUMM!', myRacer);
+        flash(myRacer, 'shielded');
+        banner(ui.modules.shield.use, ICONS.shield);
+      })));
+      if (!out.blocked) knatter(me);
       const end = me.dist;
       me.dist = out.pre;
       draw([me]);
@@ -408,34 +505,35 @@ async function race() {
       await go(wait(900));
     }
     draw(racers);
-    if (out.moved === 2) zisch(myRacer);
-    if (salvage && correct) { banner('fuel-boost'); zisch(myRacer); }
-    if (salvage && !correct) knatter(me);
+    if (out.boosted) zisch(myRacer);
+    if (out.turbo) banner(ui.modules.turbo.use, ICONS.turbo);
+    if (salvage && correct) {
+      banner(ui.items['fuel-boost'].use.replace('{n}', mods.has('claw') ? CLAW_FUEL : FUEL), itemSVG('fuel-boost'));
+      zisch(myRacer);
+    }
+    if (salvage && !correct && mods.has('claw')) banner(ui.modules.claw.use, ICONS.claw);
+    else if (salvage && !correct) knatter(me);
     if (thing) {
       thing.classList.add(isBox && correct ? 'open' : 'drift');
       setTimeout(() => thing.remove(), 1300);
     }
     if (isBox && correct) {
-      const item = boxItem(itemPool(state.unlocks), place(me.dist, rivals.map((r) => r.dist)));
-      if (state.orbit.length < ORBIT_MAX) {
-        state.orbit.push(item);
-        showOrbit(state.orbit.length - 1);
-        banner(item, ui.newItem.replace('{name}', ui.items[item].name));
-      } else {
-        state.balance += BOX_FULL_REWARD;
-        banner(null, ui.orbitFull.replace('{n}', BOX_FULL_REWARD));
-        comic('KLING!', $('track'));
-      }
+      const { items, coins } = openBox(state, place(me.dist, rivals.map((r) => r.dist)), mods), names = items.map((x) => ui.items[x].name);
+      if (items.length) showOrbit(state.orbit.length - items.length);
+      if (coins) comic('KLING!', $('track'));
+      banner([names.length === 2 ? ui.newItems.replace('{a}', names[0]).replace('{b}', names[1]) : names.length ? ui.newItem.replace('{name}', names[0]) : '',
+        coins ? ui.orbitFull.replace('{n}', coins) : ''].join(' ').trim(), items.map((x) => itemSVG(x)).join(''));
       save();
       sfx('plink');
     }
     if (out.warn) out.warn.el.firstChild.insertAdjacentHTML('beforeend', `<div class="warn">${WARNING}</div>`);
-    if (streak && streak % 3 === 0) comic('SUPER!', $('track'));
+    if (run.streak && run.streak % 3 === 0) comic('SUPER!', $('track'));
     // A Funkspruch speaks the word itself, but not a riddle's own answer ("Eine Nase!", SPEC §14).
     if (riddle.say || !speakAt.has(i)) await go(say(riddle.say || word.spoken));
     if (speakAt.has(i)) await go(funkspruch(word));
     await go(wait(900));
   }
+  $('laser').hidden = true;
   $('quit').hidden = true; // the race is won or lost now; nothing left to quit
   // Race over: the rockets fly over the finish line in finishing order (ties: his first), then Results.
   for (const r of [...racers].sort((x, y) => y.dist - x.dist || (y === me) - (x === me))) {
@@ -450,16 +548,17 @@ async function race() {
   if (p === 1) state.wins++;
   const pay = payRace(state, p, right, today);
   const newShips = earnShips(state);
+  useEnergy(state);
   save();
   results(p, right, pay, newStars, newShips);
 }
 
-// SPEC §5: up to 3 items circling his rocket. In a race they're buttons (tap → use); in the Hangar the
-// 3 slots are pictures, empty ones shown as dashed rings.
+// SPEC §5: up to 3 items (4 with the Cargo bay) circling his rocket. In a race they're buttons (tap → use); in the
+// Hangar the slots are pictures, empty ones shown as dashed rings. A 4th item stays his if he removes the Cargo bay.
 function orbitEl(tap, fresh) {
   const o = document.createElement('div');
   o.className = 'orbit';
-  const n = tap ? state.orbit.length : ORBIT_MAX;
+  const n = tap ? state.orbit.length : Math.max(orbitMax(working(state)), state.orbit.length);
   for (let k = 0; k < n; k++) {
     const id = state.orbit[k], slot = document.createElement('div'), el = document.createElement(tap ? 'button' : 'div');
     slot.className = 'slot';
@@ -467,7 +566,7 @@ function orbitEl(tap, fresh) {
     if (id) {
       el.innerHTML = itemSVG(id);
       el.setAttribute('aria-label', ui.items[id].name);
-      if (k === fresh) el.className = 'new';
+      if (k >= fresh) el.className = 'new';
       if (tap) el.onclick = () => tap(k);
     } else el.className = 'empty';
     slot.append(el);
@@ -494,18 +593,25 @@ function wreckChoice() {
   });
 }
 
-// An asteroid or missile (his drawings) flying from one rocket to another on the track.
-function shot(from, to, id, color) {
+// An asteroid, missile (his drawings) or laser bolt flying from one rocket to another on the track.
+// bounce: called when it arrives, after which it bounces off instead of hitting (his Shield).
+async function shot(from, to, svg, bounce) {
   const t = $('track').getBoundingClientRect();
   const at = (e) => {
     const r = e.getBoundingClientRect();
     return `translate(${r.left - t.left + r.width / 2 - 30}px, ${r.top - t.top + r.height / 2 - 30}px)`;
   };
-  const el = Object.assign(document.createElement('div'), { className: 'shot', innerHTML: itemSVG(id, color) });
+  const el = Object.assign(document.createElement('div'), { className: 'shot', innerHTML: svg });
   $('track').append(el);
   sfx('whoosh');
-  const done = () => el.remove();
-  return el.animate([{ transform: at(from) }, { transform: at(to) }], { duration: 700, easing: 'ease-in' }).finished.then(done, done);
+  try {
+    await el.animate([{ transform: at(from) }, { transform: at(to) }], { duration: 700, easing: 'ease-in' }).finished;
+    if (bounce) {
+      bounce();
+      await el.animate([{ transform: at(to) }, { transform: at(to) + ' translate(-180px, -160px) rotate(-1turn)', opacity: 0 }], { duration: 600, easing: 'ease-out' }).finished;
+    }
+  } catch {} // a cancelled animation must not stop the race
+  el.remove();
 }
 
 function zisch(el) {
@@ -521,9 +627,9 @@ function knatter(racer) {
 }
 
 let bannerTimer;
-function banner(id, text = ui.items[id].use) {
-  $('banner-art').innerHTML = id ? itemSVG(id) : '';
-  $('banner-art').hidden = !id;
+function banner(text, art) {
+  $('banner-art').innerHTML = art;
+  $('banner-art').hidden = !art;
   $('banner-text').textContent = text;
   $('banner').hidden = false;
   clearTimeout(bannerTimer);
@@ -580,36 +686,49 @@ function bankScreen() {
   show('bank');
 }
 
+// One card in the Shop. A module also has its effect and whether it needs energy.
+function ware({ art, name, price, owned, got, lines = [], purchase, bought }) {
+  const card = document.createElement('div');
+  card.className = 'ware' + (owned ? ' owned' : '');
+  card.innerHTML = `<div class="ware-art">${art}</div>`;
+  card.append(note('ware-name', name), ...lines);
+  card.insertAdjacentHTML('beforeend', `<p class="price">${COIN} ${price}</p>`);
+  if (owned) {
+    card.append(note('got', got));
+    return card;
+  }
+  const b = bigButton(COIN, ui.buy, () => {
+    if (!purchase()) return;
+    save();
+    sfx('plink');
+    shopScreen(bought.replace('{name}', name));
+    comic('KLING!', $('shop'));
+  }, 'big');
+  b.disabled = state.balance < price;
+  card.append(b);
+  if (b.disabled) card.append(note('need', ui.needMore.replace('{n}', price - state.balance)));
+  return card;
+}
+
 function shopScreen(msg = '') {
   showBalance();
   $('shop-msg').textContent = msg;
-  $('wares').replaceChildren(...SHOP_ITEMS.map((id) => {
-    const card = document.createElement('div'), price = PRICES[id], owned = state.unlocks.includes(id);
-    card.className = 'ware';
-    card.innerHTML = `<div class="ware-art">${itemSVG(id)}</div><p class="ware-name"></p><p class="price">${COIN} ${price}</p>`;
-    card.querySelector('.ware-name').textContent = ui.items[id].name;
-    if (owned) {
-      card.classList.add('owned');
-      card.append(Object.assign(document.createElement('p'), { className: 'got', textContent: ui.unlocked }));
-      return card;
-    }
-    const b = document.createElement('button');
-    b.className = 'big';
-    b.innerHTML = `<span class="ico">${COIN}</span> <span></span>`;
-    b.lastChild.textContent = ui.buy;
-    b.disabled = state.balance < price;
-    b.onclick = () => {
-      if (!buy(state, id)) return;
-      save();
-      sfx('plink');
-      shopScreen(ui.boughtMsg.replace('{name}', ui.items[id].name));
-      comic('KLING!', $('shop'));
-    };
-    card.append(b);
-    if (b.disabled) card.append(Object.assign(document.createElement('p'), { className: 'need', textContent: ui.needMore.replace('{n}', price - state.balance) }));
-    return card;
+  const top = msg ? $('shelves').scrollTop : 0; // stay where he was after buying
+  $('wares').replaceChildren(...SHOP_ITEMS.map((id) => ware({
+    art: itemSVG(id), name: ui.items[id].name, price: PRICES[id],
+    owned: state.unlocks.includes(id), got: ui.unlocked, purchase: () => buy(state, id), bought: ui.boughtMsg,
+  })));
+  $('module-wares').replaceChildren(...Object.entries(MODULES).map(([id, { price, active }]) => {
+    const energy = note('ware-energy', '');
+    energy.innerHTML = active ? `<span class="ico">${ICONS.charge}</span> ` : '';
+    energy.append(active ? ui.needsEnergy.replace('{max}', ENERGY_MAX) : ui.noEnergyNeeded);
+    return ware({
+      art: ICONS[id], name: ui.modules[id].name, price, lines: [note('ware-effect', ui.modules[id].effect), energy],
+      owned: !!state.modules[id], got: ui.moduleOwned, purchase: () => buyModule(state, id), bought: ui.moduleBought,
+    });
   }));
   show('shop');
+  $('shelves').scrollTop = top;
 }
 
 // SPEC §3: one star per mastered word. Owner request: each theme is a picture (js/art.js CONSTELLATIONS) whose

@@ -36,6 +36,23 @@ export const SHIPS = {
 };
 export const SELL_BACK = 0.5; // of the price, for a bought ship
 
+// Modules and energy (SPEC §22–23): starting values, to be tuned after testing. active = needs energy.
+export const MODULES = {
+  cargo: { price: 150 },
+  shield: { price: 200, active: true },
+  claw: { price: 200, active: true },
+  turbo: { price: 250, active: true },
+  radar: { price: 250 },
+  laser: { price: 350, active: true },
+};
+export const CARGO_MAX = 4; // items he can hold with the Cargo bay
+export const CLAW_FUEL = 4; // steps of the Fuel boost with the Salvage claw
+export const TURBO_EVERY = 3; // correct answers in a row for each extra step
+export const RADAR_CHANCE = 0.25; // of 2 items in a mystery box
+export const ENERGY_MAX = 5; // races per full cell
+export const RECHARGE_PRICE = 15;
+export const LOW_ENERGY = 1; // races left when the Hangar reminds him
+
 export const FREE_HINTS = 3; // per race (SPEC §11)
 export const HINT_PRICE = 1; // Sterntaler per hint after that
 
@@ -112,6 +129,56 @@ export function earnShips(state) {
   return fresh;
 }
 
+// ---- SPEC §22 modules: state.modules = id → { ship, slot, energy }; ship null = in his module store ----
+export function buyModule(state, id) {
+  const { price, active } = MODULES[id];
+  if (state.modules[id] || state.balance < price) return false;
+  state.balance -= price;
+  state.modules[id] = { ship: null, slot: null, energy: active ? ENERGY_MAX : null };
+  return true;
+}
+
+// The id of the module in a slot of the ship he flies, or undefined.
+export const inSlot = (state, slot) => Object.keys(state.modules).find((id) => state.modules[id].ship === myShip(state) && state.modules[id].slot === slot);
+
+export function removeModule(state, id) {
+  Object.assign(state.modules[id], { ship: null, slot: null });
+}
+
+// Into a slot of the ship he flies, from his store, another slot or another ship. What was in the slot goes to his store.
+export function fitModule(state, id, slot) {
+  const ship = myShip(state);
+  if (!state.modules[id] || !(slot >= 0 && slot < TIERS[SHIPS[ship].tier].slots)) return false;
+  const old = inSlot(state, slot);
+  if (old) removeModule(state, old);
+  Object.assign(state.modules[id], { ship, slot });
+  return true;
+}
+
+const fitted = (state) => Object.keys(state.modules).filter((id) => state.modules[id].ship === myShip(state));
+
+// The modules that work right now: fitted to the ship he flies, and not empty.
+export const working = (state) => new Set(fitted(state).filter((id) => !MODULES[id].active || state.modules[id].energy > 0));
+
+// Fitted modules the Hangar reminds him about: 1 race left, or already empty.
+export const lowEnergy = (state) => fitted(state).filter((id) => MODULES[id].active && state.modules[id].energy <= LOW_ENERGY);
+
+// Call once at the end of each finished race.
+export function useEnergy(state) {
+  for (const id of fitted(state)) if (state.modules[id].energy > 0) state.modules[id].energy--;
+}
+
+export const needsCharge = (state, id) => !!MODULES[id].active && state.modules[id].energy < ENERGY_MAX;
+
+export function recharge(state, id) {
+  if (!needsCharge(state, id) || state.balance < RECHARGE_PRICE) return false;
+  state.balance -= RECHARGE_PRICE;
+  state.modules[id].energy = ENERGY_MAX;
+  return true;
+}
+
+export const orbitMax = (mods) => (mods.has('cargo') ? CARGO_MAX : ORBIT_MAX);
+
 // The ship he flies: his pick if he owns it, else the first Starter.
 export const myShip = (state) => (state.ships.includes(state.rocket) ? state.rocket : Object.keys(SHIPS)[0]);
 
@@ -167,7 +234,22 @@ export function boxItem(pool, myPlace) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-// Racers are { dist, skip, boost, warn, fired }. Returns the rivals the item hits (none for a booster).
+// Opens a mystery box: puts 1 item in his orbit, or 2 with a lucky radar. Each one without room gives Sterntaler instead.
+export function openBox(state, myPlace, mods) {
+  const items = [];
+  let coins = 0;
+  for (let n = mods.has('radar') && Math.random() < RADAR_CHANCE ? 2 : 1; n > 0; n--) {
+    if (state.orbit.length < orbitMax(mods)) {
+      const item = boxItem(itemPool(state.unlocks), myPlace);
+      state.orbit.push(item);
+      items.push(item);
+    } else coins += BOX_FULL_REWARD;
+  }
+  state.balance += coins;
+  return { items, coins };
+}
+
+// Racers are { dist, skip, boost, warn, fired }. Returns the rivals the item (or the Laser cannon) hits (none for a booster).
 export function useItem(id, me, rivals) {
   if (BOOSTS[id]) {
     me.boost = BOOSTS[id]; // replaces any active booster, never stacks
@@ -178,6 +260,7 @@ export function useItem(id, me, rivals) {
   const nearest = [...rivals].sort((a, b) => Math.abs(a.dist - me.dist) - Math.abs(b.dist - me.dist))[0];
   const hit = {
     asteroid: [ahead[0] || behind[0]],
+    laser: [ahead[0] || nearest],
     'rapid-missile-shooter': ahead.length ? ahead : [nearest],
     'distraction-satellite': rivals,
     'takeaway-satellite': rivals,
@@ -193,21 +276,28 @@ export const mayWarn = (rival, me, n, lastHit) =>
 // One answered riddle, in order: a warned hit, his move (in full, boosted or not), the Wreck's result,
 // the rivals' moves, then perhaps a new warning. The hit comes first so a correct answer always ends with him moving forward.
 // pre = his distance after the hit and before his move, so the game can show the two apart.
-// race = { racers: [me, rival, rival], n, lastHit, rivalP } (rivalP: see TIERS).
+// race = { racers: [me, rival, rival], n, lastHit, streak, rivalP, mods } (rivalP: see TIERS; mods: see working()).
+// A shot the Shield blocks still counts as a hit for the gap between hits.
 export function afterRiddle(race, correct, salvage = false) {
   const [me, ...rivals] = race.racers;
   race.n++;
+  race.streak = correct ? race.streak + 1 : 0;
   const hit = rivals.find((r) => r.warn);
+  const blocked = !!hit && race.mods.delete('shield'); // it only blocks the first shot of a race
   if (hit) {
     hit.warn = false;
-    me.dist = Math.max(0, me.dist - 1);
+    if (!blocked) me.dist = Math.max(0, me.dist - 1);
     race.lastHit = race.n;
   }
   const pre = me.dist;
-  const moved = correct ? (me.boost ? 2 : 1) : 0;
-  if (correct && me.boost) me.boost--;
+  const boosted = correct && me.boost > 0;
+  const turbo = correct && race.mods.has('turbo') && race.streak % TURBO_EVERY === 0;
+  const moved = correct + boosted + turbo;
+  if (boosted) me.boost--;
   me.dist += moved;
-  if (salvage) me.dist = correct ? me.dist + FUEL : Math.max(0, me.dist - 1);
+  const claw = race.mods.has('claw');
+  if (salvage && correct) me.dist += claw ? CLAW_FUEL : FUEL;
+  if (salvage && !correct && !claw) me.dist = Math.max(0, me.dist - 1);
   for (const r of rivals) {
     if (r.skip) r.skip--;
     else if (Math.random() < rivalP(r.dist, me.dist, race.rivalP)) r.dist++;
@@ -215,7 +305,7 @@ export function afterRiddle(race, correct, salvage = false) {
   // A hit always lands one riddle after its warning, so no warning is pending here.
   const warn = shuffle(rivals).find((r) => mayWarn(r, me, race.n, race.lastHit));
   if (warn) warn.warn = warn.fired = true;
-  return { moved, pre, hit, warn };
+  return { moved, boosted, turbo, pre, hit, blocked, warn };
 }
 
 // Steps the track shows from start to finish line. It stretches when a racer gets ahead of the 12-riddle pace

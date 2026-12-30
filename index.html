@@ -28,6 +28,7 @@
       <button id="choose-btn" class="big alt"><span class="ico" data-icon="dock"></span> <span data-ui="chooseRocket"></span></button>
     </div>
     <p id="status" class="sub"></p>
+    <div id="energy"></div>
     <p id="voice-note" class="note"></p>
     <span id="version"></span>
     <button id="parent-btn" class="big alt"><span class="ico" data-icon="gear"></span> <span data-ui="parents"></span></button>
@@ -86,9 +87,9 @@
     <div class="dock-top">
       <div class="dock-money">
         <p class="balance"><span class="coin-slot"></span> <span class="balance-n"></span></p>
-        <p id="choose-msg" role="status"></p>
+        <p id="choose-msg" class="dock-msg" role="status"></p>
       </div>
-      <div class="dock-slots"><div id="slot-ship"></div><span data-ui="slots"></span><div id="slots" role="img"></div></div>
+      <div class="dock-slots"><div id="slot-ship"></div><div><p data-ui="slots"></p><div id="slots"></div></div></div>
       <button id="choose-back" class="big alt"><span class="ico" data-icon="home"></span> <span data-ui="hangar"></span></button>
     </div>
     <div id="rockets"></div>
@@ -99,6 +100,7 @@
       <div id="finish"></div>
       <div id="lanes"></div>
       <div id="score"><span id="score-place"></span><span id="score-right"></span></div>
+      <button id="laser" hidden><span class="ico" data-icon="laser"></span><span data-ui="fire"></span></button>
       <div id="banner" hidden><span id="banner-art"></span><span id="banner-text"></span></div>
     </div>
     <div id="riddle">
@@ -130,11 +132,20 @@
     <button class="big alt home"><span class="ico" data-icon="home"></span> <span data-ui="hangar"></span></button>
   </section>
   <section id="shop" class="screen" hidden>
-    <p class="balance"><span class="coin-slot"></span> <span class="balance-n"></span></p>
-    <div id="counter" class="counter"></div>
-    <div id="wares" class="row"></div>
-    <p id="shop-msg" class="sub"></p>
-    <button class="big alt home"><span class="ico" data-icon="home"></span> <span data-ui="hangar"></span></button>
+    <div class="dock-top">
+      <div class="shop-money">
+        <p class="balance"><span class="coin-slot"></span> <span class="balance-n"></span></p>
+        <p id="shop-msg" class="dock-msg" role="status"></p>
+      </div>
+      <div id="counter" class="counter"></div>
+      <button class="big alt home"><span class="ico" data-icon="home"></span> <span data-ui="hangar"></span></button>
+    </div>
+    <div id="shelves">
+      <h2 data-ui="shopItems"></h2>
+      <div id="wares" class="wares"></div>
+      <h2 data-ui="shopModules"></h2>
+      <div id="module-wares" class="wares"></div>
+    </div>
   </section>
   <section id="sternbild" class="screen" hidden>
     <p id="test-note" class="note" data-ui="testNote" hidden></p>
@@ -191,6 +202,16 @@
       <div class="row">
         <button id="sell-no" class="big"><span class="ico" data-icon="cross"></span> <span data-ui="cancel"></span></button>
         <button id="sell-yes" class="big alt"><span class="coin-slot ico"></span> <span data-ui="sell"></span></button>
+      </div>
+    </div>
+  </section>
+  <section id="fit-ask" class="overlay" hidden>
+    <div class="funk-card">
+      <p id="fit-q" class="sub"></p>
+      <div id="store"></div>
+      <div class="row">
+        <button id="fit-shop" class="big"><span class="ico" data-icon="shop"></span> <span data-ui="shop"></span></button>
+        <button id="fit-no" class="big alt"><span class="ico" data-icon="cross"></span> <span data-ui="cancel"></span></button>
       </div>
     </div>
   </section>

@@ -23,6 +23,7 @@
     import { interior, CONSTELLATIONS, SCENES, MYSTERY_BOX, WRECK, WARNING, COIN, VAULT, COUNTER, STAR, ICONS, medal, CODE_ROCKETS, rocketSVG, ITEM_IDS, itemSVG } from '../js/art.js';
     import { rivalP, place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
       BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
+      MODULES, ENERGY_MAX, RECHARGE_PRICE, FUEL, buyModule, fitModule, removeModule, inSlot, working, orbitMax, openBox, lowEnergy, useEnergy, needsCharge, recharge,
       payRace, buy, interestOn, PRICES, INTEREST_CAP, payHint, FREE_HINTS, HINT_PRICE } from '../js/race.js';
 
     const results = [];
@@ -174,7 +175,7 @@
     check('Rival strength: a race really uses the tier of his ship', Object.values(TIERS).every(({ rivalP: base }) => {
       let moves = 0;
       for (let i = 0; i < 20000; i++) {
-        const race = { racers: [{ dist: 5 }, { dist: 5 }, { dist: 5 }], n: 0, lastHit: 0, rivalP: base };
+        const race = { racers: [{ dist: 5 }, { dist: 5 }, { dist: 5 }], n: 0, lastHit: 0, streak: 0, rivalP: base, mods: new Set() };
         afterRiddle(race, false);
         moves += race.racers[1].dist - 5;
       }
@@ -254,7 +255,7 @@
 
     // ---- Items (SPEC §5) ----
     const R = (dist, more = {}) => ({ dist, skip: 0, ...more });
-    const newRace = (d0 = 0, d1 = 0, d2 = 0) => ({ racers: [R(d0), R(d1), R(d2)], n: 0, lastHit: -Infinity, rivalP: TIERS.starter.rivalP });
+    const newRace = (d0 = 0, d1 = 0, d2 = 0, ...mods) => ({ racers: [R(d0), R(d1), R(d2)], n: 0, lastHit: -Infinity, streak: 0, rivalP: TIERS.starter.rivalP, mods: new Set(mods) });
     check('Items: boosters make the next 1 / 3 / 2 correct answers move +2, then +1', Object.entries(BOOSTS).every(([id, n]) => {
       const race = newRace(), [me, ...riv] = race.racers;
       useItem(id, me, riv);
@@ -324,6 +325,116 @@
       const r1 = newRace(4), r2 = newRace(4), r3 = newRace(0);
       afterRiddle(r1, true, true); afterRiddle(r2, false, true); afterRiddle(r3, false, true);
       return r1.racers[0].dist === 8 && r2.racers[0].dist === 3 && r3.racers[0].dist === 0;
+    })());
+
+    // ---- Modules and energy (SPEC §22–23) ----
+    const ALL = Object.keys(MODULES), ACTIVE = ALL.filter((id) => MODULES[id].active);
+    // A pilot flying `rocket` who owns every module, with the listed ones fitted from slot 0 on.
+    const crew = (rocket, ...ids) => {
+      const s = pilot({ balance: 10000, ships: Object.keys(SHIPS), rocket });
+      ALL.forEach((id) => buyModule(s, id));
+      ids.forEach((id, k) => fitModule(s, id, k));
+      s.balance = 100;
+      return s;
+    };
+    check('Modules: 6 with the right prices; 4 need energy, Cargo bay and Lucky radar don\'t', ALL.map((id) => id + MODULES[id].price).join() === 'cargo150,shield200,claw200,turbo250,radar250,laser350'
+      && ACTIVE.join() === 'shield,claw,turbo,laser');
+    check('Modules: bought once, only if he can afford it, full at first and not fitted', (() => {
+      const s = pilot({ balance: 399 });
+      return buyModule(s, 'shield') && s.balance === 199 && !buyModule(s, 'shield') && !buyModule(s, 'claw') && s.balance === 199
+        && s.modules.shield.energy === 5 && s.modules.shield.ship === null && !working(s).size;
+    })());
+    check('Modules: a ship never has more modules than slots (1 / 2 / 3)', [['rocket-1', 1], ['rocket-2', 2], ['rocket-9', 3]].every(([ship, n]) => {
+      const s = crew(ship, ...ALL);
+      return ALL.filter((id) => s.modules[id].ship === ship).length === n && !fitModule(s, 'laser', n) && !fitModule(s, 'laser', -1);
+    }));
+    check('Modules: fitting into a full slot puts the old one back in his store', (() => {
+      const s = crew('rocket-1', 'shield');
+      return fitModule(s, 'turbo', 0) && inSlot(s, 0) === 'turbo' && s.modules.shield.ship === null && s.modules.shield.slot === null;
+    })());
+    check('Modules: move freely between slots and ships, and work only on the ship he flies', (() => {
+      const s = crew('rocket-9', 'shield', 'cargo');
+      fitModule(s, 'shield', 2);
+      const moved = !inSlot(s, 0) && inSlot(s, 2) === 'shield';
+      s.rocket = 'rocket-1';
+      const off = !working(s).size;
+      fitModule(s, 'shield', 0);
+      return moved && off && [...working(s)].join() === 'shield' && s.modules.cargo.ship === 'rocket-9' && (removeModule(s, 'shield'), !working(s).size);
+    })());
+    check('Modules: one that isn\'t bought can\'t be fitted', !fitModule(pilot(), 'shield', 0));
+    check('Cargo bay: 4 items instead of 3', orbitMax(new Set()) === 3 && orbitMax(new Set(['cargo'])) === 4 && (() => {
+      const s = crew('rocket-1', 'cargo');
+      for (let i = 0; i < 4; i++) openBox(s, 2, working(s));
+      const full = s.orbit.length === 4 && s.balance === 100;
+      return full && openBox(s, 2, working(s)).coins === 5 && s.orbit.length === 4 && s.balance === 105;
+    })());
+    check('Cargo bay: removing it never throws an item away', (() => {
+      const s = crew('rocket-1');
+      s.orbit = ['asteroid', 'asteroid', 'asteroid', 'asteroid'];
+      return openBox(s, 2, working(s)).coins === 5 && s.orbit.length === 4;
+    })());
+    check('Shield: blocks the first shot of a race, not the second; the correct answer still counts', (() => {
+      const race = newRace(5, 0, 0, 'shield'), [me, a, b] = race.racers;
+      a.warn = a.fired = b.fired = true;
+      const one = afterRiddle(race, false), after1 = me.dist;
+      b.warn = true;
+      const two = afterRiddle(race, true);
+      return one.hit === a && one.blocked && after1 === 5 && two.hit === b && !two.blocked && me.dist === 5;
+    })());
+    check('Salvage claw: right = +4 instead of +3, wrong = 0 instead of −1', FUEL === 3 && (() => {
+      const right = newRace(4, 0, 0, 'claw'), wrong = newRace(4, 0, 0, 'claw');
+      afterRiddle(right, true, true); afterRiddle(wrong, false, true);
+      return right.racers[0].dist === 9 && wrong.racers[0].dist === 4;
+    })());
+    const steps = (mods, answers, item) => {
+      const race = newRace(0, 0, 0, ...mods), [me, ...riv] = race.racers;
+      if (item) useItem(item, me, riv);
+      return [...answers].map((c) => afterRiddle(race, c === '1').moved).join('');
+    };
+    check('Turbo engine: +1 extra step on the 3rd, 6th, 9th and 12th in a row', steps(['turbo'], '111111111111') === '112112112112' && steps([], '111111') === '111111');
+    check('Turbo engine: a wrong answer starts the count again', steps(['turbo'], '110111011') === '110112011');
+    check('Turbo engine: adds to a booster', steps(['turbo'], '1111', 'triple-boosters') === '2231');
+    check('Lucky radar: 2 items about 25% of the time, never without it', (() => {
+      const two = (...mods) => { let n = 0; for (let i = 0; i < 4000; i++) n += openBox({ ...pilot(), orbit: [] }, 2, new Set(mods)).items.length === 2; return n / 4000; };
+      const p = two('radar');
+      return p > 0.21 && p < 0.29 && two() === 0;
+    })());
+    check('Lucky radar: a 2nd item without room gives 5 Sterntaler', (() => {
+      for (let i = 0; i < 300; i++) {
+        const s = { ...pilot(), orbit: ['asteroid', 'asteroid'] }, r = openBox(s, 2, new Set(['radar']));
+        if (s.orbit.length !== 3 || r.items.length !== 1 || ![0, 5].includes(r.coins) || s.balance !== r.coins) return false;
+        if (r.coins) return true;
+      }
+      return false;
+    })());
+    check('Laser cannon: hits the rival directly ahead, else the nearest', hits('laser', 5, 9, 7) === '0,1' && hits('laser', 5, 2, 4) === '0,1' && hits('laser', 5, 5, 3) === '1,0');
+    check('Energy: drops by 1 per finished race, only for active modules on the ship he raced', (() => {
+      const s = crew('rocket-9', 'shield', 'cargo');
+      useEnergy(s);
+      return ENERGY_MAX === 5 && s.modules.shield.energy === 4 && s.modules.cargo.energy === null && s.modules.turbo.energy === 5
+        && (s.rocket = 'rocket-1', useEnergy(s), s.modules.shield.energy === 4);
+    })());
+    check('Energy: an empty module does nothing, stays fitted and never drops below 0', ACTIVE.every((id) => {
+      const s = crew('rocket-1', id);
+      for (let i = 0; i < 4; i++) useEnergy(s);
+      const last = working(s).has(id);
+      useEnergy(s); useEnergy(s);
+      return last && !working(s).size && s.modules[id].energy === 0 && inSlot(s, 0) === id;
+    }));
+    check('Energy: the Hangar reminds at 1 race left (and when empty), only for fitted modules', (() => {
+      const s = crew('rocket-2', 'shield', 'radar'), seen = [];
+      s.modules.turbo.energy = 1;
+      for (let i = 0; i < 5; i++) { useEnergy(s); seen.push(lowEnergy(s).join()); }
+      return seen.join('|') === '|||shield|shield';
+    })());
+    check('Energy: a recharge costs 15 and sets 5; not when full, passive or too poor', (() => {
+      const s = crew('rocket-2', 'shield', 'cargo');
+      const full = !recharge(s, 'shield') && !recharge(s, 'cargo') && !needsCharge(s, 'cargo') && s.balance === 100;
+      for (let i = 0; i < 5; i++) useEnergy(s);
+      const ok = recharge(s, 'shield') && s.modules.shield.energy === 5 && s.balance === 85;
+      useEnergy(s);
+      s.balance = 14;
+      return RECHARGE_PRICE === 15 && full && ok && !recharge(s, 'shield') && s.balance === 14 && s.modules.shield.energy === 4;
     })());
 
     // ---- Rivals fire back (SPEC §4), simulated over many races ----
@@ -468,10 +579,10 @@
     check('PIN: stored as a hash, never as the digits', /^[0-9a-f]{64}$/.test(h1) && !h1.includes('1234') && h1 === await hashPin('1234') && h1 !== await hashPin('1235'));
     check('Reset: erases Sterntaler, unlocks, items, words and stars; ships back to the 3 Starters; keeps PIN and settings', (() => {
       const s = { ...freshSave(), pin: h1, settings: { racesPerDay: 1, speechRate: 1 }, rocket: 'rocket-2', ships: [...STARTER_SHIPS, 'rocket-2'], wins: 6, briefingSeen: true, balance: 99,
-        lastInterest: { date: T, amount: 5 }, unlocks: ['double-boosters'], orbit: ['asteroid'], racesPlayed: 7, words: { 'de-rot': at(5, true) } };
+        lastInterest: { date: T, amount: 5 }, unlocks: ['double-boosters'], orbit: ['asteroid'], modules: { shield: { ship: 'rocket-2', slot: 0, energy: 2 } }, racesPlayed: 7, words: { 'de-rot': at(5, true) } };
       const r = resetProgress(s);
       return r.pin === h1 && r.settings.racesPerDay === 1 && r.settings.speechRate === 1 && r.balance === 0 && !r.unlocks.length
-        && !r.orbit.length && !Object.keys(r.words).length && r.lastInterest === null && r.wins === 0 && r.ships.join() === STARTER_SHIPS.join() && r.rocket === 'rocket-1' && r.racesPlayed === 0 && r.version === 2;
+        && !r.orbit.length && !Object.keys(r.modules).length && !Object.keys(r.words).length && r.lastInterest === null && r.wins === 0 && r.ships.join() === STARTER_SHIPS.join() && r.rocket === 'rocket-1' && r.racesPlayed === 0 && r.version === 2;
     })());
     check('Settings: races per day 1 blocks the 2nd race', !canRace(countRace({ date: null, count: 0 }, T), 1, T));
     check('Save: an older save without races played still loads', loadSave(fakeStore({ [SAVE_KEY]: JSON.stringify({ version: 1, words: {} }) })).racesPlayed === 0);
@@ -484,6 +595,7 @@
     }
 
     check('UI text file loads', !!ui);
+    check('Modules: every module has a name, an effect line and an icon', ALL.every((id) => ui?.modules[id]?.name && ui.modules[id].effect && ICONS[id]));
 
     const sw = await fetch('../sw.js').then((r) => r.text());
     check('Version in sw.js matches js/version.js (' + VERSION + ')', sw.includes(`const VERSION = '${VERSION}';`));

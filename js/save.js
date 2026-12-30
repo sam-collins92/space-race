@@ -5,7 +5,7 @@ export const SAVE_KEY = 'spacerace.save';
 
 export const STARTER_SHIPS = Object.keys(SHIPS).filter((id) => SHIPS[id].tier === 'starter'); // SPEC §21
 
-// modules, tracks and lastTrack are saved from version 2 on, but only used from Stages 10–11.
+// tracks and lastTrack are saved from version 2 on, but only used from Stage 11.
 export const freshSave = () => ({
   version: 2,
   pin: null,
@@ -21,7 +21,7 @@ export const freshSave = () => ({
   wins: 0,
   hintsUsed: [], // words whose English he has seen in the current race
   ships: [...STARTER_SHIPS],
-  modules: {}, // id → { ship, slot, energy }
+  modules: {}, // id → { ship, slot, energy } (js/race.js)
   tracks: ['sternenstrasse'],
   lastTrack: 'sternenstrasse',
   words: {},
