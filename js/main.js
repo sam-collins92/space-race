@@ -1004,7 +1004,7 @@ function showRiddleText(text, word) {
     b.onclick = () => {
       const clean = token.replace(/[^\p{L}-]/gu, '');
       say(clean);
-      const hint = hintFor(clean, word, packs, state.words);
+      const hint = hintFor(clean, word, packs);
       if (!hint) return;
       const before = hintCost(state);
       useHint(state, clean.toLowerCase());
