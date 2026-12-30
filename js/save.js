@@ -14,6 +14,7 @@ export const freshSave = () => ({
   briefingSeen: false,
   balance: 0,
   lastInterest: null,
+  interestLog: [], // the last payments, newest first
   unlocks: [],
   orbit: [],
   racesToday: { date: null, count: 0 },
@@ -47,7 +48,7 @@ export function loadSave(store = localStorage) {
     const s = JSON.parse(raw);
     // Spreading over freshSave() lets a future version add fields without losing old progress.
     if (s && s.words && typeof s.words === 'object') {
-      if (s.version === 2) return { ...freshSave(), ...s };
+      if (s.version === 2) return { ...freshSave(), interestLog: s.lastInterest?.amount ? [s.lastInterest] : [], ...s };
       if (s.version === 1) {
         try { store.setItem(SAVE_KEY + '.v1', raw); } catch {}
         return upgradeV1(s);

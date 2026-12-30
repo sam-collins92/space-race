@@ -368,17 +368,17 @@ export const ICONS = {
   key: icon(`${ht(`<path d="M46 42H94V58H86V72H74V58H46Z" fill="#FFB000"/>`)}${ht(`<circle cx="28" cy="50" r="24" fill="#FFB000"/>`)}<circle cx="24" cy="50" r="8" fill="#1E2A55"/>`),
   // Modules (SPEC §22), named by their id in js/race.js. A cargo crate, a shield, a grabbing claw on an arm,
   // an engine flying to the right, a radar dish with a signal, and a ray gun.
-  cargo: icon(`${ht(`<rect x="16" y="32" width="68" height="52" rx="7" fill="#FFB000"/>`)}<path d="M16 50H84M38 32V84M62 32V84" fill="none"/>
-    <path d="M39 32V22H61V32" fill="none" stroke="#2DE2E6" stroke-width="7"/><rect x="42" y="56" width="16" height="15" rx="3" fill="#2DE2E6"/>`),
+  cargo: icon(`${ht(`<rect x="16" y="27" width="68" height="52" rx="7" fill="#FFB000"/>`)}<path d="M16 45H84M38 27V79M62 27V79" fill="none"/>
+    <path d="M39 27V17H61V27" fill="none" stroke="#2DE2E6" stroke-width="7"/><rect x="42" y="51" width="16" height="15" rx="3" fill="#2DE2E6"/>`),
   shield: icon(`${ht(`<path d="M50 6L90 20V48Q88 80 50 96Q12 80 10 48V20Z" fill="#2DE2E6"/>`)}
     <path d="M50 24L74 32V50Q72 68 50 78Q28 68 26 50V32Z" fill="#1E2A55"/><path d="${starPath(50, 50, 16)}" fill="#FFB000"/>`),
   claw: icon(`${ht(`<rect x="40" y="4" width="20" height="38" rx="6" fill="#8A9BD0"/>`)}
     ${ht(`<path d="M40 44L16 58L22 90L38 96L32 70L50 58L68 70L62 96L78 90L84 58L60 44Z" fill="#FF3EA5"/>`)}<circle cx="50" cy="44" r="12" fill="#FFB000"/>`),
   turbo: icon(`<g transform="rotate(90 50 50)"><path d="M32 56Q22 82 50 98Q78 82 68 56Z" fill="#FFB000"/><path d="M42 58Q38 74 50 84Q62 74 58 58Z" fill="#F4F6FF"/>
     ${ht(`<path d="M34 6H66L64 30L78 58H22L36 30Z" fill="#FF3EA5"/>`)}<path d="M36 30H64M29 44H71" fill="none"/></g>`),
-  radar: icon(`${ht(`<path d="M42 56L30 88H70L56 56Z" fill="#8A9BD0"/>`)}
-    ${ht(`<path d="M20 26A36 36 0 0 0 71 75Z" fill="#2DE2E6"/>`)}<path d="M46 50L62 34" fill="none"/><circle cx="63" cy="33" r="7" fill="#FF3EA5"/>
-    <path d="M66 15Q81 18 83 33" fill="none" stroke="#FFB000" stroke-width="7"/>`),
+  radar: icon(`${ht(`<path d="M42 66H52L64 91H30Z" fill="#8A9BD0"/>`)}
+    ${ht(`<path d="M26 22A34 34 0 0 0 76 70Z" fill="#2DE2E6"/>`)}<path d="M51 46L64 33" fill="none"/><circle cx="65" cy="32" r="7" fill="#FF3EA5"/>
+    <path d="M67 15Q81 17 83 31" fill="none" stroke="#FFB000" stroke-width="7"/>`),
   // A toy ray gun: grip and trigger, a finned barrel, and a glowing muzzle.
   laser: icon(`${ht(`<path d="M20 48H44L36 84H14Z" fill="#FF3EA5"/>`)}<path d="M42 52Q44 68 58 64Q62 60 60 52" fill="none"/>
     ${ht(`<path d="M10 30Q12 22 24 22H60L66 28V46L60 52H18Q8 50 10 30Z" fill="#8A9BD0"/>`)}<path d="M22 22L30 12H44V22" fill="#FFB000"/>

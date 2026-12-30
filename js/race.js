@@ -13,6 +13,7 @@ export const PAY_CORRECT = 2; // Sterntaler per correct answer in a finished rac
 export const PLACE_BONUS = [10, 5, 0]; // on top, for 1st, 2nd, 3rd place; needs at least 1 correct answer
 export const INTEREST = 0.1; // of the balance, paid when the day's first race finishes
 export const INTEREST_CAP = 50; // most interest in one day
+export const INTEREST_SHOWN = 7; // payments listed in the Sternenbank
 export const PRICES = { 'double-boosters': 150, 'rapid-missile-shooter': 300, 'takeaway-satellite': 500 };
 
 // Ships (SPEC §21): starting values, to be tuned after testing. rivalP = the rivals' base chance to move after a riddle.
@@ -56,29 +57,31 @@ export const LOW_ENERGY = 1; // races left when the Hangar reminds him and the S
 export const FREE_HINTS = 3; // per race (SPEC §11)
 export const HINT_PRICE = 1; // Sterntaler per hint after that
 
-// Call when a hint is shown; returns what it cost. Never refused: with an empty bank it's free.
-export function payHint(state, word) {
-  if (state.hintsUsed.includes(word)) return 0;
-  const cost = state.hintsUsed.length < FREE_HINTS ? 0 : Math.min(HINT_PRICE, state.balance);
-  state.hintsUsed.push(word);
-  state.balance -= cost;
-  return cost;
+// Call when a hint is shown. Never refused.
+export function useHint(state, word) {
+  if (!state.hintsUsed.includes(word)) state.hintsUsed.push(word);
 }
+
+// What this race's hints have cost so far. Taken off the race's earnings at the end, never off the Sternenbank.
+export const hintCost = (state) => Math.max(0, state.hintsUsed.length - FREE_HINTS) * HINT_PRICE;
 
 export const interestOn = (balance) => Math.min(INTEREST_CAP, Math.floor(balance * INTEREST));
 
 // SPEC §8, at the end of a race. Interest is on the savings he raced in with (so not on the first day),
-// once per calendar day; nothing is ever deducted. lastInterest = { date, amount } of the last payment.
+// once per calendar day. lastInterest = { date, amount } of the last payment; interestLog = the last few, newest first.
+// The hints lower what the race earns, but never below 0.
 export function payRace(state, myPlace, correct, today) {
   let interest = 0;
   if (state.lastInterest?.date !== today) {
     interest = interestOn(state.balance);
     state.lastInterest = { date: today, amount: interest };
+    if (interest) state.interestLog = [state.lastInterest, ...state.interestLog].slice(0, INTEREST_SHOWN);
   }
   const bonus = correct ? PLACE_BONUS[myPlace - 1] : 0;
-  const earned = correct * PAY_CORRECT + bonus;
+  const hints = hintCost(state);
+  const earned = Math.max(0, correct * PAY_CORRECT + bonus - hints);
   state.balance += interest + earned;
-  return { earned, bonus, interest };
+  return { earned, bonus, hints, interest };
 }
 
 // False (and nothing changes) if it's already his or he can't afford it, so the balance never goes below 0.
