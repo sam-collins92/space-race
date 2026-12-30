@@ -4,7 +4,7 @@ import { speak, germanVoice, voiceReady, hasSpoken, unlockSpeech } from './voice
 import { isoDate, answer, riddleFor, composeRace, pickChoices, speakingSlots, progressReport, hintFor, RACE_LEN } from './engine.js';
 import { loadSave, writeSave, resetProgress, hashPin } from './save.js';
 import { place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, PAY_CORRECT, SPEAK_REWARD, afterRiddle, trackLen, useItem, wreckSlot, salvageWord,
-  BOX_AT, BOOSTS, payRace, payHint, FREE_HINTS, buy, PRICES, SHOP_ITEMS, interestOn, FUEL, CLAW_FUEL, openBox,
+  BOX_AT, BOOSTS, payRace, useHint, hintCost, FREE_HINTS, buy, PRICES, SHOP_ITEMS, interestOn, FUEL, CLAW_FUEL, openBox,
   MODULES, ENERGY_MAX, RECHARGE_PRICE, buyModule, fitModule, removeModule, inSlot, working, orbitMax, lowEnergy, useEnergy, needsCharge, recharge } from './race.js';
 import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, BOLT, MYSTERY_BOX, WRECK, WARNING,
   COIN, VAULT, COUNTER, STAR, ICONS, medal, CONSTELLATIONS } from './art.js';
@@ -130,15 +130,6 @@ function voiceNote() { $('voice-note').textContent = germanVoice() ? '' : ui.noG
 function showBalance() {
   for (const el of document.querySelectorAll('.balance-n')) el.textContent = state.balance;
   for (const el of document.querySelectorAll('.balance')) el.setAttribute('aria-label', `${state.balance} ${ui.balance}`);
-}
-
-// Owner request: his Sterntaler on the track change the moment he earns or spends some during a race.
-const signed = (n) => (n < 0 ? '−' : '+') + Math.abs(n);
-function purse(change) {
-  showBalance();
-  const el = Object.assign(document.createElement('span'), { className: 'change' + (change < 0 ? ' less' : ''), textContent: signed(change) });
-  el.onanimationend = () => el.remove();
-  $('purse').append(el);
 }
 
 function showHangar() {
@@ -412,9 +403,7 @@ async function race() {
   };
   $('quit').hidden = false;
   state.hintsUsed = [];
-  hintsPaid = 0;
   showHintCount();
-  showBalance();
   $('planets').innerHTML = SCENES[Math.floor(Math.random() * SCENES.length)];
   $('lanes').replaceChildren(rivals[0].el, me.el, rivals[1].el); // his lane in the middle, so his orbit fits on the track
   len = RACE_LEN;
@@ -530,10 +519,7 @@ async function race() {
     if (isBox && correct) {
       const { items, coins } = openBox(state, place(me.dist, rivals.map((r) => r.dist)), mods), names = items.map((x) => ui.items[x].name);
       if (items.length) showOrbit(state.orbit.length - items.length);
-      if (coins) {
-        comic('KLING!', $('track'));
-        purse(coins);
-      }
+      if (coins) comic('KLING!', $('track'));
       banner([names.length === 2 ? ui.newItems.replace('{a}', names[0]).replace('{b}', names[1]) : names.length ? ui.newItem.replace('{name}', names[0]) : '',
         coins ? ui.orbitFull.replace('{n}', coins) : ''].join(' ').trim(), items.map((x) => itemSVG(x)).join(''));
       save();
@@ -668,37 +654,43 @@ function flash(el, cls = 'surge') {
   el.classList.add(cls);
 }
 
-function results(p, right, { earned, bonus, interest }, stars, ships) {
+function results(p, right, { earned, bonus, hints }, stars, ships) {
   $('medal').innerHTML = medal(p);
   $('place').textContent = ui.places[p - 1];
   // A ship he has just earned takes the place of his own rocket (SPEC §21).
   $('result-rocket').innerHTML = (ships.length ? ships.map((id) => shipLook(id, drawings, CODE_ROCKETS)) : [mine()]).map((r) => rocketSVG(r, 'cyan')).join('');
   $('new-ship').hidden = !ships.length;
-  // The hints were already paid during the race; here they only count in the race's total.
-  const total = earned - hintsPaid;
-  $('earned').textContent = ui.earned.replace('{n}', signed(total));
+  $('earned').textContent = ui.earned.replace('{n}', earned);
   // Without a correct answer the place pays nothing, so it isn't listed.
   $('pay-sum').textContent = ui.paySum.replace('{n}', right).replace('{each}', PAY_CORRECT).replace('{sum}', right * PAY_CORRECT)
     + (right ? ui.payPlace.replace('{place}', ui.placeShort[p - 1]).replace('{n}', bonus) : '')
-    + (hintsPaid ? ui.payHints.replace('{n}', hintsPaid) : '');
-  $('interest-win').innerHTML = `<span class="ico">${ICONS.bank}</span>`;
-  $('interest-win').append(ui.interestWin.replace('{n}', interest));
-  $('interest-win').hidden = !interest;
+    + (hints ? ui.payHints.replace('{n}', hints) : '')
+    + (hints > right * PAY_CORRECT + bonus ? ui.payFloor : '');
   $('new-stars').innerHTML = `${ui.newStars} ${stars.map((w) => `<span class="ico">${STAR}</span>${w.emoji}`).join(' ')}`; // emoji come from the reviewed content file
   $('new-stars').hidden = !stars.length;
   show('results');
   sfx('chime');
-  if (total > 0 || interest) setTimeout(() => { comic('KLING!', $('results')); sfx('plink'); }, 700);
+  if (earned) setTimeout(() => { comic('KLING!', $('results')); sfx('plink'); }, 700);
   if (ships.length) setTimeout(() => { zisch($('result-rocket')); }, 1900); // after KLING! has faded
 }
 
-// SPEC §3/§8: all his Sterntaler live here; today's interest is shown once paid, or what a race today would pay.
+// SPEC §3/§8: all his Sterntaler live here; every interest payment is listed, or what a race today would pay.
 function bankScreen() {
   showBalance();
   const paid = state.lastInterest?.date === isoDate();
   $('bank-today').textContent = paid
     ? ui.interestPaid.replace('{n}', state.lastInterest.amount)
     : ui.interestNext.replace('{n}', interestOn(state.balance));
+  // Today's payment is the first row of the list, so it isn't said twice.
+  $('bank-today').hidden = paid && state.lastInterest.amount > 0;
+  $('bank-log-box').hidden = !state.interestLog.length;
+  $('bank-log').replaceChildren(...state.interestLog.map(({ date, amount }) => {
+    const row = document.createElement('li'), day = document.createElement('span'), sum = document.createElement('span');
+    day.textContent = date === isoDate() ? ui.today : new Date(date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    sum.innerHTML = `+${amount} ${COIN}`;
+    row.append(day, sum);
+    return row;
+  }));
   show('bank');
 }
 
@@ -934,7 +926,6 @@ async function funkspruch(word) {
     const both = async () => { await hear(); await playBlob(rec); };
     await both();
     state.balance += SPEAK_REWARD;
-    purse(SPEAK_REWARD);
     save();
     comic('KLING!', $('funk'));
     sfx('plink');
@@ -1015,9 +1006,9 @@ function showRiddleText(text, word) {
       say(clean);
       const hint = hintFor(clean, word, packs, state.words);
       if (!hint) return;
-      const cost = payHint(state, clean.toLowerCase());
-      hintsPaid += cost;
-      if (cost) purse(-cost);
+      const before = hintCost(state);
+      useHint(state, clean.toLowerCase());
+      const cost = hintCost(state) - before;
       save();
       showHintCount();
       showBubble(b, hint, cost);
@@ -1027,8 +1018,8 @@ function showRiddleText(text, word) {
 }
 
 // Free hints left (3 to 0), then the Sterntaler this race's hints have cost so far (−1, −2, …).
-let hintsPaid = 0;
 function showHintCount() {
+  const hintsPaid = hintCost(state);
   const left = Math.max(0, FREE_HINTS - state.hintsUsed.length);
   $('hints').classList.toggle('paid', hintsPaid > 0);
   $('hint-bulb').innerHTML = hintsPaid ? ICONS.hintPaid : ICONS.hint;

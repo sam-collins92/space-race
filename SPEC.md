@@ -44,11 +44,11 @@ Daily race cap reached: the Race button shows "Die Rakete lädt auf!" with the s
 | **Hangar (home)** | His rocket with its orbiting items, his Sterntaler balance, a large **Race** button (opens Track select), buttons for Sternenbank, Sternbild and Shop, and a **"Space Dock"** button (where he chooses, buys, sells and upgrades ships). A small ⚙️ in a corner opens the parent area. A 🔋 reminder appears when a fitted module has 1 race of energy left or is empty (section 23); tapping it opens the Space Dock. |
 | **Track select** | Opens after tapping Race. The 4 tracks (section 24) as large cards with their German names and a preview of their background. The last-used track is preselected, so one tap on **"Los!"** starts the race. Locked tracks are dimmed with a 🔒 and show what unlocks them, with progress (for example "Finish 10 races: 4/10") or their price. ◀ back to the Hangar. |
 | **Space Dock** (ships) | All 9 ships in 3 rows, one per tier (section 21), as glowing line art. **Owned ships:** tap to fly it (a short confirmation and a "ZISCH!"). **Locked ships:** dimmed, with a 🔒 and either their price with a "Buy" button or their unlock condition with progress. The ship he flies shows its **upgrade slots**; tapping a slot opens his module store to fit or remove a module, and each fitted active module shows its energy, plus a 🔋 "Recharge" button in a warning colour once it has 1 race left or is empty. Bought ships show "Sell", whether or not he is flying them (section 21). |
-| **Race** | Top 40%: the race track (comic effects allowed), with his Sterntaler balance below the score box; it changes the moment he earns or spends some. Bottom 60%: the calm riddle area (riddle text, 🔊 replay, 3 picture buttons, and a small "Quit race" button in the corner). |
+| **Race** | Top 40%: the race track (comic effects allowed). Bottom 60%: the calm riddle area (riddle text, 🔊 replay, 3 picture buttons, and a small "Quit race" button in the corner). |
 | **Quit race** | Asks "Quit this race?" with "Keep racing" and "Quit race". Quitting returns to the Hangar; the race can't be resumed, and it **doesn't count** towards the daily race limit. Answers already given still count for learning, and Sterntaler and items already won are kept. |
 | **Speaking step (Funkspruch)** | Appears as an overlay during the race (see section 12). |
 | **Results** | Finishing place (1st/2nd/3rd), Sterntaler earned minus what this race's hints cost, any new stars. A "Zurück zum Hangar" (back to the hangar) button. |
-| **Sternenbank** | A vault of glowing coins, the balance, and today's interest. Explains in English: "The bank pays you 10% each day you race!" |
+| **Sternenbank** | A vault of glowing coins, the balance, and a list of the last 7 interest payments with their day (or what a race today would pay). Explains in English: "The bank pays you 10% each day you race!" |
 | **Sternbild** | **One page per word pack.** Page 1 is the existing Pack 1 star map, **unchanged**: each theme is one original picture (Farben: a rainbow, Zahlen: a rocket, Körper: a waving astronaut, Natur: a shooting star, Tiere: a sitting cat) whose faint outline shows from the start; each mastered word lights its star, and the lines between lit stars light up, so the pictures fill in over time. Page 2 does the same for Pack 2's 5 themes with new original pictures (Im Weltall: a ringed planet, Fahrzeuge: a car, Essen: an apple, Kleidung: a crown, Zuhause: a house). Tapping a star shows the emoji and speaks the word with its article. **Moving between pages:** swipe left or right, **and** ◀ ▶ buttons, with page dots (● ○). Each page shows its own count ("⭐ 34 / 51", "⭐ 0 / 88"); the Hangar shows the overall total. |
 | **Shop** | Three sections: **Items** (the 3 unlockable items, each with his drawing, its price and a "Buy" button; bought items say "Unlocked ✓"), **Modules** (the 6 modules of section 22, each with an icon, a one-line effect, its price and whether it needs energy) and **Tracks** (the track that is bought, section 24). Ships are bought in the Space Dock. |
 | **Parent area** | See section 18. |
@@ -120,14 +120,14 @@ All values are **starting values, to be tuned after testing.** They live as name
 
 | What | Value |
 |---|---|
-| Race earnings | **2** Sterntaler per correct answer, plus a place bonus: 1st **+10**, 2nd **+5**, 3rd **+0**. A race with **no correct answers earns nothing,** whatever the place. Wreck salvage and mystery-box riddles count like any other riddle. The Results screen shows the breakdown, for example "8 correct × 2 = 16, 2nd place +5", and ", hints −3" if he paid for hints; the total shown includes that (the hints themselves are paid during the race) |
+| Race earnings | **2** Sterntaler per correct answer, plus a place bonus: 1st **+10**, 2nd **+5**, 3rd **+0**. A race with **no correct answers earns nothing,** whatever the place. Wreck salvage and mystery-box riddles count like any other riddle. The Results screen shows the breakdown, for example "8 correct × 2 = 16, 2nd place +5", and ", hints −3" if he used paid hints. The hints are taken off these race earnings, never off the bank, and **the race total is never below 0** |
 | Speaking step | **+1** per recording |
 | Mystery box with full orbit | **+5** |
 | **Sternenbank interest** | When the **first race of a calendar day** finishes, the bank pays **10% of the balance** (rounded down), **capped at 50 per day.** No interest on days without a race, and **nothing is ever deducted** |
 | Shop prices | Double boosters **150**, Rapid missile shooter **300**, Takeaway satellite **500** |
 
 - **All Sterntaler live in the Sternenbank,** so his balance is his savings. Spending lowers the balance, and therefore tomorrow's interest. That trade-off is the lesson.
-- **Interest moment:** on the Results screen of the day's first race, show "+N Sterntaler interest from the Sternenbank! 🏦" with the "KLING!" comic word.
+- **Interest is shown only in the Sternenbank,** never on the Results screen.
 
 ---
 
@@ -178,8 +178,8 @@ If a word has fewer riddles than the level asks for, use its highest available r
 - The riddle text is shown large. **Every word is tappable.**
   - **A taught word he has already met:** the iPad speaks it.
   - **A hint word** (from any installed pack's hint list, matched case-insensitively), **or a taught word he hasn't met yet** that is on a hint list: the iPad speaks it, and a small bubble shows its English hint for 3 seconds.
-  - **Hint cost:** hearing a word is always free. The English bubble costs: each race has **3 free hints**; after that, each hint costs **1 Sterntaler**, shown in the bubble as "−1" and a coin. Tapping a word whose hint he already saw in this race is free. **A hint is never refused:** at a balance of 0 it is shown for free.
-  - **Hint counter:** a pill-shaped box at the top right of the riddle area, similar to the race's score box but quieter, and always the same size. An amber 💡 with the free hints left (3, 2, 1, 0), then a pink 💡 with the total Sterntaler paid for hints in this race (−1, −2, …).
+  - **Hint cost:** hearing a word is always free. The English bubble costs: each race has **3 free hints**; after that, each hint takes **1 Sterntaler off this race's earnings** (section 8), shown in the bubble as "−1" and a coin. Tapping a word whose hint he already saw in this race is free. **A hint is never refused.** Quitting the race costs nothing.
+  - **Hint counter:** a pill-shaped box at the top right of the riddle area, similar to the race's score box but quieter, and always the same size. An amber 💡 with the free hints left (3, 2, 1, 0), then a pink 💡 with the total Sterntaler this race's hints cost (−1, −2, …).
   - **An animal sound** (*Wau wau, Muh…*): the iPad speaks it.
 - **English never appears anywhere else in the learning flow,** except the Missionsbriefing subtitles.
 
@@ -268,7 +268,7 @@ If a word has fewer riddles than the level asks for, use its highest available r
 
 - **Where:** `localStorage` under the key `spacerace.save`, as one JSON object, now `"version": 2`.
 - **Upgrading a version 1 save (must never lose progress):** keep everything (words, boxes, stars, Sterntaler, item unlocks, orbit items, settings, PIN). Give him the 3 Starter ships. If his chosen rocket is no longer owned, switch him to `rocket-1`. Start the new counters (wins, races finished) from any matching numbers the save already has, otherwise from 0. Keep a copy of the version 1 save under `spacerace.save.v1` before upgrading.
-- **What:** PIN (stored as a hash, never as plain text), settings, chosen rocket, owned ships, owned modules and which ship slot each is fitted to, each module's energy, owned tracks, last-used track, wins and races-finished counters, hints used in the current race, Missionsbriefing seen, Sterntaler balance, last interest date, shop unlocks, orbit items, races played today and their date, and per-word progress (`id → {box, due, mastered, timesWrong, lastWrong}`).
+- **What:** PIN (stored as a hash, never as plain text), settings, chosen rocket, owned ships, owned modules and which ship slot each is fitted to, each module's energy, owned tracks, last-used track, wins and races-finished counters, hints used in the current race, Missionsbriefing seen, Sterntaler balance, last interest payments, shop unlocks, orbit items, races played today and their date, and per-word progress (`id → {box, due, mastered, timesWrong, lastWrong}`).
 - **When:** after every riddle answer and every purchase, so quitting mid-race loses at most the race in progress (an unfinished race is simply abandoned).
 - **If the save is missing or unreadable:** start fresh, and never crash. If it is unreadable, keep a copy under `spacerace.save.broken` before starting fresh, so data isn't silently destroyed.
 - The parent area states plainly: "Progress is stored only on this iPad. Deleting the game deletes progress."
@@ -305,7 +305,7 @@ Don't build: cosmetics or rocket paint, word-pack downloading, other languages, 
 - **Catch-up rule** values of `p`.
 - **Rivals fire back:** never more than 1 shot per rival per race; at least 3 riddles between hits; no hit lands after riddle 10; a rival ahead of him never fires; a hit never takes him below 0; a correct answer on the same riddle still counts in full.
 - **Content files:** every word has 1–3 riddles; every riddle ends in "?"; every emoji is present; every id is unique across all packs; no emoji is used twice across packs.
-- **Hints:** 3 free per race, then 1 each; a repeat tap on the same word in a race is free; never below 0 and never refused; an unmet taught word still shows its hint.
+- **Hints:** 3 free per race, then 1 each; a repeat tap on the same word in a race is free; taken off the race's earnings, which never go below 0; never refused; an unmet taught word still shows its hint.
 - **Ships:** starters can't be sold; selling the ship he's flying switches him to rocket-1; selling returns 50% (rounded down) and moves fitted modules back to storage; a ship never has more modules than slots.
 - **Modules:** each module's effect (section 22); energy drops by 1 per finished race only while fitted; an empty module does nothing and is never removed; recharge sets 5.
 - **Rival strength** per tier, including the catch-up offsets.

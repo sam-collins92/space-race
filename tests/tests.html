@@ -24,7 +24,7 @@
     import { rivalP, place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
       BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
       MODULES, ENERGY_MAX, RECHARGE_PRICE, FUEL, buyModule, fitModule, removeModule, inSlot, working, orbitMax, openBox, lowEnergy, useEnergy, needsCharge, recharge,
-      payRace, buy, interestOn, PRICES, INTEREST_CAP, payHint, FREE_HINTS, HINT_PRICE } from '../js/race.js';
+      payRace, buy, interestOn, PRICES, INTEREST_CAP, useHint, hintCost, INTEREST_SHOWN, FREE_HINTS, HINT_PRICE } from '../js/race.js';
 
     const results = [];
     const check = (name, ok, detail = '') => results.push({ name, ok, detail });
@@ -53,11 +53,21 @@
         && hintFor('Seiten', packs[1].words[0], packs, {}) === packs[1].hints.seiten && packs[0].hints.seiten !== packs[1].hints.seiten);
       check('Answer: "eins" has its own spoken answers for noses and suns', eins.riddles.map((r) => r.say).join() === ',Eine Nase!,Eine Sonne!');
     }
-    const tapHints = (balance, ...taps) => { const s = { ...freshSave(), balance }; return { costs: taps.map((w) => payHint(s, w)).join(), left: s.balance }; };
-    check('Hints: 3 free per race, then 1 Sterntaler each', FREE_HINTS === 3 && HINT_PRICE === 1
-      && tapHints(10, 'a', 'b', 'c', 'd', 'e').costs === '0,0,0,1,1' && tapHints(10, 'a', 'b', 'c', 'd', 'e').left === 8);
+    const tapHints = (balance, ...taps) => {
+      const s = { ...freshSave(), balance };
+      const costs = taps.map((w) => { const before = hintCost(s); useHint(s, w); return hintCost(s) - before; }).join();
+      return { s, costs };
+    };
+    check('Hints: 3 free per race, then 1 Sterntaler each', FREE_HINTS === 3 && HINT_PRICE === 1 && tapHints(10, 'a', 'b', 'c', 'd', 'e').costs === '0,0,0,1,1');
     check('Hints: tapping the same word again in a race is free', tapHints(10, 'a', 'a', 'b', 'c', 'd', 'd', 'a').costs === '0,0,0,0,1,0,0');
-    check('Hints: never refused and never below 0 with an empty bank', tapHints(1, 'a', 'b', 'c', 'd', 'e').costs === '0,0,0,1,0' && tapHints(1, 'a', 'b', 'c', 'd', 'e').left === 0);
+    check('Hints: taken off the race\'s earnings at the end, never off the Sternenbank', (() => {
+      const { s } = tapHints(5, 'a', 'b', 'c', 'd', 'e'), during = s.balance, r = payRace(s, 1, 12, '2026-12-31');
+      return during === 5 && r.hints === 2 && r.earned === 32 && s.balance === 37;
+    })());
+    check('Hints: a race never earns less than 0, however many hints', (() => {
+      const { s } = tapHints(5, ...'abcdefghij'), r = payRace(s, 3, 1, '2026-12-31');
+      return r.hints === 7 && r.earned === 0 && s.balance === 5;
+    })());
 
     // ---- Boxes (SPEC §9) ----
     const T = '2026-12-31';
@@ -525,6 +535,15 @@
     check('Economy: interest only once per day', (() => {
       const s = wallet(200); payRace(s, 1, 10, T); const r = payRace(s, 3, 5, T);
       return r.interest === 0 && s.balance === 200 + 20 + 30 + 10 && s.lastInterest.amount === 20;
+    })());
+    check('Economy: the bank lists each interest payment, newest first, and keeps the last ' + INTEREST_SHOWN, (() => {
+      const s = wallet(200);
+      for (let d = 1; d <= 9; d++) { payRace(s, 3, 1, '2027-01-0' + d); payRace(s, 3, 1, '2027-01-0' + d); }
+      return s.interestLog.length === 7 && s.interestLog[0].date === '2027-01-09' && s.interestLog[6].date === '2027-01-03' && s.interestLog[0].amount === s.lastInterest.amount;
+    })());
+    check('Economy: an older save\'s last interest payment is the first one listed', (() => {
+      const { interestLog, ...old } = wallet(200, { date: T, amount: 12 });
+      return loadSave({ getItem: () => JSON.stringify(old), setItem() {} }).interestLog[0].amount === 12;
     })());
     check('Economy: days without a race pay nothing (no catching up)', (() => {
       const s = wallet(200, { date: '2026-12-20', amount: 0 }); return payRace(s, 3, 5, T).interest === 20;
