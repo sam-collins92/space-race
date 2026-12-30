@@ -224,11 +224,13 @@
     },
     {
      "de": "Wie viele Nasen hast du?",
-     "en": "How many noses do you have?"
+     "en": "How many noses do you have?",
+     "say": "Eine Nase!"
     },
     {
      "de": "Wie viele Sonnen siehst du am Himmel?",
-     "en": "How many suns do you see in the sky?"
+     "en": "How many suns do you see in the sky?",
+     "say": "Eine Sonne!"
     }
    ]
   },

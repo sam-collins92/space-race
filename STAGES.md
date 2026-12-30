@@ -80,4 +80,56 @@ Build **one stage per session,** in order. Each stage must leave the game **work
 
 ---
 
-**After Stage 7:** 2 weeks of testing with the player, then a review against the success signals: does he play voluntarily, is Box 1 piling up, and how much hint-tapping is there?
+---
+
+# Upgrade round 1 (Stages 8–12)
+
+Built after user testing of version 1. The same rules apply as for Stages 1–7. **Every stage must keep his existing progress** (words, stars, Sterntaler, unlocks), as required by `SPEC.md` section 17.
+
+## Stage 8 – Pack 2, hint cost and star map pages
+**Before this stage, the owner uploads:** `content/de/pack2.json` (new) and the updated `content/de/pack1.json` (only the 2 *eins* riddles gained a `say` field).
+**Build:** loading Pack 2 after Pack 1 (`SPEC.md` section 14); the per-riddle `say` answer; hint changes (section 11: hints for taught words he hasn't met, 3 free hints per race, then 1 Sterntaler each, never refused); the Sternbild pages, one per pack, with swipe and ◀ ▶ buttons (section 3); the Word packs row in the parent area; the save upgrade to version 2 (section 17), including the parts later stages need.
+**Done when:** the content, hint and save-upgrade self-checks pass.
+**Test on the iPad:**
+1. After updating, open the game. **Expected:** Sterntaler, stars and settings unchanged.
+2. Race. Tap 4 different hint words in one race. **Expected:** the first 3 are free (💡 tokens disappear one by one), and the 4th costs 1 Sterntaler.
+3. Answer *"Wie viele Nasen hast du?"* when it comes up. **Expected:** the iPad says *"Eine Nase!"*.
+4. Open the Sternbild and swipe left, then tap ◀. **Expected:** page 2 (Pack 2, ⭐ 0 / 88), then back to the unchanged page 1.
+5. Once Pack 1's words are introduced, new races bring in *Im Weltall* words.
+
+## Stage 9 – Ships
+**Before this stage, the owner uploads:** `art/rockets/rocket-7.png`, `rocket-8.png`, `rocket-9.png` (if ready; otherwise the code-drawn fallbacks appear).
+**Build:** `SPEC.md` section 21 (9 ships, 3 tiers, buying, earned unlocks with their celebration, selling, rival strength by tier) and the new Space Dock (section 3), with slots shown but empty, because modules come in Stage 10. **The report must ask the owner to confirm which drawing goes in which tier.**
+**Done when:** the ship and rival-strength self-checks pass.
+**Test on the iPad:**
+1. Open the Space Dock. **Expected:** 3 rows; the 3 Starter ships owned; the others locked, showing a price or a condition with progress.
+2. Buy an Advanced ship (if he has 400 Sterntaler), fly it, then switch back and sell it. **Expected:** half the price is returned; selling the ship he's flying isn't possible.
+3. **Expected:** Starter ships have no Sell button.
+
+## Stage 10 – Modules and energy
+**Build:** `SPEC.md` sections 22 and 23: the Modules section of the Shop, fitting and removing modules in the Space Dock slots, each module's effect, energy cells, recharging, and the Hangar reminder.
+**Done when:** the module and energy self-checks pass.
+**Test on the iPad:**
+1. Buy the Cargo bay and fit it. **Expected:** the orbit holds 4 items.
+2. Buy the Shield, fit it and race until a rival fires. **Expected:** the shot bounces off with "BUMM!" and no step is lost.
+3. Race 4 times with the Shield fitted. **Expected:** the Hangar shows "Shield: 1 race left. Recharge for 15?". Recharging costs 15 and refills it.
+4. Let it run empty. **Expected:** 🔋 shows, the shield does nothing, and the module stays fitted.
+
+## Stage 11 – Tracks
+**Before this stage, the owner uploads (optional):** `art/tracks/*.jpg` backgrounds.
+**Build:** `SPEC.md` section 24: the Track select screen after tapping Race, the 4 tracks with their twists, unlocks (earned and bought), backgrounds with the code-drawn fallback.
+**Done when:** the track self-checks pass.
+**Test on the iPad:**
+1. Tap Race. **Expected:** Track select with *Sternenstraße* preselected; "Los!" starts it.
+2. **Expected:** locked tracks show a condition with progress or a price; *Mondkrater* can be bought in the Shop.
+3. Race *Mondkrater*. **Expected:** 4 mystery boxes.
+4. **Art check:** each track's background, and that the riddle area stays calm.
+
+## Stage 12 – Balance and review
+**Build:** confirm that every number in Part F and section 8 is a named constant in one place. Then do a full review of `SPEC.md` against the game, and list any gaps in the report rather than hiding them.
+**Done when:** all self-checks pass and the review is reported.
+**Test on the iPad:** play a full day (3 races), then open the Sternenbank, Space Dock, Shop and Sternbild. **Expected:** everything matches the spec, nothing is cut off, and the halo is on all dark-outlined art.
+
+---
+
+**After Stage 7 and after Stage 12:** 2 weeks of testing with the player, then a review against the success signals: does he play voluntarily, is Box 1 piling up, and how much hint-tapping is there?

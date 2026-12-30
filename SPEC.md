@@ -41,15 +41,16 @@ Daily race cap reached: the Race button shows "Die Rakete lädt auf!" with the s
 | **PIN setup** | For the parent. Enter a 4-digit PIN twice. Warning text: "Write this PIN down. If you forget it, the only fix is to reinstall the game, which erases all progress." |
 | **Spiel beginnen** | Shown once, just before the Missionsbriefing: only a big "Spiel beginnen" (start game) button. Nothing is spoken. Its tap lets the iPad speak the briefing's first line as soon as it appears. |
 | **Missionsbriefing** | Shown once, before the first race. Mission control speaks 6 short German lines with English subtitles (from the content file), each with a matching picture (line 1, mission control, shows the app icon's rocket). Has a "Weiter ▶" (next) button. |
-| **Hangar (home)** | His rocket with its orbiting items, his Sterntaler balance, a large **Race** button, buttons for Sternenbank, Sternbild and Shop, and a **"Space Dock"** button (where he chooses his rocket). A small ⚙️ in a corner opens the parent area. |
-| **Space Dock** (choose your rocket) | All available rockets (his drawings first, then code-drawn ones) shown large as glowing line art. Tapping one makes it his rocket, with a short confirmation and a "ZISCH!". The choice is saved and can be changed at any time. |
+| **Hangar (home)** | His rocket with its orbiting items, his Sterntaler balance, a large **Race** button (opens Track select), buttons for Sternenbank, Sternbild and Shop, and a **"Space Dock"** button (where he chooses, buys, sells and upgrades ships). A small ⚙️ in a corner opens the parent area. A 🔋 reminder appears when a fitted module has 1 race of energy left (section 23). |
+| **Track select** | Opens after tapping Race. The 4 tracks (section 24) as large cards with their German names and a preview of their background. The last-used track is preselected, so one tap on **"Los!"** starts the race. Locked tracks are dimmed with a 🔒 and show what unlocks them, with progress (for example "Finish 10 races: 4/10") or their price. ◀ back to the Hangar. |
+| **Space Dock** (ships) | All 9 ships in 3 rows, one per tier (section 21), as glowing line art. **Owned ships:** tap to fly it (a short confirmation and a "ZISCH!"). **Locked ships:** dimmed, with a 🔒 and either their price with a "Buy" button or their unlock condition with progress. The ship he flies shows its **upgrade slots**; tapping a slot opens his module store to fit or remove a module, and each fitted active module shows its energy with a 🔋 "Recharge" button. Bought ships he isn't flying show "Sell" (section 21). |
 | **Race** | Top 40%: the race track (comic effects allowed). Bottom 60%: the calm riddle area (riddle text, 🔊 replay, 3 picture buttons, and a small "Quit race" button in the corner). |
 | **Quit race** | Asks "Quit this race?" with "Keep racing" and "Quit race". Quitting returns to the Hangar; the race can't be resumed, and it **doesn't count** towards the daily race limit. Answers already given still count for learning, and Sterntaler and items already won are kept. |
 | **Speaking step (Funkspruch)** | Appears as an overlay during the race (see section 12). |
 | **Results** | Finishing place (1st/2nd/3rd), Sterntaler earned, any new stars. A "Zurück zum Hangar" (back to the hangar) button. |
 | **Sternenbank** | A vault of glowing coins, the balance, and today's interest. Explains in English: "The bank pays you 10% each day you race!" |
-| **Sternbild** | A star map with one star per mastered word. Each theme is one original picture (Farben: a rainbow, Zahlen: a rocket, Körper: a waving astronaut, Natur: a shooting star, Tiere: a sitting cat) whose faint outline shows from the start; each mastered word lights its star, and the lines between lit stars light up, so the pictures fill in over time. Tapping a star shows the emoji and speaks the word with its article. Shows "⭐ 12 / 51". |
-| **Shop** | The 3 unlockable items, each with his drawing, its price and a "Buy" button. Bought items say "Unlocked ✓". |
+| **Sternbild** | **One page per word pack.** Page 1 is the existing Pack 1 star map, **unchanged**: each theme is one original picture (Farben: a rainbow, Zahlen: a rocket, Körper: a waving astronaut, Natur: a shooting star, Tiere: a sitting cat) whose faint outline shows from the start; each mastered word lights its star, and the lines between lit stars light up, so the pictures fill in over time. Page 2 does the same for Pack 2's 5 themes with new original pictures (Im Weltall: a ringed planet, Fahrzeuge: a car, Essen: an apple, Kleidung: a crown, Zuhause: a house). Tapping a star shows the emoji and speaks the word with its article. **Moving between pages:** swipe left or right, **and** ◀ ▶ buttons, with page dots (● ○). Each page shows its own count ("⭐ 34 / 51", "⭐ 0 / 88"); the Hangar shows the overall total. |
+| **Shop** | Three sections: **Items** (the 3 unlockable items, each with his drawing, its price and a "Buy" button; bought items say "Unlocked ✓"), **Modules** (the 6 modules of section 22, each with an icon, a one-line effect, its price and whether it needs energy) and **Tracks** (the track that is bought, section 24). Ships are bought in the Space Dock. |
 | **Parent area** | See section 18. |
 
 All buttons are icon plus text. There are no text-only buttons.
@@ -175,8 +176,9 @@ If a word has fewer riddles than the level asks for, use its highest available r
 ## 11. Tapping words (hints)
 
 - The riddle text is shown large. **Every word is tappable.**
-  - **A taught word** (one of the 51 words): the iPad speaks it.
-  - **A hint word** (from the content file's hint list, matched case-insensitively): the iPad speaks it, and a small bubble shows its English hint for 3 seconds.
+  - **A taught word he has already met:** the iPad speaks it.
+  - **A hint word** (from any installed pack's hint list, matched case-insensitively), **or a taught word he hasn't met yet** that is on a hint list: the iPad speaks it, and a small bubble shows its English hint for 3 seconds.
+  - **Hint cost:** hearing a word is always free. The English bubble costs: each race has **3 free hints**, shown as 3 small 💡 tokens beside the riddle; after that, each hint costs **1 Sterntaler.** Tapping a word whose hint he already saw in this race is free. **A hint is never refused:** at a balance of 0 it is shown for free.
   - **An animal sound** (*Wau wau, Muh…*): the iPad speaks it.
 - **English never appears anywhere else in the learning flow,** except the Missionsbriefing subtitles.
 
@@ -207,18 +209,20 @@ If a word has fewer riddles than the level asks for, use its highest available r
 
 ## 14. Content files
 
-- **`content/de/pack1.json`** is supplied (already reviewed). **Do not edit it.** Its structure:
+- **`content/de/pack1.json` and `content/de/pack2.json`** are supplied (already reviewed). **Do not edit them.** Pack 2 adds 88 words in 5 themes (blocks 3–7), introduced after Pack 1 in file order. Structure:
   ```
   { "pack": 1, "language": "de",
-    "words":   [ { "id", "word", "article", "emoji", "block", "theme", "spoken", "riddles": [ {"de","en"}, … ] } ],
+    "words":   [ { "id", "word", "article", "emoji", "block", "theme", "spoken", "riddles": [ {"de","en","say"?}, … ] } ],
     "hints":   { "<word as written, lower-case key>": "<English>" },
     "sounds":  [ {"de","en"} ],
     "briefing":[ {"de","en"} ] }
   ```
   - The `en` fields of riddles are for reviewers only and **must never be shown in the game.**
   - Word `id` is stable. Progress is stored by `id`, never by position.
+  - **`say` (optional, per riddle):** the spoken answer for that riddle, used instead of the word's `spoken`, for example "Eine Nase!" where *eins* must match the noun. Used after a tap on the answer and when a wrong answer reveals it.
+  - Pack 2's `sounds` and `briefing` lists are empty; Pack 1's are used.
 - **`content/ui-en.json`:** all English interface text (buttons, labels, messages). Write it from this spec.
-- **Future word packs (out of scope for building now):** extra `packN.json` files in the same format. Progress must be keyed so a new pack can be added without touching existing progress.
+- **Word packs are built into the game** (no downloading). Further packs are more `packN.json` files in the same format, loaded in number order, without touching existing progress.
 
 ## 15. Visual design
 
@@ -261,8 +265,9 @@ If a word has fewer riddles than the level asks for, use its highest available r
 
 ## 17. Saving progress
 
-- **Where:** `localStorage` under the key `spacerace.save`, as one JSON object with `"version": 1`.
-- **What:** PIN (stored as a hash, never as plain text), settings, chosen rocket, Missionsbriefing seen, Sterntaler balance, last interest date, shop unlocks, orbit items, races played today and their date, and per-word progress (`id → {box, due, mastered, timesWrong, lastWrong}`).
+- **Where:** `localStorage` under the key `spacerace.save`, as one JSON object, now `"version": 2`.
+- **Upgrading a version 1 save (must never lose progress):** keep everything (words, boxes, stars, Sterntaler, item unlocks, orbit items, settings, PIN). Give him the 3 Starter ships. If his chosen rocket is no longer owned, switch him to `rocket-1`. Start the new counters (wins, races finished) from any matching numbers the save already has, otherwise from 0. Keep a copy of the version 1 save under `spacerace.save.v1` before upgrading.
+- **What:** PIN (stored as a hash, never as plain text), settings, chosen rocket, owned ships, owned modules and which ship slot each is fitted to, each module's energy, owned tracks, last-used track, wins and races-finished counters, hints used in the current race, Missionsbriefing seen, Sterntaler balance, last interest date, shop unlocks, orbit items, races played today and their date, and per-word progress (`id → {box, due, mastered, timesWrong, lastWrong}`).
 - **When:** after every riddle answer and every purchase, so quitting mid-race loses at most the race in progress (an unfinished race is simply abandoned).
 - **If the save is missing or unreadable:** start fresh, and never crash. If it is unreadable, keep a copy under `spacerace.save.broken` before starting fresh, so data isn't silently destroyed.
 - The parent area states plainly: "Progress is stored only on this iPad. Deleting the game deletes progress."
@@ -277,7 +282,7 @@ If a word has fewer riddles than the level asks for, use its highest available r
 |---|---|
 | Races per day | 1 / 2 / 3 / 4 / 5 / Unlimited (default **3**) |
 | Speech speed | Slow (default) / Normal |
-| Word packs | Lists "Pack 1 – 51 words – installed". Download controls are **not built in version 1** |
+| Word packs | Lists "Pack 1 – 51 words – installed" and "Pack 2 – 88 words – installed". No download controls |
 | Progress report | Words mastered, words in each box, his **10 most-missed words** (emoji, word, times wrong), races played |
 | Change PIN | Choose a new 4-digit PIN (entered twice), with the same warning as PIN setup. Progress and settings are kept |
 | Reset progress | Erases all game progress (Sterntaler, unlocks, words, stars) but **keeps the PIN and settings.** Needs two confirmations: "Are you sure?", then type **RESET** |
@@ -286,7 +291,7 @@ If a word has fewer riddles than the level asks for, use its highest available r
 
 ## 19. Out of scope for version 1
 
-Don't build: cosmetics or rocket paint, word-pack downloading, other languages, a 3rd rival, shields or dodging, accounts, cloud backup or export, analytics, music, speech recognition or pronunciation grading, custom word editing, leaderboards, notifications, streaks, or any purchase with real money.
+Don't build: cosmetics or rocket paint, word-pack downloading, other languages, a 3rd rival, dodging or any reflex play, hint-free "reward" bonuses, generated pictures for words (emoji only, see section 25), accounts, cloud backup or export, analytics, music, speech recognition or pronunciation grading, custom word editing, leaderboards, notifications, streaks, or any purchase with real money.
 
 ## 20. Self-checks
 
@@ -298,4 +303,90 @@ Don't build: cosmetics or rocket paint, word-pack downloading, other languages, 
 - **Economy:** interest of 10% rounded down, the 50 cap, interest only once per day and only on race days, and no balance ever below 0.
 - **Catch-up rule** values of `p`.
 - **Rivals fire back:** never more than 1 shot per rival per race; at least 3 riddles between hits; no hit lands after riddle 10; a rival ahead of him never fires; a hit never takes him below 0; a correct answer on the same riddle still counts in full.
-- **Content file:** every word has 1–3 riddles; every riddle ends in "?"; every emoji is present; every id is unique.
+- **Content files:** every word has 1–3 riddles; every riddle ends in "?"; every emoji is present; every id is unique across all packs; no emoji is used twice across packs.
+- **Hints:** 3 free per race, then 1 each; a repeat tap on the same word in a race is free; never below 0 and never refused; an unmet taught word still shows its hint.
+- **Ships:** starters can't be sold; the ship he's flying can't be sold; selling returns 50% (rounded down) and moves fitted modules back to storage; a ship never has more modules than slots.
+- **Modules:** each module's effect (section 22); energy drops by 1 per finished race only while fitted; an empty module does nothing and is never removed; recharge sets 5.
+- **Rival strength** per tier, including the catch-up offsets.
+- **Tracks:** each twist (section 24); unlock conditions; earnings identical on every track.
+- **Save upgrade:** a version 1 save becomes version 2 with all words, stars, Sterntaler and unlocks unchanged.
+
+---
+
+# Part F – Upgrade round 1: ships, modules, tracks
+
+All numbers in this part are **starting values**, kept as named constants next to the economy values in section 8.
+
+## 21. Ships
+
+**9 ships in 3 tiers.** File names are `art/rockets/rocket-1.png` … `rocket-9.png`. Rockets 1–6 are the child's drawings. Rockets 7–9 are supplied line art (shuttle-inspired, racer, jet-inspired) and get the same glowing line-art treatment. Any missing file falls back to a code-drawn rocket, as in section 15.
+
+| Tier | Ship | How he gets it | Upgrade slots |
+|---|---|---|---|
+| Starter | rocket-1 (his favourite), rocket-7 (shuttle-inspired), rocket-8 (racer) | **Free** from the start | 1 |
+| Advanced | rocket-2, rocket-3 | **Bought:** 400 each | 2 |
+| Advanced | rocket-4 | **Earned:** win 10 races | 2 |
+| Elite | rocket-9 (jet-inspired flagship) | **Bought:** 1,200 | 3 |
+| Elite | rocket-5 | **Earned:** master 50 words | 3 |
+| Elite | rocket-6 | **Earned:** master 100 words | 3 |
+
+- **Which drawing sits in which tier** is the owner's choice. The table is the default; the Stage 9 report must ask the owner to confirm or change it. Keep the assignment as one clearly named list in the code.
+- **Earned ships unlock automatically** when the condition is met, with a celebration on the Results screen: "Neues Schiff freigeschaltet!" with the subtitle "New ship unlocked!" and "ZISCH!".
+- **Selling:** only **bought** ships can be sold, for **50% of their price** (rounded down), after a confirmation ("Sell this ship for 200 Sterntaler?"). **Starter and earned ships can never be sold.** **The ship he's flying can't be sold.** He must switch first. Modules fitted to a sold ship go back to his module store. A sold ship can be bought again at full price.
+- **Rivals get stronger with his ship's tier,** so winning keeps depending on the German. The base `p` from section 4 becomes **0.70 (Starter), 0.75 (Advanced), 0.80 (Elite)**. The catch-up offsets stay relative to that base: if the rival is 2 or more steps ahead, −0.20; if it's 2 or more steps behind, +0.15.
+- Rivals still use 2 *other* ships (any of the 9, owned or not), as in section 15.
+
+## 22. Modules
+
+**6 permanent modules,** each bought **once** in the Shop and kept forever. A module is **fitted** into a slot of the ship he's flying (Space Dock) and can be moved between ships freely. A module works only while fitted to the ship he's racing.
+
+| Module | Type | Effect | Price |
+|---|---|---|---|
+| 📦 Cargo bay | Passive | Hold **4** items instead of 3 | 150 |
+| 🛡️ Shield | Active | Blocks the **first rival shot** each race (the shot bounces off, "BUMM!", no step lost) | 200 |
+| 🦾 Salvage claw | Active | Wreck salvage: the Fuel boost gives **+4** instead of +3, and a wrong salvage answer costs **0** steps instead of −1 | 200 |
+| 🔥 Turbo engine | Active | Every **3rd correct answer in a row** gives **+1 extra step** (on the 3rd, 6th, 9th, 12th of an unbroken streak), with "SUPER!" | 250 |
+| 📡 Lucky radar | Passive | A mystery box gives **2 items** with **25%** chance (the 2nd only if there's room; otherwise +5 Sterntaler as usual) | 250 |
+| 🔫 Laser cannon | Active | **Once per race,** a 🔫 button on the track: the rival **directly ahead** skips its next move (none ahead: the nearest rival) | 350 |
+
+## 23. Energy cells (running costs)
+
+- **Active modules** (Shield, Salvage claw, Turbo engine, Laser cannon) have an energy cell holding **5 races.** A new module starts full.
+- **Energy drops by 1 at the end of each finished race,** only while the module is fitted to the ship he raced. Quit races don't use energy.
+- **Empty cell:** the module switches off. It **never breaks and is never removed.** It shows 🔋 until recharged.
+- **Recharge:** **15 Sterntaler** fills the cell back to 5, from the 🔋 button in the Space Dock. The Hangar shows a reminder when a fitted module has **1 race left**: "Shield: 1 race left. Recharge for 15?" with a "Recharge" button.
+- **Passive modules** (Cargo bay, Lucky radar) never need energy.
+- **Racing itself never costs anything.**
+
+## 24. Tracks
+
+The track is picked on the **Track select** screen after tapping Race (section 3). Each track has its own German name, background and **one rule twist**. Twists only change how often existing things happen.
+
+| Track | Twist | Unlock |
+|---|---|---|
+| *Sternenstraße* (Star Road) | Standard rules (sections 4–7) | Open from the start |
+| *Asteroidengürtel* (Asteroid Belt) | The Wreck appears in **every** race | **Earned:** finish 10 races |
+| *Mondkrater* (Moon Crater) | **4 mystery boxes**, at riddles 3, 6, 9 and 12 | **Bought:** 300 (Shop) |
+| *Kometenschweif* (Comet Tail) | On riddles **10, 11 and 12**, the steps from a correct answer are **doubled** (boosters included) | **Earned:** master 30 words |
+
+- **Earnings are the same on every track.**
+- **Backgrounds:** `art/tracks/sternenstrasse.jpg`, `asteroidenguertel.jpg`, `mondkrater.jpg`, `kometenschweif.jpg` (landscape scenes, supplied by the owner). **If a file is missing,** use the current code-drawn changing scenery. The 3 lanes, rockets and effects are drawn on top as now, and the riddle area stays calm.
+- An earned track unlocks automatically, with "Neue Strecke freigeschaltet!" and the subtitle "New track unlocked!" on the Results screen.
+
+## 25. Pictures for words
+
+- **All words keep emoji** in this round.
+- **Rule for later rounds (don't build now):** if an emoji proves confusing, a whole **theme** may switch to supplied pictures, never single words, so a set of 3 choices always has one consistent style.
+
+## 26. Price overview
+
+| Thing | Price or condition |
+|---|---|
+| Hints | 3 free per race, then 1 each |
+| Item unlocks | Double boosters 150 · Rapid missile shooter 300 · Takeaway satellite 500 (unchanged) |
+| Modules | 150 · 200 · 200 · 250 · 250 · 350 (section 22) |
+| Recharge an active module | 15 (lasts 5 races) |
+| Advanced ships | 400 · 400 · earned (win 10 races) |
+| Elite ships | 1,200 · earned (master 50 words) · earned (master 100 words) |
+| Tracks | *Mondkrater* 300 · *Asteroidengürtel* earned (finish 10 races) · *Kometenschweif* earned (master 30 words) |
+| Selling a bought ship | 50% back |

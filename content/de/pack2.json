@@ -1,0 +1,2524 @@
+{
+ "pack": 2,
+ "language": "de",
+ "words": [
+  {
+   "id": "de-rakete",
+   "word": "Rakete",
+   "article": "die",
+   "emoji": "🚀",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "die Rakete",
+   "riddles": [
+    {
+     "de": "Wo ist die Rakete?",
+     "en": "Where is the rocket?"
+    },
+    {
+     "de": "Ich fliege ganz schnell ins Weltall. Unten an mir ist Feuer. Was bin ich?",
+     "en": "I fly very fast into space. There is fire at my bottom. What am I?"
+    },
+    {
+     "de": "Astronauten sitzen in mir. Vor dem Start zählt man: Drei, zwei, eins, los! Was bin ich?",
+     "en": "Astronauts sit inside me. Before take-off people count: three, two, one, go! What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-mond",
+   "word": "Mond",
+   "article": "der",
+   "emoji": "🌙",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "der Mond",
+   "riddles": [
+    {
+     "de": "Wo ist der Mond?",
+     "en": "Where is the moon?"
+    },
+    {
+     "de": "Ich leuchte nachts am Himmel. Manchmal bin ich rund, manchmal krumm wie eine Banane. Was bin ich?",
+     "en": "I shine in the sky at night. Sometimes I'm round, sometimes curved like a banana. What am I?"
+    },
+    {
+     "de": "Astronauten sind schon auf mir spazieren gegangen. Was bin ich?",
+     "en": "Astronauts have already walked on me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-stern",
+   "word": "Stern",
+   "article": "der",
+   "emoji": "⭐",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "der Stern",
+   "riddles": [
+    {
+     "de": "Wo ist der Stern?",
+     "en": "Where is the star?"
+    },
+    {
+     "de": "Nachts funkeln ganz viele von mir am Himmel. Was bin ich?",
+     "en": "At night lots of me twinkle in the sky. What am I?"
+    },
+    {
+     "de": "Wenn du mich malst, habe ich fünf Zacken. Was bin ich?",
+     "en": "When you draw me, I have five points. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-sonne",
+   "word": "Sonne",
+   "article": "die",
+   "emoji": "☀️",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "die Sonne",
+   "riddles": [
+    {
+     "de": "Wo ist die Sonne?",
+     "en": "Where is the sun?"
+    },
+    {
+     "de": "Ich bin heiß und gelb und scheine am Tag. Was bin ich?",
+     "en": "I am hot and yellow and shine in the day. What am I?"
+    },
+    {
+     "de": "Am Morgen gehe ich auf, am Abend gehe ich unter. Was bin ich?",
+     "en": "In the morning I rise, in the evening I set. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-erde",
+   "word": "Erde",
+   "article": "die",
+   "emoji": "🌍",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "die Erde",
+   "riddles": [
+    {
+     "de": "Wo ist die Erde?",
+     "en": "Where is the Earth?"
+    },
+    {
+     "de": "Wir alle wohnen auf mir. Was bin ich?",
+     "en": "We all live on me. What am I?"
+    },
+    {
+     "de": "Ich bin blau vom Meer und grün vom Land. Was bin ich?",
+     "en": "I am blue from the sea and green from the land. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-planet",
+   "word": "Planet",
+   "article": "der",
+   "emoji": "🪐",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "der Planet",
+   "riddles": [
+    {
+     "de": "Wo ist der Planet?",
+     "en": "Where is the planet?"
+    },
+    {
+     "de": "Ich habe einen großen Ring um meinen Bauch. Was bin ich?",
+     "en": "I have a big ring around my tummy. What am I?"
+    },
+    {
+     "de": "Ich drehe mich um die Sonne. Die Erde ist auch einer von uns. Was bin ich?",
+     "en": "I go round the sun. The Earth is one of us too. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-komet",
+   "word": "Komet",
+   "article": "der",
+   "emoji": "☄️",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "der Komet",
+   "riddles": [
+    {
+     "de": "Wo ist der Komet?",
+     "en": "Where is the comet?"
+    },
+    {
+     "de": "Ich bin aus Eis und Stein und habe einen langen Schweif. Was bin ich?",
+     "en": "I am made of ice and rock and have a long tail. What am I?"
+    },
+    {
+     "de": "Ich komme nur alle paar Jahre an der Erde vorbei und ziehe einen leuchtenden Schweif hinter mir her. Was bin ich?",
+     "en": "I only pass the Earth every few years, pulling a glowing tail behind me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-ufo",
+   "word": "Ufo",
+   "article": "das",
+   "emoji": "🛸",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "das Ufo",
+   "riddles": [
+    {
+     "de": "Wo ist das Ufo?",
+     "en": "Where is the UFO?"
+    },
+    {
+     "de": "Ich bin rund wie ein Teller und fliege. Was bin ich?",
+     "en": "I am round like a plate and I fly. What am I?"
+    },
+    {
+     "de": "Die Außerirdischen fliegen in mir zur Erde. Was bin ich?",
+     "en": "The aliens fly to Earth in me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-satellit",
+   "word": "Satellit",
+   "article": "der",
+   "emoji": "🛰️",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "der Satellit",
+   "riddles": [
+    {
+     "de": "Wo ist der Satellit?",
+     "en": "Where is the satellite?"
+    },
+    {
+     "de": "Ich fliege um die Erde und mache Bilder für den Wetterbericht. Was bin ich?",
+     "en": "I fly around the Earth and take pictures for the weather forecast. What am I?"
+    },
+    {
+     "de": "Ich kreise hoch über der Erde und helfe dem Auto, den Weg zu finden. Was bin ich?",
+     "en": "I circle high above the Earth and help the car find its way. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-teleskop",
+   "word": "Teleskop",
+   "article": "das",
+   "emoji": "🔭",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "das Teleskop",
+   "riddles": [
+    {
+     "de": "Wo ist das Teleskop?",
+     "en": "Where is the telescope?"
+    },
+    {
+     "de": "Durch mich siehst du die Sterne ganz groß. Was bin ich?",
+     "en": "Through me you see the stars very big. What am I?"
+    },
+    {
+     "de": "Ich bin ein langes Rohr. Wenn du durch mich schaust, ist der Mond ganz nah. Was bin ich?",
+     "en": "I am a long tube. When you look through me, the moon is very close. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-sternschnuppe",
+   "word": "Sternschnuppe",
+   "article": "die",
+   "emoji": "🌠",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "die Sternschnuppe",
+   "riddles": [
+    {
+     "de": "Wo ist die Sternschnuppe?",
+     "en": "Where is the shooting star?"
+    },
+    {
+     "de": "Wenn du mich siehst, darfst du dir etwas wünschen. Was bin ich?",
+     "en": "When you see me, you may make a wish. What am I?"
+    },
+    {
+     "de": "Ich falle ganz schnell vom Himmel und leuchte nur kurz. Was bin ich?",
+     "en": "I fall from the sky very fast and only shine for a moment. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-milchstrae",
+   "word": "Milchstraße",
+   "article": "die",
+   "emoji": "🌌",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "die Milchstraße",
+   "riddles": [
+    {
+     "de": "Wo ist die Milchstraße?",
+     "en": "Where is the Milky Way?"
+    },
+    {
+     "de": "Ich bin ein langes, helles Band aus ganz vielen Sternen. Was bin ich?",
+     "en": "I am a long, bright band of lots and lots of stars. What am I?"
+    },
+    {
+     "de": "Ich heiße wie ein Getränk und eine Straße. Was bin ich?",
+     "en": "My name is a drink and a street. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-astronaut",
+   "word": "Astronaut",
+   "article": "der",
+   "emoji": "🧑‍🚀",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "der Astronaut",
+   "riddles": [
+    {
+     "de": "Wo ist der Astronaut?",
+     "en": "Where is the astronaut?"
+    },
+    {
+     "de": "Ich bin ein Mensch und fliege mit der Rakete ins Weltall. Wer bin ich?",
+     "en": "I am a person and I fly into space in the rocket. Who am I?"
+    },
+    {
+     "de": "Ich trage einen dicken weißen Anzug und einen Helm. Im Weltall schwebe ich. Wer bin ich?",
+     "en": "I wear a thick white suit and a helmet. In space I float. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-auerirdische",
+   "word": "Außerirdische",
+   "article": "der",
+   "emoji": "👽",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "der Außerirdische",
+   "riddles": [
+    {
+     "de": "Wo ist der Außerirdische?",
+     "en": "Where is the alien?"
+    },
+    {
+     "de": "Ich komme von einem anderen Planeten. Wer bin ich?",
+     "en": "I come from another planet. Who am I?"
+    },
+    {
+     "de": "Ich habe einen großen Kopf und riesige schwarze Augen. Ich fliege mit dem Ufo. Wer bin ich?",
+     "en": "I have a big head and huge black eyes. I fly in the UFO. Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-roboter",
+   "word": "Roboter",
+   "article": "der",
+   "emoji": "🤖",
+   "block": "3 Im Weltall",
+   "theme": "Im Weltall (in space)",
+   "spoken": "der Roboter",
+   "riddles": [
+    {
+     "de": "Wo ist der Roboter?",
+     "en": "Where is the robot?"
+    },
+    {
+     "de": "Ich bin aus Metall und mache, was du mir sagst. Wer bin ich?",
+     "en": "I am made of metal and do what you tell me. Who am I?"
+    },
+    {
+     "de": "Ich brauche keinen Schlaf, aber ich brauche Strom. Ich sage: Bip bip! Wer bin ich?",
+     "en": "I don't need sleep, but I need electricity. I say: Beep beep! Who am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-auto",
+   "word": "Auto",
+   "article": "das",
+   "emoji": "🚗",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "das Auto",
+   "riddles": [
+    {
+     "de": "Wo ist das Auto?",
+     "en": "Where is the car?"
+    },
+    {
+     "de": "Ich habe vier Räder und bringe dich mit Mama oder Papa zur Schule. Was bin ich?",
+     "en": "I have four wheels and take you to school with Mum or Dad. What am I?"
+    },
+    {
+     "de": "Ich brauche Benzin oder Strom und parke vor deinem Haus. Was bin ich?",
+     "en": "I need petrol or electricity and park outside your house. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-bus",
+   "word": "Bus",
+   "article": "der",
+   "emoji": "🚌",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "der Bus",
+   "riddles": [
+    {
+     "de": "Wo ist der Bus?",
+     "en": "Where is the bus?"
+    },
+    {
+     "de": "Ich bin lang und habe ganz viele Sitze. Ich halte an der Haltestelle. Was bin ich?",
+     "en": "I am long and have lots of seats. I stop at the bus stop. What am I?"
+    },
+    {
+     "de": "Ich fahre auf der Straße, und viele Leute fahren mit mir. Der Fahrer hält an jeder Haltestelle. Was bin ich?",
+     "en": "I drive on the road and lots of people ride with me. The driver stops at every stop. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-zug",
+   "word": "Zug",
+   "article": "der",
+   "emoji": "🚆",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "der Zug",
+   "riddles": [
+    {
+     "de": "Wo ist der Zug?",
+     "en": "Where is the train?"
+    },
+    {
+     "de": "Ich fahre auf Schienen und mache: Tschu-tschu! Was bin ich?",
+     "en": "I run on rails and go: Choo-choo! What am I?"
+    },
+    {
+     "de": "Ich habe viele Wagen hintereinander und halte am Bahnhof. Was bin ich?",
+     "en": "I have many carriages one behind the other and stop at the station. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-flugzeug",
+   "word": "Flugzeug",
+   "article": "das",
+   "emoji": "✈️",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "das Flugzeug",
+   "riddles": [
+    {
+     "de": "Wo ist das Flugzeug?",
+     "en": "Where is the aeroplane?"
+    },
+    {
+     "de": "Ich habe Flügel und fliege hoch über den Wolken. Was bin ich?",
+     "en": "I have wings and fly high above the clouds. What am I?"
+    },
+    {
+     "de": "Mit mir fliegst du in den Urlaub. Ich lande am Flughafen. Was bin ich?",
+     "en": "You fly on holiday with me. I land at the airport. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-schiff",
+   "word": "Schiff",
+   "article": "das",
+   "emoji": "🚢",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "das Schiff",
+   "riddles": [
+    {
+     "de": "Wo ist das Schiff?",
+     "en": "Where is the ship?"
+    },
+    {
+     "de": "Ich bin sehr groß und fahre über das Meer. Was bin ich?",
+     "en": "I am very big and sail across the sea. What am I?"
+    },
+    {
+     "de": "Ich habe einen Kapitän und einen großen Anker. Viele Leute machen auf mir Urlaub. Was bin ich?",
+     "en": "I have a captain and a big anchor. Lots of people go on holiday on me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-fahrrad",
+   "word": "Fahrrad",
+   "article": "das",
+   "emoji": "🚲",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "das Fahrrad",
+   "riddles": [
+    {
+     "de": "Wo ist das Fahrrad?",
+     "en": "Where is the bicycle?"
+    },
+    {
+     "de": "Ich habe zwei Räder, und du trittst in die Pedale. Was bin ich?",
+     "en": "I have two wheels, and you push the pedals. What am I?"
+    },
+    {
+     "de": "Ich habe eine Klingel: Kling, kling! Was bin ich?",
+     "en": "I have a bell: Ring, ring! What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-motorrad",
+   "word": "Motorrad",
+   "article": "das",
+   "emoji": "🏍️",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "das Motorrad",
+   "riddles": [
+    {
+     "de": "Wo ist das Motorrad?",
+     "en": "Where is the motorbike?"
+    },
+    {
+     "de": "Ich habe zwei Räder und einen lauten Motor. Was bin ich?",
+     "en": "I have two wheels and a loud engine. What am I?"
+    },
+    {
+     "de": "Wer auf mir fährt, trägt einen Helm. Ich mache: Brumm, brumm! Was bin ich?",
+     "en": "Whoever rides me wears a helmet. I go: Vroom, vroom! What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-hubschrauber",
+   "word": "Hubschrauber",
+   "article": "der",
+   "emoji": "🚁",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "der Hubschrauber",
+   "riddles": [
+    {
+     "de": "Wo ist der Hubschrauber?",
+     "en": "Where is the helicopter?"
+    },
+    {
+     "de": "Ich fliege, aber ich habe keine Flügel. Oben auf mir dreht sich ein großer Propeller. Was bin ich?",
+     "en": "I fly, but I have no wings. A big propeller spins on top of me. What am I?"
+    },
+    {
+     "de": "Ich kann in der Luft stehen bleiben und rette Leute in den Bergen. Was bin ich?",
+     "en": "I can stay still in the air and rescue people in the mountains. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-boot",
+   "word": "Boot",
+   "article": "das",
+   "emoji": "⛵",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "das Boot",
+   "riddles": [
+    {
+     "de": "Wo ist das Boot?",
+     "en": "Where is the boat?"
+    },
+    {
+     "de": "Ich bin klein und schwimme auf dem See. Mein Segel fängt den Wind. Was bin ich?",
+     "en": "I am small and float on the lake. My sail catches the wind. What am I?"
+    },
+    {
+     "de": "Du ruderst oder segelst mit mir. Was bin ich?",
+     "en": "You row or sail with me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-traktor",
+   "word": "Traktor",
+   "article": "der",
+   "emoji": "🚜",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "der Traktor",
+   "riddles": [
+    {
+     "de": "Wo ist der Traktor?",
+     "en": "Where is the tractor?"
+    },
+    {
+     "de": "Ich fahre auf dem Bauernhof über das Feld. Was bin ich?",
+     "en": "I drive across the field on the farm. What am I?"
+    },
+    {
+     "de": "Ich habe riesige Hinterräder und ziehe einen Anhänger mit Heu. Was bin ich?",
+     "en": "I have huge back wheels and pull a trailer full of hay. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-feuerwehrauto",
+   "word": "Feuerwehrauto",
+   "article": "das",
+   "emoji": "🚒",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "das Feuerwehrauto",
+   "riddles": [
+    {
+     "de": "Wo ist das Feuerwehrauto?",
+     "en": "Where is the fire engine?"
+    },
+    {
+     "de": "Ich bin rot und habe eine lange Leiter. Was bin ich?",
+     "en": "I am red and have a long ladder. What am I?"
+    },
+    {
+     "de": "Ich mache: Tatü tata! und fahre schnell zum Feuer. Was bin ich?",
+     "en": "I go: Nee-naw! and drive fast to the fire. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-krankenwagen",
+   "word": "Krankenwagen",
+   "article": "der",
+   "emoji": "🚑",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "der Krankenwagen",
+   "riddles": [
+    {
+     "de": "Wo ist der Krankenwagen?",
+     "en": "Where is the ambulance?"
+    },
+    {
+     "de": "Ich bringe kranke Leute ganz schnell ins Krankenhaus. Was bin ich?",
+     "en": "I take sick people to hospital very fast. What am I?"
+    },
+    {
+     "de": "Ich bin weiß mit roten Streifen und mache: Tatü tata! Was bin ich?",
+     "en": "I am white with red stripes and go: Nee-naw! What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-polizeiauto",
+   "word": "Polizeiauto",
+   "article": "das",
+   "emoji": "🚓",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "das Polizeiauto",
+   "riddles": [
+    {
+     "de": "Wo ist das Polizeiauto?",
+     "en": "Where is the police car?"
+    },
+    {
+     "de": "In mir sitzen Polizisten. Was bin ich?",
+     "en": "Police officers sit in me. What am I?"
+    },
+    {
+     "de": "Ich habe ein blaues Licht auf dem Dach und fange Diebe. Was bin ich?",
+     "en": "I have a blue light on the roof and catch thieves. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-lastwagen",
+   "word": "Lastwagen",
+   "article": "der",
+   "emoji": "🚚",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "der Lastwagen",
+   "riddles": [
+    {
+     "de": "Wo ist der Lastwagen?",
+     "en": "Where is the lorry?"
+    },
+    {
+     "de": "Ich bin groß und bringe ganz viele Sachen in die Geschäfte. Was bin ich?",
+     "en": "I am big and bring lots of things to the shops. What am I?"
+    },
+    {
+     "de": "Ich habe eine große Ladefläche und fahre auf der Autobahn. Was bin ich?",
+     "en": "I have a big loading area and drive on the motorway. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-roller",
+   "word": "Roller",
+   "article": "der",
+   "emoji": "🛴",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "der Roller",
+   "riddles": [
+    {
+     "de": "Wo ist der Roller?",
+     "en": "Where is the scooter?"
+    },
+    {
+     "de": "Ich habe zwei kleine Räder und einen Lenker. Du stehst auf mir. Was bin ich?",
+     "en": "I have two small wheels and handlebars. You stand on me. What am I?"
+    },
+    {
+     "de": "Ich habe keine Pedale und keinen Motor. Du stößt dich mit dem Fuß ab. Was bin ich?",
+     "en": "I have no pedals and no engine. You push off with your foot. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-u-bahn",
+   "word": "U-Bahn",
+   "article": "die",
+   "emoji": "🚇",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "die U-Bahn",
+   "riddles": [
+    {
+     "de": "Wo ist die U-Bahn?",
+     "en": "Where is the underground train?"
+    },
+    {
+     "de": "Ich bin ein Zug, aber ich fahre unter der Erde. Was bin ich?",
+     "en": "I am a train, but I run under the ground. What am I?"
+    },
+    {
+     "de": "Ich fahre durch dunkle Tunnel unter der Stadt. Was bin ich?",
+     "en": "I go through dark tunnels under the city. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-taxi",
+   "word": "Taxi",
+   "article": "das",
+   "emoji": "🚕",
+   "block": "4 Fahrzeuge",
+   "theme": "Fahrzeuge (vehicles)",
+   "spoken": "das Taxi",
+   "riddles": [
+    {
+     "de": "Wo ist das Taxi?",
+     "en": "Where is the taxi?"
+    },
+    {
+     "de": "Ich bin ein Auto, und du bezahlst den Fahrer. Was bin ich?",
+     "en": "I am a car, and you pay the driver. What am I?"
+    },
+    {
+     "de": "Ich bin oft gelb und habe ein Schild auf dem Dach. Was bin ich?",
+     "en": "I am often yellow and have a sign on my roof. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-apfel",
+   "word": "Apfel",
+   "article": "der",
+   "emoji": "🍎",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "der Apfel",
+   "riddles": [
+    {
+     "de": "Wo ist der Apfel?",
+     "en": "Where is the apple?"
+    },
+    {
+     "de": "Ich bin rot oder grün und wachse am Baum. Was bin ich?",
+     "en": "I am red or green and grow on a tree. What am I?"
+    },
+    {
+     "de": "Ich bin rund und knackig. Manchmal wohnt ein Wurm in mir. Was bin ich?",
+     "en": "I am round and crunchy. Sometimes a worm lives in me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-banane",
+   "word": "Banane",
+   "article": "die",
+   "emoji": "🍌",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Banane",
+   "riddles": [
+    {
+     "de": "Wo ist die Banane?",
+     "en": "Where is the banana?"
+    },
+    {
+     "de": "Ich bin gelb und krumm. Was bin ich?",
+     "en": "I am yellow and curved. What am I?"
+    },
+    {
+     "de": "Affen essen mich gern. Vorher musst du meine Schale abmachen. Was bin ich?",
+     "en": "Monkeys love eating me. First you have to peel off my skin. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-erdbeere",
+   "word": "Erdbeere",
+   "article": "die",
+   "emoji": "🍓",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Erdbeere",
+   "riddles": [
+    {
+     "de": "Wo ist die Erdbeere?",
+     "en": "Where is the strawberry?"
+    },
+    {
+     "de": "Ich bin rot und habe außen kleine Kerne. Was bin ich?",
+     "en": "I am red and have little seeds on the outside. What am I?"
+    },
+    {
+     "de": "Ich wachse im Sommer im Garten, und man isst mich mit Sahne. Was bin ich?",
+     "en": "I grow in the garden in summer, and people eat me with cream. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-karotte",
+   "word": "Karotte",
+   "article": "die",
+   "emoji": "🥕",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Karotte",
+   "riddles": [
+    {
+     "de": "Wo ist die Karotte?",
+     "en": "Where is the carrot?"
+    },
+    {
+     "de": "Ich bin orange und lang. Hasen essen mich gern. Was bin ich?",
+     "en": "I am orange and long. Rabbits love eating me. What am I?"
+    },
+    {
+     "de": "Ich wachse unter der Erde, oben habe ich grüne Blätter, und ich bin orange. Was bin ich?",
+     "en": "I grow under the ground, I have green leaves on top, and I am orange. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-brot",
+   "word": "Brot",
+   "article": "das",
+   "emoji": "🍞",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "das Brot",
+   "riddles": [
+    {
+     "de": "Wo ist das Brot?",
+     "en": "Where is the bread?"
+    },
+    {
+     "de": "Der Bäcker backt mich, und du isst mich mit Butter. Was bin ich?",
+     "en": "The baker bakes me, and you eat me with butter. What am I?"
+    },
+    {
+     "de": "Aus mir macht man Toast. Was bin ich?",
+     "en": "Toast is made from me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-kase",
+   "word": "Käse",
+   "article": "der",
+   "emoji": "🧀",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "der Käse",
+   "riddles": [
+    {
+     "de": "Wo ist der Käse?",
+     "en": "Where is the cheese?"
+    },
+    {
+     "de": "Ich bin gelb und habe manchmal Löcher. Was bin ich?",
+     "en": "I am yellow and sometimes have holes. What am I?"
+    },
+    {
+     "de": "Mäuse essen mich gern, und ich liege auf der Pizza. Was bin ich?",
+     "en": "Mice love eating me, and I sit on top of pizza. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-milch",
+   "word": "Milch",
+   "article": "die",
+   "emoji": "🥛",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Milch",
+   "riddles": [
+    {
+     "de": "Wo ist die Milch?",
+     "en": "Where is the milk?"
+    },
+    {
+     "de": "Ich bin weiß und komme von der Kuh. Was bin ich?",
+     "en": "I am white and come from the cow. What am I?"
+    },
+    {
+     "de": "Du trinkst mich zum Frühstück oder gießt mich über dein Müsli. Was bin ich?",
+     "en": "You drink me at breakfast or pour me over your cereal. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-ei",
+   "word": "Ei",
+   "article": "das",
+   "emoji": "🥚",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "das Ei",
+   "riddles": [
+    {
+     "de": "Wo ist das Ei?",
+     "en": "Where is the egg?"
+    },
+    {
+     "de": "Das Huhn legt mich. Was bin ich?",
+     "en": "The hen lays me. What am I?"
+    },
+    {
+     "de": "Innen bin ich gelb und weiß. Zu Ostern malst du mich bunt an. Was bin ich?",
+     "en": "Inside I am yellow and white. At Easter you paint me in bright colours. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-pizza",
+   "word": "Pizza",
+   "article": "die",
+   "emoji": "🍕",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Pizza",
+   "riddles": [
+    {
+     "de": "Wo ist die Pizza?",
+     "en": "Where is the pizza?"
+    },
+    {
+     "de": "Ich bin rund und flach, und oben sind Tomate und Käse. Was bin ich?",
+     "en": "I am round and flat, with tomato and cheese on top. What am I?"
+    },
+    {
+     "de": "Ich komme aus Italien, und man schneidet mich in Stücke. Was bin ich?",
+     "en": "I come from Italy, and people cut me into slices. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-eis",
+   "word": "Eis",
+   "article": "das",
+   "emoji": "🍦",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "das Eis",
+   "riddles": [
+    {
+     "de": "Wo ist das Eis?",
+     "en": "Where is the ice cream?"
+    },
+    {
+     "de": "Ich bin kalt und süß und schmelze in der Sonne. Was bin ich?",
+     "en": "I am cold and sweet and melt in the sun. What am I?"
+    },
+    {
+     "de": "Im Sommer isst du mich aus einer Waffel. Was bin ich?",
+     "en": "In summer you eat me from a cone. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-kuchen",
+   "word": "Kuchen",
+   "article": "der",
+   "emoji": "🍰",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "der Kuchen",
+   "riddles": [
+    {
+     "de": "Wo ist der Kuchen?",
+     "en": "Where is the cake?"
+    },
+    {
+     "de": "Am Geburtstag steckst du Kerzen auf mich. Was bin ich?",
+     "en": "On your birthday you put candles on me. What am I?"
+    },
+    {
+     "de": "Ich bin süß, und Oma backt mich am Sonntag. Was bin ich?",
+     "en": "I am sweet, and Grandma bakes me on Sunday. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-tomate",
+   "word": "Tomate",
+   "article": "die",
+   "emoji": "🍅",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Tomate",
+   "riddles": [
+    {
+     "de": "Wo ist die Tomate?",
+     "en": "Where is the tomato?"
+    },
+    {
+     "de": "Ich bin rot und rund, aber ich bin kein Apfel. Aus mir macht man Ketchup. Was bin ich?",
+     "en": "I am red and round, but I am not an apple. Ketchup is made from me. What am I?"
+    },
+    {
+     "de": "Ich wachse am Strauch, und aus mir macht man die Soße für die Nudeln. Was bin ich?",
+     "en": "I grow on a bush, and the sauce for pasta is made from me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-kartoffel",
+   "word": "Kartoffel",
+   "article": "die",
+   "emoji": "🥔",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Kartoffel",
+   "riddles": [
+    {
+     "de": "Wo ist die Kartoffel?",
+     "en": "Where is the potato?"
+    },
+    {
+     "de": "Aus mir macht man Pommes. Was bin ich?",
+     "en": "Chips (fries) are made from me. What am I?"
+    },
+    {
+     "de": "Ich wachse unter der Erde und bin braun. Man kann mich kochen oder braten. Was bin ich?",
+     "en": "I grow under the ground and I am brown. You can boil me or fry me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-suppe",
+   "word": "Suppe",
+   "article": "die",
+   "emoji": "🍲",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Suppe",
+   "riddles": [
+    {
+     "de": "Wo ist die Suppe?",
+     "en": "Where is the soup?"
+    },
+    {
+     "de": "Ich bin heiß, und du isst mich mit dem Löffel. Was bin ich?",
+     "en": "I am hot, and you eat me with a spoon. What am I?"
+    },
+    {
+     "de": "Wenn du krank bist, kocht Mama mich für dich. Was bin ich?",
+     "en": "When you are ill, Mum cooks me for you. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-honig",
+   "word": "Honig",
+   "article": "der",
+   "emoji": "🍯",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "der Honig",
+   "riddles": [
+    {
+     "de": "Wo ist der Honig?",
+     "en": "Where is the honey?"
+    },
+    {
+     "de": "Die Bienen machen mich. Was bin ich?",
+     "en": "The bees make me. What am I?"
+    },
+    {
+     "de": "Ich bin gelb und klebrig, und der Bär liebt mich. Was bin ich?",
+     "en": "I am yellow and sticky, and the bear loves me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-orange-frucht",
+   "word": "Orange",
+   "article": "die",
+   "emoji": "🍊",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Orange",
+   "riddles": [
+    {
+     "de": "Wo ist die Orange?",
+     "en": "Where is the orange?"
+    },
+    {
+     "de": "Ich bin eine Frucht und habe die gleiche Farbe wie mein Name. Was bin ich?",
+     "en": "I am a fruit and have the same colour as my name. What am I?"
+    },
+    {
+     "de": "Ich bin rund, und aus mir macht man Saft zum Frühstück. Was bin ich?",
+     "en": "I am round, and breakfast juice is made from me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-traube",
+   "word": "Traube",
+   "article": "die",
+   "emoji": "🍇",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Traube",
+   "riddles": [
+    {
+     "de": "Wo ist die Traube?",
+     "en": "Where is the grape?"
+    },
+    {
+     "de": "Viele von uns hängen zusammen. Wir sind grün oder lila. Was bin ich?",
+     "en": "Lots of us hang together. We are green or purple. What am I?"
+    },
+    {
+     "de": "Aus mir macht man Rosinen. Was bin ich?",
+     "en": "Raisins are made from me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-wassermelone",
+   "word": "Wassermelone",
+   "article": "die",
+   "emoji": "🍉",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Wassermelone",
+   "riddles": [
+    {
+     "de": "Wo ist die Wassermelone?",
+     "en": "Where is the watermelon?"
+    },
+    {
+     "de": "Ich bin außen grün und innen rot. Was bin ich?",
+     "en": "I am green outside and red inside. What am I?"
+    },
+    {
+     "de": "Ich bin groß und schwer, habe schwarze Kerne und ganz viel Saft. Was bin ich?",
+     "en": "I am big and heavy, have black seeds and lots of juice. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-schokolade",
+   "word": "Schokolade",
+   "article": "die",
+   "emoji": "🍫",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "die Schokolade",
+   "riddles": [
+    {
+     "de": "Wo ist die Schokolade?",
+     "en": "Where is the chocolate?"
+    },
+    {
+     "de": "Ich bin braun und süß und schmelze in deiner Hand. Was bin ich?",
+     "en": "I am brown and sweet and melt in your hand. What am I?"
+    },
+    {
+     "de": "Der Osterhase bringt mich, und ich bin süß und braun. Was bin ich?",
+     "en": "The Easter Bunny brings me, and I am sweet and brown. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-keks",
+   "word": "Keks",
+   "article": "der",
+   "emoji": "🍪",
+   "block": "5 Essen",
+   "theme": "Essen (food)",
+   "spoken": "der Keks",
+   "riddles": [
+    {
+     "de": "Wo ist der Keks?",
+     "en": "Where is the biscuit?"
+    },
+    {
+     "de": "Ich bin klein, rund und knusprig. Du tunkst mich in die Milch. Was bin ich?",
+     "en": "I am small, round and crunchy. You dunk me in milk. What am I?"
+    },
+    {
+     "de": "Ich komme süß aus dem Ofen. Zu Weihnachten backt man ganz viele von mir. Was bin ich?",
+     "en": "I come out of the oven sweet. At Christmas people bake lots of me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-hose",
+   "word": "Hose",
+   "article": "die",
+   "emoji": "👖",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "die Hose",
+   "riddles": [
+    {
+     "de": "Wo ist die Hose?",
+     "en": "Where is the trousers?"
+    },
+    {
+     "de": "Ich habe zwei Beine, aber ich kann nicht allein laufen. Was bin ich?",
+     "en": "I have two legs, but I can't walk on my own. What am I?"
+    },
+    {
+     "de": "Du ziehst mich über deine Beine an, und ich habe Taschen. Was bin ich?",
+     "en": "You pull me on over your legs, and I have pockets. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-t-shirt",
+   "word": "T-Shirt",
+   "article": "das",
+   "emoji": "👕",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "das T-Shirt",
+   "riddles": [
+    {
+     "de": "Wo ist das T-Shirt?",
+     "en": "Where is the T-shirt?"
+    },
+    {
+     "de": "Ich habe kurze Ärmel, und du trägst mich im Sommer. Was bin ich?",
+     "en": "I have short sleeves, and you wear me in summer. What am I?"
+    },
+    {
+     "de": "Oft ist ein Bild auf mir, und du ziehst mich über den Kopf. Was bin ich?",
+     "en": "Often there is a picture on me, and you pull me on over your head. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-kleid",
+   "word": "Kleid",
+   "article": "das",
+   "emoji": "👗",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "das Kleid",
+   "riddles": [
+    {
+     "de": "Wo ist das Kleid?",
+     "en": "Where is the dress?"
+    },
+    {
+     "de": "Prinzessinnen tragen mich gern. Was bin ich?",
+     "en": "Princesses love wearing me. What am I?"
+    },
+    {
+     "de": "Ich bin oben und unten aus einem Stück und habe einen langen Rock. Was bin ich?",
+     "en": "I am one piece, top and bottom, and have a long skirt. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-schuh",
+   "word": "Schuh",
+   "article": "der",
+   "emoji": "👟",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "der Schuh",
+   "riddles": [
+    {
+     "de": "Wo ist der Schuh?",
+     "en": "Where is the shoe?"
+    },
+    {
+     "de": "Du ziehst mich an die Füße und rennst beim Sport los. Was bin ich?",
+     "en": "You put me on your feet and run off in sport. What am I?"
+    },
+    {
+     "de": "Bevor du rausgehst, ziehst du mich an und bindest eine Schleife. Was bin ich?",
+     "en": "Before you go out, you put me on and tie a bow. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-socke",
+   "word": "Socke",
+   "article": "die",
+   "emoji": "🧦",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "die Socke",
+   "riddles": [
+    {
+     "de": "Wo ist die Socke?",
+     "en": "Where is the sock?"
+    },
+    {
+     "de": "Ich bin warm und weich und komme zuerst an den Fuß, dann der Schuh. Was bin ich?",
+     "en": "I am warm and soft and go on your foot first, then the shoe. What am I?"
+    },
+    {
+     "de": "Oft verschwindet einer von uns in der Waschmaschine! Was bin ich?",
+     "en": "One of us often disappears in the washing machine! What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-mutze",
+   "word": "Mütze",
+   "article": "die",
+   "emoji": "🧢",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "die Mütze",
+   "riddles": [
+    {
+     "de": "Wo ist die Mütze?",
+     "en": "Where is the cap?"
+    },
+    {
+     "de": "Ich sitze auf deinem Kopf und habe vorne einen Schirm. Was bin ich?",
+     "en": "I sit on your head and have a peak at the front. What am I?"
+    },
+    {
+     "de": "Baseballspieler tragen mich auf dem Kopf. Was bin ich?",
+     "en": "Baseball players wear me on their heads. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-hut",
+   "word": "Hut",
+   "article": "der",
+   "emoji": "🎩",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "der Hut",
+   "riddles": [
+    {
+     "de": "Wo ist der Hut?",
+     "en": "Where is the top hat?"
+    },
+    {
+     "de": "Ich bin hoch und schwarz, und der Zauberer zieht ein Kaninchen aus mir. Was bin ich?",
+     "en": "I am tall and black, and the magician pulls a rabbit out of me. What am I?"
+    },
+    {
+     "de": "Ich sitze auf dem Kopf und gehöre zu einem feinen Anzug. Was bin ich?",
+     "en": "I sit on your head and go with a smart suit. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-handschuh",
+   "word": "Handschuh",
+   "article": "der",
+   "emoji": "🧤",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "der Handschuh",
+   "riddles": [
+    {
+     "de": "Wo ist der Handschuh?",
+     "en": "Where is the glove?"
+    },
+    {
+     "de": "Ich halte im Winter deine Finger warm. Was bin ich?",
+     "en": "I keep your fingers warm in winter. What am I?"
+    },
+    {
+     "de": "Ich habe fünf Finger, aber ich bin keine Hand. Was bin ich?",
+     "en": "I have five fingers, but I am not a hand. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-schal",
+   "word": "Schal",
+   "article": "der",
+   "emoji": "🧣",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "der Schal",
+   "riddles": [
+    {
+     "de": "Wo ist der Schal?",
+     "en": "Where is the scarf?"
+    },
+    {
+     "de": "Ich bin lang und halte im Winter deinen Hals warm. Was bin ich?",
+     "en": "I am long and keep your neck warm in winter. What am I?"
+    },
+    {
+     "de": "Der Schneemann trägt mich um den Hals. Was bin ich?",
+     "en": "The snowman wears me around his neck. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-jacke",
+   "word": "Jacke",
+   "article": "die",
+   "emoji": "🧥",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "die Jacke",
+   "riddles": [
+    {
+     "de": "Wo ist die Jacke?",
+     "en": "Where is the jacket?"
+    },
+    {
+     "de": "Ich habe einen Reißverschluss, und du ziehst mich an, wenn es kalt ist. Was bin ich?",
+     "en": "I have a zip, and you put me on when it's cold. What am I?"
+    },
+    {
+     "de": "Ich habe lange Ärmel und Taschen, und du hängst mich an die Garderobe. Was bin ich?",
+     "en": "I have long sleeves and pockets, and you hang me on the coat hook. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-brille",
+   "word": "Brille",
+   "article": "die",
+   "emoji": "👓",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "die Brille",
+   "riddles": [
+    {
+     "de": "Wo ist die Brille?",
+     "en": "Where is the glasses?"
+    },
+    {
+     "de": "Ich sitze auf deiner Nase und helfe dir, besser zu sehen. Was bin ich?",
+     "en": "I sit on your nose and help you see better. What am I?"
+    },
+    {
+     "de": "Ich habe zwei Gläser und zwei Bügel hinter den Ohren. Was bin ich?",
+     "en": "I have two lenses and two arms behind your ears. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-stiefel",
+   "word": "Stiefel",
+   "article": "der",
+   "emoji": "🥾",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "der Stiefel",
+   "riddles": [
+    {
+     "de": "Wo ist der Stiefel?",
+     "en": "Where is the boot?"
+    },
+    {
+     "de": "Ich bin ein hoher Schuh, und mit mir wanderst du in den Bergen. Was bin ich?",
+     "en": "I am a high shoe, and you go hiking in the mountains with me. What am I?"
+    },
+    {
+     "de": "Ich gehe bis über deine Knöchel, damit du keine nassen Füße bekommst. Was bin ich?",
+     "en": "I go up over your ankles so your feet don't get wet. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-krone",
+   "word": "Krone",
+   "article": "die",
+   "emoji": "👑",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "die Krone",
+   "riddles": [
+    {
+     "de": "Wo ist die Krone?",
+     "en": "Where is the crown?"
+    },
+    {
+     "de": "Der König trägt mich auf dem Kopf. Was bin ich?",
+     "en": "The king wears me on his head. What am I?"
+    },
+    {
+     "de": "Ich bin aus Gold und habe Edelsteine. Was bin ich?",
+     "en": "I am made of gold and have jewels. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-rucksack",
+   "word": "Rucksack",
+   "article": "der",
+   "emoji": "🎒",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "der Rucksack",
+   "riddles": [
+    {
+     "de": "Wo ist der Rucksack?",
+     "en": "Where is the backpack?"
+    },
+    {
+     "de": "Du trägst mich auf dem Rücken zur Schule. Was bin ich?",
+     "en": "You carry me on your back to school. What am I?"
+    },
+    {
+     "de": "In mir sind deine Bücher und dein Pausenbrot. Was bin ich?",
+     "en": "Your books and your snack are inside me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-regenschirm",
+   "word": "Regenschirm",
+   "article": "der",
+   "emoji": "☂️",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "der Regenschirm",
+   "riddles": [
+    {
+     "de": "Wo ist der Regenschirm?",
+     "en": "Where is the umbrella?"
+    },
+    {
+     "de": "Wenn es regnet, machst du mich auf. Was bin ich?",
+     "en": "When it rains, you open me. What am I?"
+    },
+    {
+     "de": "Ich halte dich trocken, aber bei Wind klappe ich manchmal um. Was bin ich?",
+     "en": "I keep you dry, but in the wind I sometimes flip inside out. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-badeanzug",
+   "word": "Badeanzug",
+   "article": "der",
+   "emoji": "🩱",
+   "block": "6 Kleidung",
+   "theme": "Kleidung (clothes)",
+   "spoken": "der Badeanzug",
+   "riddles": [
+    {
+     "de": "Wo ist der Badeanzug?",
+     "en": "Where is the swimsuit?"
+    },
+    {
+     "de": "Du trägst mich im Schwimmbad. Was bin ich?",
+     "en": "You wear me at the swimming pool. What am I?"
+    },
+    {
+     "de": "Ich bin aus einem Stück und darf ganz nass werden. Was bin ich?",
+     "en": "I am one piece and I'm allowed to get very wet. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-haus",
+   "word": "Haus",
+   "article": "das",
+   "emoji": "🏠",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "das Haus",
+   "riddles": [
+    {
+     "de": "Wo ist das Haus?",
+     "en": "Where is the house?"
+    },
+    {
+     "de": "Ich habe ein Dach, Türen und Fenster, und du wohnst in mir. Was bin ich?",
+     "en": "I have a roof, doors and windows, and you live in me. What am I?"
+    },
+    {
+     "de": "Auf meinem Dach ist ein Schornstein, und der Weihnachtsmann klettert vielleicht hinein. Was bin ich?",
+     "en": "On my roof there is a chimney, and Father Christmas might climb in. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-tur",
+   "word": "Tür",
+   "article": "die",
+   "emoji": "🚪",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "die Tür",
+   "riddles": [
+    {
+     "de": "Wo ist die Tür?",
+     "en": "Where is the door?"
+    },
+    {
+     "de": "Du machst mich auf und zu, wenn du ins Zimmer gehst. Was bin ich?",
+     "en": "You open and close me when you go into the room. What am I?"
+    },
+    {
+     "de": "Ich habe eine Klinke, und manchmal klopft jemand an mich. Was bin ich?",
+     "en": "I have a handle, and sometimes someone knocks on me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-fenster",
+   "word": "Fenster",
+   "article": "das",
+   "emoji": "🪟",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "das Fenster",
+   "riddles": [
+    {
+     "de": "Wo ist das Fenster?",
+     "en": "Where is the window?"
+    },
+    {
+     "de": "Ich bin aus Glas, und du schaust durch mich nach draußen. Was bin ich?",
+     "en": "I am made of glass, and you look outside through me. What am I?"
+    },
+    {
+     "de": "Ich lasse das Licht ins Zimmer, und manchmal hängen Vorhänge vor mir. Was bin ich?",
+     "en": "I let light into the room, and sometimes curtains hang in front of me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-bett",
+   "word": "Bett",
+   "article": "das",
+   "emoji": "🛏️",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "das Bett",
+   "riddles": [
+    {
+     "de": "Wo ist das Bett?",
+     "en": "Where is the bed?"
+    },
+    {
+     "de": "Du schläfst jede Nacht in mir. Was bin ich?",
+     "en": "You sleep in me every night. What am I?"
+    },
+    {
+     "de": "Auf mir liegen ein Kissen und eine Decke. Was bin ich?",
+     "en": "A pillow and a duvet lie on me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-stuhl",
+   "word": "Stuhl",
+   "article": "der",
+   "emoji": "🪑",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "der Stuhl",
+   "riddles": [
+    {
+     "de": "Wo ist der Stuhl?",
+     "en": "Where is the chair?"
+    },
+    {
+     "de": "Ich habe vier Beine, aber ich kann nicht laufen. Du sitzt auf mir. Was bin ich?",
+     "en": "I have four legs, but I can't walk. You sit on me. What am I?"
+    },
+    {
+     "de": "Ich stehe am Tisch, und beim Essen sitzt du auf mir. Was bin ich?",
+     "en": "I stand at the table, and you sit on me when you eat. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-lampe",
+   "word": "Lampe",
+   "article": "die",
+   "emoji": "💡",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "die Lampe",
+   "riddles": [
+    {
+     "de": "Wo ist die Lampe?",
+     "en": "Where is the lamp?"
+    },
+    {
+     "de": "Ich brauche Strom und mache Licht. Was bin ich?",
+     "en": "I need electricity and make light. What am I?"
+    },
+    {
+     "de": "Du drückst den Schalter, und ich mache das Zimmer hell. Was bin ich?",
+     "en": "You press the switch, and I make the room bright. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-uhr",
+   "word": "Uhr",
+   "article": "die",
+   "emoji": "⏰",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "die Uhr",
+   "riddles": [
+    {
+     "de": "Wo ist die Uhr?",
+     "en": "Where is the clock?"
+    },
+    {
+     "de": "Ich sage dir, wie spät es ist. Was bin ich?",
+     "en": "I tell you what time it is. What am I?"
+    },
+    {
+     "de": "Ich mache: Tick, tack! Und morgens klingle ich dich wach. Was bin ich?",
+     "en": "I go: Tick, tock! And in the morning I ring to wake you up. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-sofa",
+   "word": "Sofa",
+   "article": "das",
+   "emoji": "🛋️",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "das Sofa",
+   "riddles": [
+    {
+     "de": "Wo ist das Sofa?",
+     "en": "Where is the sofa?"
+    },
+    {
+     "de": "Ich bin weich, und die ganze Familie sitzt auf mir vor dem Fernseher. Was bin ich?",
+     "en": "I am soft, and the whole family sits on me in front of the TV. What am I?"
+    },
+    {
+     "de": "Ich stehe im Wohnzimmer, und drei Leute passen auf mich. Was bin ich?",
+     "en": "I stand in the living room, and three people fit on me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-badewanne",
+   "word": "Badewanne",
+   "article": "die",
+   "emoji": "🛁",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "die Badewanne",
+   "riddles": [
+    {
+     "de": "Wo ist die Badewanne?",
+     "en": "Where is the bath?"
+    },
+    {
+     "de": "Ich bin voll mit Wasser und Schaum, und du badest in mir. Was bin ich?",
+     "en": "I am full of water and bubbles, and you have a bath in me. What am I?"
+    },
+    {
+     "de": "Die Gummiente schwimmt in mir. Was bin ich?",
+     "en": "The rubber duck swims in me. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-toilette",
+   "word": "Toilette",
+   "article": "die",
+   "emoji": "🚽",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "die Toilette",
+   "riddles": [
+    {
+     "de": "Wo ist die Toilette?",
+     "en": "Where is the toilet?"
+    },
+    {
+     "de": "Wenn du mal musst, gehst du zu mir. Was bin ich?",
+     "en": "When you need to go, you come to me. What am I?"
+    },
+    {
+     "de": "Ich habe einen Deckel, und danach drückst du auf die Spülung. Was bin ich?",
+     "en": "I have a lid, and afterwards you press the flush. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-schlussel",
+   "word": "Schlüssel",
+   "article": "der",
+   "emoji": "🔑",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "der Schlüssel",
+   "riddles": [
+    {
+     "de": "Wo ist der Schlüssel?",
+     "en": "Where is the key?"
+    },
+    {
+     "de": "Mit mir schließt du die Tür auf. Was bin ich?",
+     "en": "You unlock the door with me. What am I?"
+    },
+    {
+     "de": "Ich bin klein und aus Metall, und ohne mich kommst du nicht ins Haus. Was bin ich?",
+     "en": "I am small and made of metal, and without me you can't get into the house. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-telefon",
+   "word": "Telefon",
+   "article": "das",
+   "emoji": "📞",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "das Telefon",
+   "riddles": [
+    {
+     "de": "Wo ist das Telefon?",
+     "en": "Where is the telephone?"
+    },
+    {
+     "de": "Mit mir sprichst du mit Oma, auch wenn sie weit weg ist. Was bin ich?",
+     "en": "With me you talk to Grandma, even when she is far away. What am I?"
+    },
+    {
+     "de": "Ich klingle: Ring, ring! Hallo, wer ist da? Was bin ich?",
+     "en": "I ring: Ring, ring! Hello, who's there? What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-fernseher",
+   "word": "Fernseher",
+   "article": "der",
+   "emoji": "📺",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "der Fernseher",
+   "riddles": [
+    {
+     "de": "Wo ist der Fernseher?",
+     "en": "Where is the television?"
+    },
+    {
+     "de": "Auf mir siehst du Zeichentrickfilme. Was bin ich?",
+     "en": "You watch cartoons on me. What am I?"
+    },
+    {
+     "de": "Ich habe einen großen Bildschirm und eine Fernbedienung. Was bin ich?",
+     "en": "I have a big screen and a remote control. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-buch",
+   "word": "Buch",
+   "article": "das",
+   "emoji": "📖",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "das Buch",
+   "riddles": [
+    {
+     "de": "Wo ist das Buch?",
+     "en": "Where is the book?"
+    },
+    {
+     "de": "Ich habe viele Seiten mit Geschichten. Was bin ich?",
+     "en": "I have lots of pages with stories. What am I?"
+    },
+    {
+     "de": "Mama liest dir abends aus mir vor. Was bin ich?",
+     "en": "Mum reads to you from me in the evening. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-ball",
+   "word": "Ball",
+   "article": "der",
+   "emoji": "⚽",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "der Ball",
+   "riddles": [
+    {
+     "de": "Wo ist der Ball?",
+     "en": "Where is the ball?"
+    },
+    {
+     "de": "Ich bin rund, und du schießt mich ins Tor. Was bin ich?",
+     "en": "I am round, and you kick me into the goal. What am I?"
+    },
+    {
+     "de": "Ich springe und rolle, und beim Fußball brauchst du mich. Was bin ich?",
+     "en": "I bounce and roll, and you need me for football. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-teddy",
+   "word": "Teddy",
+   "article": "der",
+   "emoji": "🧸",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "der Teddy",
+   "riddles": [
+    {
+     "de": "Wo ist der Teddy?",
+     "en": "Where is the teddy?"
+    },
+    {
+     "de": "Ich bin weich und braun und schlafe mit dir im Bett. Was bin ich?",
+     "en": "I am soft and brown and sleep with you in bed. What am I?"
+    },
+    {
+     "de": "Ich bin ein Kuscheltier und sehe aus wie ein kleiner Bär. Was bin ich?",
+     "en": "I am a cuddly toy and look like a little bear. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-kerze",
+   "word": "Kerze",
+   "article": "die",
+   "emoji": "🕯️",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "die Kerze",
+   "riddles": [
+    {
+     "de": "Wo ist die Kerze?",
+     "en": "Where is the candle?"
+    },
+    {
+     "de": "Ich habe eine kleine Flamme und mache Licht. Was bin ich?",
+     "en": "I have a little flame and make light. What am I?"
+    },
+    {
+     "de": "Am Geburtstag pustest du mich aus. Was bin ich?",
+     "en": "On your birthday you blow me out. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-spiegel",
+   "word": "Spiegel",
+   "article": "der",
+   "emoji": "🪞",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "der Spiegel",
+   "riddles": [
+    {
+     "de": "Wo ist der Spiegel?",
+     "en": "Where is the mirror?"
+    },
+    {
+     "de": "Wenn du in mich schaust, siehst du dich selbst. Was bin ich?",
+     "en": "When you look into me, you see yourself. What am I?"
+    },
+    {
+     "de": "Ich hänge im Badezimmer, und beim Zähneputzen schaust du in mich. Was bin ich?",
+     "en": "I hang in the bathroom, and you look into me when you brush your teeth. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-dusche",
+   "word": "Dusche",
+   "article": "die",
+   "emoji": "🚿",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "die Dusche",
+   "riddles": [
+    {
+     "de": "Wo ist die Dusche?",
+     "en": "Where is the shower?"
+    },
+    {
+     "de": "Du stehst unter mir, und das Wasser regnet auf dich. Was bin ich?",
+     "en": "You stand under me, and the water rains down on you. What am I?"
+    },
+    {
+     "de": "Ich bin im Badezimmer, und Wasser kommt von oben aus mir. Was bin ich?",
+     "en": "I am in the bathroom, and water comes out of me from above. What am I?"
+    }
+   ]
+  },
+  {
+   "id": "de-geschenk",
+   "word": "Geschenk",
+   "article": "das",
+   "emoji": "🎁",
+   "block": "7 Zuhause",
+   "theme": "Zuhause (home)",
+   "spoken": "das Geschenk",
+   "riddles": [
+    {
+     "de": "Wo ist das Geschenk?",
+     "en": "Where is the present?"
+    },
+    {
+     "de": "Ich bin eingepackt und habe eine Schleife. Was bin ich?",
+     "en": "I am wrapped up and have a bow. What am I?"
+    },
+    {
+     "de": "Am Geburtstag und zu Weihnachten bekommst du mich. Was bin ich?",
+     "en": "You get me on your birthday and at Christmas. What am I?"
+    }
+   ]
+  }
+ ],
+ "hints": {
+  "ab": "off",
+  "abend": "evening",
+  "abends": "in the evening",
+  "aber": "but",
+  "abmachen": "take off",
+  "affen": "monkeys",
+  "alle": "all / every",
+  "allein": "alone",
+  "am": "at the / on the",
+  "an": "on / at",
+  "anderen": "other",
+  "anhänger": "trailer",
+  "anker": "anchor",
+  "anzug": "suit",
+  "astronauten": "astronauts",
+  "auch": "also / too",
+  "auf": "on / up",
+  "augen": "eyes",
+  "aus": "out of / made of",
+  "autobahn": "motorway",
+  "außen": "on the outside",
+  "außerirdischen": "aliens",
+  "backt": "bakes",
+  "badest": "have a bath",
+  "badezimmer": "bathroom",
+  "bahnhof": "station",
+  "band": "band / ribbon",
+  "baseballspieler": "baseball players",
+  "bauch": "tummy",
+  "bauernhof": "farm",
+  "bei": "in / with",
+  "beim": "at the / when",
+  "beine": "legs",
+  "bekommst": "get",
+  "benzin": "petrol",
+  "bergen": "mountains",
+  "besser": "better",
+  "bevor": "before",
+  "bezahlst": "pay",
+  "bienen": "bees",
+  "bild": "picture",
+  "bilder": "pictures",
+  "bildschirm": "screen",
+  "bin": "am",
+  "bindest": "tie",
+  "bip": "beep",
+  "bis": "up to / until",
+  "bist": "are",
+  "blaues": "blue",
+  "bleiben": "stay",
+  "blätter": "leaves",
+  "braten": "fry",
+  "brauche": "need",
+  "brauchst": "need",
+  "bringe": "bring / take",
+  "bringt": "brings",
+  "brumm": "vroom",
+  "bunt": "brightly coloured",
+  "butter": "butter",
+  "bäcker": "baker",
+  "bücher": "books",
+  "bügel": "arms (of glasses)",
+  "da": "there",
+  "dach": "roof",
+  "damit": "so that",
+  "danach": "afterwards",
+  "dann": "then",
+  "darf": "am allowed",
+  "darfst": "may",
+  "das": "the / that",
+  "decke": "duvet / blanket",
+  "deckel": "lid",
+  "dein": "your",
+  "deine": "your",
+  "deinem": "your",
+  "deinen": "your",
+  "deiner": "your",
+  "dem": "the",
+  "den": "the",
+  "der": "the",
+  "dich": "you",
+  "dicken": "thick",
+  "die": "the",
+  "diebe": "thieves",
+  "dir": "you / to you",
+  "draußen": "outside",
+  "drehe": "turn / go round",
+  "dreht": "turns / spins",
+  "drückst": "press",
+  "du": "you",
+  "dunkle": "dark",
+  "durch": "through",
+  "edelsteine": "jewels",
+  "ein": "a",
+  "eine": "a",
+  "einem": "a",
+  "einen": "a",
+  "einer": "a / one",
+  "eingepackt": "wrapped up",
+  "es": "it",
+  "essen": "eat / eating",
+  "etwas": "something",
+  "fahre": "drive / ride",
+  "fahren": "ride / drive",
+  "fahrer": "driver",
+  "falle": "fall",
+  "familie": "family",
+  "fange": "catch",
+  "farbe": "colour",
+  "feinen": "smart / fancy",
+  "feld": "field",
+  "fernbedienung": "remote control",
+  "feuer": "fire",
+  "finden": "find",
+  "finger": "fingers",
+  "flach": "flat",
+  "flamme": "flame",
+  "fliege": "fly",
+  "fliegen": "fly",
+  "fliegst": "fly",
+  "flughafen": "airport",
+  "frucht": "fruit",
+  "frühstück": "breakfast",
+  "funkeln": "twinkle",
+  "fußball": "football",
+  "fährt": "rides / drives",
+  "fängt": "catches",
+  "für": "for",
+  "füße": "feet",
+  "ganz": "very / quite",
+  "ganze": "whole",
+  "garderobe": "coat hook",
+  "garten": "garden",
+  "geburtstag": "birthday",
+  "gegangen": "gone / walked",
+  "gehe": "go",
+  "gehst": "go",
+  "gehöre": "belong",
+  "gern": "like to / love to",
+  "geschichten": "stories",
+  "geschäfte": "shops",
+  "getränk": "drink",
+  "gießt": "pour",
+  "glas": "glass",
+  "gleiche": "same",
+  "gläser": "lenses / glasses",
+  "gold": "gold",
+  "groß": "big / tall",
+  "große": "big",
+  "großen": "big",
+  "großer": "big",
+  "grüne": "green",
+  "gummiente": "rubber duck",
+  "habe": "have",
+  "hallo": "hello",
+  "hals": "neck",
+  "halte": "keep / stop",
+  "haltestelle": "bus stop",
+  "hasen": "rabbits",
+  "heiß": "hot",
+  "heiße": "am called",
+  "helfe": "help",
+  "hell": "bright",
+  "helles": "bright",
+  "helm": "helmet",
+  "her": "along / behind",
+  "heu": "hay",
+  "himmel": "sky",
+  "hinein": "in / inside",
+  "hinter": "behind",
+  "hintereinander": "one behind the other",
+  "hinterräder": "back wheels",
+  "hoch": "high / tall",
+  "hoher": "high",
+  "huhn": "hen",
+  "hält": "stops",
+  "hänge": "hang",
+  "hängen": "hang",
+  "hängst": "hang",
+  "ich": "I",
+  "im": "in the",
+  "in": "in / into",
+  "innen": "inside",
+  "ins": "into the",
+  "isst": "eat",
+  "ist": "is",
+  "italien": "Italy",
+  "jahre": "years",
+  "jede": "every",
+  "jeder": "every",
+  "jemand": "someone",
+  "kalt": "cold",
+  "kaninchen": "rabbit",
+  "kann": "can",
+  "kapitän": "captain",
+  "kein": "no / not a",
+  "keine": "no / not any",
+  "keinen": "no / not any",
+  "kerne": "seeds",
+  "kerzen": "candles",
+  "ketchup": "ketchup",
+  "kissen": "pillow",
+  "klappe": "flip / fold",
+  "klebrig": "sticky",
+  "klein": "small",
+  "kleine": "small",
+  "kleiner": "little",
+  "klettert": "climbs",
+  "kling": "ring (bell sound)",
+  "klingel": "bell",
+  "klingle": "ring",
+  "klinke": "door handle",
+  "klopft": "knocks",
+  "knackig": "crunchy",
+  "knusprig": "crunchy",
+  "knöchel": "ankles",
+  "kochen": "boil / cook",
+  "kocht": "cooks",
+  "komme": "come",
+  "kommst": "come / get",
+  "kommt": "comes",
+  "kopf": "head",
+  "krank": "ill",
+  "kranke": "sick",
+  "krankenhaus": "hospital",
+  "kreise": "circle",
+  "krumm": "curved",
+  "kurz": "short / briefly",
+  "kurze": "short",
+  "kuscheltier": "cuddly toy",
+  "könig": "king",
+  "ladefläche": "loading area",
+  "land": "land",
+  "lande": "land",
+  "lang": "long",
+  "lange": "long",
+  "langen": "long",
+  "langes": "long",
+  "lasse": "let",
+  "laufen": "walk / run",
+  "lauten": "loud",
+  "legt": "lays",
+  "leiter": "ladder",
+  "lenker": "handlebars",
+  "leuchte": "shine",
+  "leuchtenden": "glowing",
+  "leute": "people",
+  "licht": "light",
+  "liebt": "loves",
+  "liege": "lie",
+  "liegen": "lie",
+  "liest": "reads",
+  "lila": "purple",
+  "los": "go!",
+  "luft": "air",
+  "löcher": "holes",
+  "löffel": "spoon",
+  "mache": "make / go",
+  "machen": "make / go on",
+  "machst": "open (make)",
+  "macht": "makes",
+  "mal": "(just)",
+  "malst": "draw / paint",
+  "mama": "Mum",
+  "man": "people / you",
+  "manchmal": "sometimes",
+  "meer": "sea",
+  "mein": "my",
+  "meine": "my",
+  "meinem": "my",
+  "meinen": "my",
+  "mensch": "person",
+  "metall": "metal",
+  "mich": "me",
+  "mir": "me",
+  "mit": "with",
+  "morgen": "morning",
+  "morgens": "in the morning",
+  "motor": "engine",
+  "musst": "must / need to",
+  "mäuse": "mice",
+  "müsli": "cereal",
+  "nach": "to",
+  "nacht": "night",
+  "nachts": "at night",
+  "nah": "close",
+  "name": "name",
+  "nass": "wet",
+  "nassen": "wet",
+  "nicht": "not",
+  "nudeln": "pasta",
+  "nur": "only",
+  "oben": "on top / above",
+  "oder": "or",
+  "ofen": "oven",
+  "oft": "often",
+  "ohne": "without",
+  "ohren": "ears",
+  "oma": "Grandma",
+  "osterhase": "Easter Bunny",
+  "ostern": "Easter",
+  "paar": "few",
+  "papa": "Dad",
+  "parke": "park",
+  "passen": "fit",
+  "pausenbrot": "school snack",
+  "pedale": "pedals",
+  "planeten": "planet",
+  "polizisten": "police officers",
+  "pommes": "chips / fries",
+  "prinzessinnen": "princesses",
+  "propeller": "propeller",
+  "pustest": "blow",
+  "rausgehst": "go out",
+  "regnet": "rains",
+  "reißverschluss": "zip",
+  "rennst": "run",
+  "rette": "rescue",
+  "riesige": "huge",
+  "ring": "ring",
+  "rock": "skirt",
+  "rohr": "tube",
+  "rolle": "roll",
+  "rosinen": "raisins",
+  "roten": "red",
+  "ruderst": "row",
+  "rund": "round",
+  "räder": "wheels",
+  "rücken": "back",
+  "sachen": "things",
+  "saft": "juice",
+  "sage": "say",
+  "sagst": "say / tell",
+  "sahne": "cream",
+  "schale": "skin / peel",
+  "schalter": "switch",
+  "schaum": "bubbles",
+  "schaust": "look",
+  "scheine": "shine",
+  "schienen": "rails",
+  "schießt": "kick / shoot",
+  "schild": "sign",
+  "schirm": "peak (of a cap)",
+  "schlaf": "sleep",
+  "schlafe": "sleep",
+  "schleife": "bow",
+  "schließt": "unlock / lock",
+  "schläfst": "sleep",
+  "schmelze": "melt",
+  "schneemann": "snowman",
+  "schneidet": "cut",
+  "schnell": "fast",
+  "schon": "already",
+  "schornstein": "chimney",
+  "schule": "school",
+  "schwarze": "black",
+  "schwebe": "float",
+  "schweif": "tail",
+  "schwer": "heavy",
+  "schwimmbad": "swimming pool",
+  "schwimme": "float / swim",
+  "schwimmt": "swims",
+  "see": "lake",
+  "segel": "sail",
+  "segelst": "sail",
+  "sehe": "look",
+  "sehen": "see",
+  "sehr": "very",
+  "seiten": "pages",
+  "selbst": "yourself",
+  "sich": "itself",
+  "sie": "she / they",
+  "siehst": "see",
+  "sind": "are / have",
+  "sitze": "sit",
+  "sitzen": "sit",
+  "sitzt": "sit / sits",
+  "sommer": "summer",
+  "sonntag": "Sunday",
+  "soße": "sauce",
+  "spazieren": "for a walk",
+  "sport": "sport",
+  "sprichst": "talk",
+  "springe": "bounce",
+  "spät": "late",
+  "spülung": "flush",
+  "stadt": "city",
+  "start": "take-off",
+  "steckst": "put",
+  "stehe": "stand",
+  "stehen": "stand (still)",
+  "stehst": "stand",
+  "stein": "rock / stone",
+  "sterne": "stars",
+  "sternen": "stars",
+  "strauch": "bush",
+  "straße": "street / road",
+  "streifen": "stripes",
+  "strom": "electricity",
+  "stößt": "push",
+  "stück": "piece",
+  "stücke": "slices",
+  "süß": "sweet",
+  "tack": "tock",
+  "tag": "day",
+  "taschen": "pockets",
+  "tata": "(siren sound)",
+  "tatü": "(siren sound)",
+  "teller": "plate",
+  "tick": "tick",
+  "tisch": "table",
+  "toast": "toast",
+  "tor": "goal",
+  "trage": "wear",
+  "tragen": "wear",
+  "trinkst": "drink",
+  "trittst": "push (with your feet)",
+  "trocken": "dry",
+  "trägst": "wear / carry",
+  "trägt": "wears",
+  "tschu-tschu": "choo-choo",
+  "tunkst": "dunk",
+  "tunnel": "tunnels",
+  "türen": "doors",
+  "um": "around",
+  "und": "and",
+  "uns": "us",
+  "unten": "at the bottom / underneath",
+  "unter": "under",
+  "urlaub": "holiday",
+  "verschwindet": "disappears",
+  "viel": "a lot of",
+  "viele": "many / lots",
+  "vielen": "many",
+  "vielleicht": "maybe",
+  "voll": "full",
+  "vom": "from the",
+  "von": "of / from",
+  "vor": "in front of",
+  "vorbei": "past",
+  "vorher": "first / before",
+  "vorhänge": "curtains",
+  "vorne": "at the front",
+  "wach": "awake",
+  "wachse": "grow",
+  "waffel": "cone / wafer",
+  "wagen": "carriages",
+  "wanderst": "go hiking",
+  "warm": "warm",
+  "was": "what",
+  "waschmaschine": "washing machine",
+  "weg": "way / away",
+  "weich": "soft",
+  "weihnachten": "Christmas",
+  "weihnachtsmann": "Father Christmas",
+  "weit": "far",
+  "weißen": "white",
+  "weltall": "space",
+  "wenn": "when / if",
+  "wer": "who",
+  "werden": "get / become",
+  "wetterbericht": "weather forecast",
+  "wie": "like / how",
+  "wind": "wind",
+  "winter": "winter",
+  "wir": "we",
+  "wo": "where",
+  "wohnen": "live",
+  "wohnst": "live",
+  "wohnt": "lives",
+  "wohnzimmer": "living room",
+  "wolken": "clouds",
+  "wurm": "worm",
+  "wünschen": "wish (for)",
+  "zacken": "points",
+  "zauberer": "magician",
+  "zeichentrickfilme": "cartoons",
+  "ziehe": "pull",
+  "ziehst": "put on / pull",
+  "zieht": "pulls",
+  "zimmer": "room",
+  "zu": "closed / to",
+  "zuerst": "first",
+  "zum": "to the / for",
+  "zur": "to (the)",
+  "zusammen": "together",
+  "zählt": "counts",
+  "zähneputzen": "brushing your teeth",
+  "ärmel": "sleeves",
+  "über": "over / across"
+ },
+ "sounds": [],
+ "briefing": []
+}
