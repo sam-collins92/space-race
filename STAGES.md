@@ -117,11 +117,11 @@ Built after user testing of version 1. The same rules apply as for Stages 1–7.
 
 ## Stage 11 – Tracks
 **Before this stage, the owner uploads (optional):** `art/tracks/*.jpg` backgrounds.
-**Build:** `SPEC.md` section 24: the Track select screen after tapping Race, the 4 tracks with their twists, unlocks (earned and bought), backgrounds with the code-drawn fallback.
+**Build:** `SPEC.md` section 24: the Track select screen after tapping Race, the 4 tracks with their twists, unlocks (all earned), backgrounds with the code-drawn fallback.
 **Done when:** the track self-checks pass.
 **Test on the iPad:**
 1. Tap Race. **Expected:** Track select with *Sternenstraße* preselected; "Los!" starts it.
-2. **Expected:** locked tracks show a condition with progress or a price; *Mondkrater* can be bought in the Shop.
+2. **Expected:** locked tracks show a condition with progress; *Mondkrater* shows "Perfect races in a row: 0 / 3" and unlocks after 3 perfect races in a row (all 12 riddles right and 1st place).
 3. Race *Mondkrater*. **Expected:** 4 mystery boxes.
 4. **Art check:** each track's background, and that the riddle area stays calm.
 
