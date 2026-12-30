@@ -303,6 +303,8 @@ export const STAR = ink('0 0 100 100', W * 1.5, `
 
 // ---- Button icons (owner feedback): code-drawn in the same style as the coin, instead of emoji ----
 const icon = (body) => ink('0 0 100 100', W * 1.5, body, 'class="icon"');
+const bulb = (color) => icon(`${ht(`<path d="M50 6A32 32 0 0 0 32 64V74H68V64A32 32 0 0 0 50 6Z" fill="${color}"/>`)}
+  <rect x="34" y="74" width="32" height="20" rx="6" fill="#8A9BD0"/><path d="M40 36L50 46L60 36M50 46V72" fill="none" stroke-width="5"/>`);
 export const ICONS = {
   race: icon(`<g transform="rotate(45 50 50)">${ht(`<path d="M50 6C66 20 68 44 66 70H34C32 44 34 20 50 6Z" fill="#F4F6FF"/>`)}
     <circle cx="50" cy="38" r="9" fill="#2DE2E6"/><path d="M34 50L18 78L34 72ZM66 50L82 78L66 72Z" fill="#FF3EA5"/>
@@ -365,9 +367,9 @@ export const ICONS = {
   // Sternbild pages.
   prev: icon(`${ht(`<path d="M72 12V88L18 50Z" fill="#2DE2E6"/>`)}`),
   nextPage: icon(`${ht(`<path d="M28 12V88L82 50Z" fill="#2DE2E6"/>`)}`),
-  // A free hint: a light bulb.
-  hint: icon(`${ht(`<path d="M50 6A32 32 0 0 0 32 64V74H68V64A32 32 0 0 0 50 6Z" fill="#FFB000"/>`)}
-    <rect x="34" y="74" width="32" height="20" rx="6" fill="#8A9BD0"/><path d="M40 36L50 46L60 36M50 46V72" fill="none" stroke-width="5"/>`),
+  // Hints: a light bulb, amber while they are free and magenta once they cost Sterntaler.
+  hint: bulb('#FFB000'),
+  hintPaid: bulb('#FF3EA5'),
   del: icon(`${ht(`<path d="M6 50L32 18H94V82H32Z" fill="#2A3A70"/>`)}<path d="M50 36L76 64M76 36L50 64" fill="none" stroke="#FF3EA5" stroke-width="9"/>`),
 };
 
