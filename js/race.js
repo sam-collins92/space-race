@@ -57,7 +57,7 @@ export const TRACKS = {
   sternenstrasse: {},
   asteroidenguertel: { races: 10, wreckChance: 1 },
   mondkrater: { perfect: 3, boxAt: [2, 5, 8, 11] }, // riddles 3, 6, 9 and 12 (counted from 0)
-  kometenschweif: { mastered: 30, doubleFrom: 10 },
+  kometenschweif: { mastered: 30, doubleFrom: 11 },
 };
 export const DOUBLE = 2;
 
