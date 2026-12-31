@@ -1,6 +1,6 @@
 // SPEC §16: effects made with Web Audio, no sound files, never over German speech.
 let ctx;
-const audio = () => (ctx ??= new (window.AudioContext || window.webkitAudioContext)());
+export const audio = () => (ctx ??= new (window.AudioContext || window.webkitAudioContext)());
 
 const tone = (freq, at, dur, vol = 0.15, type = 'sine') => {
   const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
@@ -50,12 +50,14 @@ export function unlockAudio() {
 
 // His Funkspruch recording goes through the same audio engine, which, once unlocked by a tap,
 // may play later without a new one (a plain <audio> element after a 3-second recording may be blocked).
-export async function playBlob(blob) {
+// Plays only the last `keep` seconds: before that the microphone was still waking up. Returns the decoded recording.
+export async function playBlob({ blob, keep }) {
   try {
     await audio().resume();
     const src = ctx.createBufferSource();
     src.buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
     src.connect(ctx.destination);
-    await new Promise((r) => { src.onended = r; src.start(); });
+    await new Promise((r) => { src.onended = r; src.start(0, Math.max(0, src.buffer.duration - keep)); });
+    return src.buffer;
   } catch {} // a recording that won't play must never stop the race
 }

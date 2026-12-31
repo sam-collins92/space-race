@@ -770,28 +770,30 @@
     const caught = checkContent(broken).filter((r) => r.fails.length).length;
     check('Content checker catches broken data', caught === 4, caught + ' of 4 problems caught');
 
-    // ---- Recording (SPEC §12): the real js/mic.js with a pretend microphone that wakes up late, or never reports it ----
-    const pretendMic = async (wakes, name) => {
-      const log = { stopped: null }, real = window.MediaRecorder;
+    // ---- Recording (SPEC §12): the real js/mic.js with a pretend microphone. began / sound: ms until the recorder reports its
+    // start / until real sound arrives; null = never ----
+    const pretendMic = async (began, sound, name) => {
+      const log = {}, real = window.MediaRecorder, after = (ms) => new Promise((r) => { if (ms != null) setTimeout(r, ms); });
       window.MediaRecorder = class {
         state = 'inactive';
-        start() { this.state = 'recording'; if (wakes != null) setTimeout(() => { log.began = performance.now(); this.onstart?.(); }, wakes); }
+        start() { this.state = 'recording'; after(began).then(() => this.onstart()); }
         stop() { this.state = 'inactive'; log.stopped = performance.now(); this.ondataavailable({ data: new Blob(['x']) }); this.onstop(); }
       };
       Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => ({ getTracks: () => [] }) } });
       try {
         const { record } = await import('../js/mic.js?' + name);
-        log.blob = await record(300, () => { log.shown = performance.now(); });
+        log.rec = await record(300, () => { log.shown = performance.now(); }, async () => { await after(sound); log.sound = performance.now(); });
       } finally {
         delete navigator.mediaDevices;
         window.MediaRecorder = real;
       }
       return log;
     };
-    const late = await pretendMic(400, 'late'), silent = await pretendMic(null, 'silent');
-    check('Recording: the countdown starts only once the microphone really records, and he gets the full time',
-      late.blob && late.shown >= late.began && late.stopped - late.began >= 295, Math.round(late.stopped - late.began) + ' of 300 ms recorded');
-    check('Recording: a microphone that never reports its start can\'t block the race', !!silent.blob && silent.shown > 0);
+    const late = await pretendMic(0, 400, 'late'), silent = await pretendMic(null, null, 'silent');
+    check('Recording: the countdown waits for real sound, even if the iPad reports the start too early', late.rec && late.shown >= late.sound);
+    check('Recording: goes on a little after the countdown, and playback keeps a little from before it',
+      late.stopped - late.shown >= 795 && Math.abs(late.rec.keep - 1.1) < 1e-9, Math.round(late.stopped - late.shown) + ' ms for a 300 ms countdown');
+    check('Recording: a microphone that never gives a sign of life can\'t block the race', !!silent.rec && silent.shown > 0);
 
     const v = (name, lang) => ({ name, lang });
     check('Voice: prefers Enhanced de-DE', pickVoice([v('Anna', 'de-DE'), v('Anna (Enhanced)', 'de-DE')]).name === 'Anna (Enhanced)');
