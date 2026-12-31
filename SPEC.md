@@ -188,12 +188,12 @@ If a word has fewer riddles than the level asks for, use its highest available r
 **When:** at the **first appearance of every new word,** and for **1 review word per race** (a random word from Box 1–2, if one exists). It is **required**: there's no skip button.
 
 **Flow (overlay over the race):**
-1. Show the big emoji and the word with its article, for example "das Schaf". The iPad says it. **The microphone opens and warms up as soon as the overlay opens,** while the word is spoken.
-2. A big 🎙️ button reads "Say it!". It appears once the word has been spoken and the microphone is ready (after 3 seconds of warm-up at the latest). **Tapping it starts the recording and a visible countdown ring at once,** with no waiting or greyed-out button. The countdown lasts **3 seconds**; recording runs on for half a second after it, so the end of the word isn't cut off.
+1. Show the big emoji and the word with its article, for example "das Schaf". The iPad says it. **Straight after the word, the microphone opens and warms up** (not earlier: an open microphone changes the loudness of the iPad's voice).
+2. A big 🎙️ button reads "Say it!". It appears once the microphone is ready (after 3 seconds of warm-up at the latest). **Tapping it starts the recording and a visible countdown ring at once,** with no waiting or greyed-out button. The countdown lasts **3 seconds**; recording runs on for half a second after it, so the end of the word isn't cut off.
 3. Automatic **Compare:** the iPad says the word, then his recording plays back.
 4. Buttons: 🔁 "Hear both again" and ▶ "Weiter" (continue). **+1 Sterntaler** with "KLING!".
 
-- **The microphone closes when the overlay closes.** It records only from the tap to the end of the recording.
+- **The microphone closes as soon as the recording ends,** before the iPad speaks again. It records only from the tap on.
 - **The recording is kept in memory only.** It is discarded when the overlay closes and is never saved or sent.
 - **Microphone permission denied or unavailable:** steps 2–3 become "Say it out loud! 🗣️" plus a 🔊 replay button, with **no Sterntaler.** The game must never block or crash.
 - The iPad may ask for microphone permission again on each launch. That is expected and must not break anything.
