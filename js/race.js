@@ -6,6 +6,19 @@ export const RIVAL_AHEAD = -0.2; // rival 2+ steps ahead of him
 export const RIVAL_BEHIND = 0.15; // rival 2+ steps behind him
 export const CATCH_UP_GAP = 2;
 
+// Rivals fire back, orbit, mystery boxes and the Wreck (SPEC §4–7): starting values, to be tuned after testing.
+export const FIRE_CHANCE = 0.25; // a rival that may warn does so with this chance
+export const FIRE_GAP = 3; // riddles that must pass since the last hit before a new warning
+export const LAST_HIT = 10; // no hit lands after this riddle
+export const HIT_LOSS = 1; // steps he drops back when hit
+export const ORBIT_MAX = 3;
+export const BOX_AT = [3, 7, 11]; // riddles 4, 8 and 12 (counted from 0)
+export const CATCH_UP_ITEM = 0.7; // chance of a helpful item type in last or first place
+export const WRECK_CHANCE = 0.5;
+export const WRECK_AT = [1, 2, 4, 5, 6, 8, 9, 10]; // riddles 2, 3, 5, 6, 7, 9, 10, 11
+export const FUEL = 3; // steps of the Fuel boost
+export const WRECK_LOSS = 1; // steps lost by a wrong salvage answer
+
 // Economy (SPEC §8): starting values, to be tuned after testing.
 export const SPEAK_REWARD = 1; // Sterntaler per Funkspruch recording
 export const BOX_FULL_REWARD = 5; // Sterntaler from a mystery box when the orbit is full
@@ -39,13 +52,14 @@ export const SELL_BACK = 0.5; // of the price, for a bought ship
 
 // Tracks (SPEC §24): starting values, to be tuned after testing. The first track is open from the start.
 // races / perfect / mastered = earned at that number (perfect: perfect races in a row). The rest is the track's one twist: wreckChance and boxAt
-// replace the standard WRECK_CHANCE and BOX_AT below; from riddle doubleFrom on, correct answers move him twice as far.
+// replace the standard WRECK_CHANCE and BOX_AT above; from riddle doubleFrom on, the steps of a correct answer are multiplied by DOUBLE.
 export const TRACKS = {
   sternenstrasse: {},
   asteroidenguertel: { races: 10, wreckChance: 1 },
   mondkrater: { perfect: 3, boxAt: [2, 5, 8, 11] }, // riddles 3, 6, 9 and 12 (counted from 0)
   kometenschweif: { mastered: 30, doubleFrom: 10 },
 };
+export const DOUBLE = 2;
 
 // Modules and energy (SPEC §22–23): starting values, to be tuned after testing. active = needs energy.
 export const MODULES = {
@@ -58,7 +72,9 @@ export const MODULES = {
 };
 export const CARGO_MAX = 4; // items he can hold with the Cargo bay
 export const CLAW_FUEL = 4; // steps of the Fuel boost with the Salvage claw
-export const TURBO_EVERY = 3; // correct answers in a row for each extra step
+export const CLAW_LOSS = 0; // steps lost by a wrong salvage answer with it
+export const TURBO_EVERY = 3; // correct answers in a row for the extra steps
+export const TURBO_STEPS = 1;
 export const RADAR_CHANCE = 0.25; // of 2 items in a mystery box
 export const ENERGY_MAX = 5; // races per full cell
 export const RECHARGE_PRICE = 15;
@@ -224,7 +240,7 @@ export function rivalP(rival, me, base) {
 // 1, 2 or 3. Ties go to the player.
 export const place = (me, rivals) => 1 + rivals.filter((r) => r > me).length;
 
-// SPEC §3 daily cap. limit null = Unlimited (the parent setting arrives in Stage 7).
+// SPEC §3 daily cap. limit null = Unlimited.
 export function canRace(racesToday, limit, today) {
   return limit == null || racesToday.date !== today || racesToday.count < limit;
 }
@@ -238,17 +254,7 @@ export function pickRivals(mine, drawings, code) {
   return [...shuffle(drawings.filter((r) => r !== mine)), ...code.filter((r) => r !== mine)].slice(0, 2);
 }
 
-// ---- SPEC §4 "Rivals fire back", §5 items, §6 mystery boxes, §7 the Wreck: starting values, to be tuned after testing ----
-export const FIRE_CHANCE = 0.25; // a rival that may warn does so with this chance
-export const FIRE_GAP = 3; // riddles that must pass since the last hit before a new warning
-export const LAST_HIT = 10; // no hit lands after this riddle
-export const ORBIT_MAX = 3;
-export const BOX_AT = [3, 7, 11]; // riddles 4, 8 and 12 (counted from 0)
-export const CATCH_UP_ITEM = 0.7; // chance of a helpful item type in last or first place
-export const WRECK_CHANCE = 0.5;
-export const WRECK_AT = [1, 2, 4, 5, 6, 8, 9, 10]; // riddles 2, 3, 5, 6, 7, 9, 10, 11
-export const FUEL = 3;
-
+// ---- SPEC §4 "Rivals fire back", §5 items, §6 mystery boxes, §7 the Wreck ----
 export const BOOSTS = { 'rocket-booster': 1, 'triple-boosters': 3, 'double-boosters': 2 }; // correct answers that move +2
 export const BASE_ITEMS = ['rocket-booster', 'triple-boosters', 'asteroid', 'distraction-satellite'];
 export const SHOP_ITEMS = ['double-boosters', 'rapid-missile-shooter', 'takeaway-satellite'];
@@ -316,18 +322,18 @@ export function afterRiddle(race, correct, salvage = false) {
   const blocked = !!hit && race.mods.delete('shield'); // it only blocks the first shot of a race
   if (hit) {
     hit.warn = false;
-    if (!blocked) me.dist = Math.max(0, me.dist - 1);
+    if (!blocked) me.dist = Math.max(0, me.dist - HIT_LOSS);
     race.lastHit = race.n;
   }
   const pre = me.dist;
   const boosted = correct && me.boost > 0;
   const turbo = correct && race.mods.has('turbo') && race.streak % TURBO_EVERY === 0;
-  const moved = (correct + boosted + turbo) * (race.n >= race.doubleFrom ? 2 : 1);
+  const moved = (correct + boosted + turbo * TURBO_STEPS) * (race.n >= race.doubleFrom ? DOUBLE : 1);
   if (boosted) me.boost--;
   me.dist += moved;
   const claw = race.mods.has('claw');
   if (salvage && correct) me.dist += claw ? CLAW_FUEL : FUEL;
-  if (salvage && !correct && !claw) me.dist = Math.max(0, me.dist - 1);
+  if (salvage && !correct) me.dist = Math.max(0, me.dist - (claw ? CLAW_LOSS : WRECK_LOSS));
   for (const r of rivals) {
     if (r.skip) r.skip--;
     else if (Math.random() < rivalP(r.dist, me.dist, race.rivalP)) r.dist++;
