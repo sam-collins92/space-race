@@ -818,7 +818,7 @@
     check('Recording: the microphone is ready only once real sound arrives, and nothing is recorded before the tap', late.mic && late.ready >= 395 && late.early === undefined);
     check('Recording: the tap records at once, and a little past the countdown', late.rec instanceof Blob && late.atOnce < 50 && late.stopped - late.tap >= 795,
       Math.round(late.stopped - late.tap) + ' ms for a 300 ms countdown');
-    check('Recording: the microphone stays open until the overlay closes, then closes', late.openAfter && late.closed === 2);
+    check('Recording: the game closes the microphone itself, and no track is left open', late.openAfter && late.closed === 2);
     check('Recording: a microphone that never gives a sign of life can\'t block the race', !!silent.rec && silent.ready < 3500);
     check('Recording: a denied microphone gives no recording and isn\'t asked for again', denied.mic === null && denied.again === null && denied.asked === 1);
     check('Recording: a microphone the iPad closed meanwhile is tried again for the next word', asleep.rec === null && !!asleep.again && asleep.asked === 2);

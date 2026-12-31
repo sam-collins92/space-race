@@ -4,7 +4,7 @@ import { audio } from './sound.js';
 let off = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 const START_WAIT = 3000; // longest wait for the microphone to warm up, so it can never block the race
 const TAIL = 500; // ms recorded after the countdown, so the end of his word isn't clipped
-let stream = null; // open only while the Funkspruch overlay is
+let stream = null; // open only from after the spoken word to the end of the recording
 
 // Opening the microphone restarts the iPad's sound hardware: for a while a "running" recording holds only digital silence
 // (exact zeros, which a live microphone never gives). Resolves once sound has flowed without a break for a moment.
@@ -23,7 +23,7 @@ async function soundFlows(stream) {
   }
 }
 
-// Call when the overlay opens. Asks for the microphone (the iPad may show its permission prompt) and warms it up, so that his tap
+// Call before "Say it!" appears. Asks for the microphone (the iPad may show its permission prompt) and warms it up, so that his tap
 // can record at once. Resolves with { woke (ms the warm-up took) }, or null if the microphone is denied or unavailable:
 // the rest of this launch then goes straight to "Say it out loud!" instead of asking again.
 export async function openMic(flows = soundFlows) {
@@ -56,7 +56,7 @@ export async function record(ms) {
   }
 }
 
-// Call when the overlay closes. Also turns the iPad's microphone indicator off.
+// Call when the recording is done. Also turns the iPad's microphone indicator off.
 export function closeMic() {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;

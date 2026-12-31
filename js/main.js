@@ -985,9 +985,10 @@ async function funkspruch(word) {
   $('funk-replay').onclick = hear;
   for (const id of ['funk-mic', 'funk-ring', 'funk-aloud', 'funk-replay', 'funk-done', 'funk-test']) $(id).hidden = true;
   $('funk').hidden = false;
-  const opening = openMic(); // warms up while the word is spoken, so his tap records at once
   await hear();
-  const mic = await opening;
+  // Only now: an open microphone changes the loudness of the iPad's voice (heard in testing). Its warm-up is over before
+  // the button appears, so his tap records at once.
+  const mic = await openMic();
 
   let rec = null;
   if (mic) {
@@ -998,6 +999,8 @@ async function funkspruch(word) {
     countdown();
     rec = await record(3000);
     $('funk-ring').hidden = true;
+    closeMic(); // before the iPad speaks again
+    await wait(300); // gives the iPad a moment to switch its sound back
   }
   if (rec) {
     const both = async () => { await hear(); return playBlob(rec); };
@@ -1021,7 +1024,6 @@ async function funkspruch(word) {
   $('funk-done').hidden = false;
   await tapped($('funk-next'));
   $('funk-again').onclick = null; // drops the last reference, so the recording is discarded
-  closeMic();
   $('funk').hidden = true;
 }
 
