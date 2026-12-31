@@ -28,6 +28,8 @@ let ui, packs, words, drawings = [], backgrounds = [];
 const mine = () => shipLook(state.rocket, drawings, CODE_ROCKETS); // the picture of the ship he flies
 const say = (text) => speak(text, state.settings.speechRate);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Resolves once what was just put on screen has been drawn: the 2nd frame only starts after the 1st is done.
+const drawn = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 const tapped = (el) => new Promise((r) => { el.onclick = () => r(); });
 const show = (id) => { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; };
 
@@ -367,6 +369,7 @@ function askSell(id) {
 
 // SPEC §3 (owner request): quitting abandons the race for good; it doesn't count towards the daily limit.
 // Answers already given were saved as he went, so they still count for learning.
+const LOOK_FIRST = 500; // ms the new race is on screen before its first riddle is read
 let raceToken = null, pause = null;
 function askQuit() {
   let resume;
@@ -423,7 +426,10 @@ function trackScreen() {
     }
     return card;
   }));
-  $('go').onclick = () => race(picked);
+  $('go').onclick = () => {
+    unlockSpeech(); // the first riddle is read a moment later, and the iPad only allows speech that a tap has started
+    race(picked);
+  };
   show('tracks');
 }
 
@@ -533,7 +539,7 @@ async function race(track) {
     if (i + 1 === TRACKS[track].doubleFrom) banner(ui.tracks[track].use, ICONS.race);
     itemsAllowed(true);
     const wasMastered = state.words[word.id]?.mastered;
-    const correct = await go(askRiddle(word, riddle.de));
+    const correct = await go(askRiddle(word, riddle.de, i === 0 && go(drawn().then(() => wait(LOOK_FIRST)))));
     if (!wasMastered && state.words[word.id].mastered) newStars.push(word);
     itemsAllowed(false);
     const out = afterRiddle(run, correct, salvage);
@@ -982,11 +988,15 @@ async function funkspruch(word) {
 
   let rec = null;
   if (!micOff()) {
-    $('funk-mic').hidden = false;
+    $('funk-mic').hidden = $('funk-mic').disabled = false;
     await tapped($('funk-mic'));
     unlockAudio();
-    $('funk-mic').hidden = true;
-    rec = await record(3000, countdown);
+    $('funk-mic').disabled = true; // dimmed while the microphone wakes up, so he sees that his tap worked
+    rec = await record(3000, () => {
+      $('funk-mic').hidden = true;
+      countdown();
+    });
+    $('funk-mic').hidden = true; // also when the microphone was denied
     $('funk-ring').hidden = true;
   }
   if (rec) {
@@ -1031,10 +1041,17 @@ function comic(word, parent) {
 }
 
 // Resolves on the tap with whether it was right; the race then moves the rockets and speaks the answer.
-function askRiddle(word, text) {
+// ready: a promise to wait for before reading the riddle out, unless he has already heard or answered it by then.
+function askRiddle(word, text, ready) {
+  let unread = true;
+  const read = () => {
+    unread = false;
+    say(text);
+  };
   showRiddleText(text, word);
-  $('replay').onclick = () => say(text);
-  say(text);
+  $('replay').onclick = read;
+  if (ready) ready.then(() => unread && read());
+  else read();
 
   return new Promise((resolve) => {
     const box = $('choices');
@@ -1045,6 +1062,7 @@ function askRiddle(word, text) {
       b.textContent = w.emoji;
       b.onclick = () => {
         box.className = 'done';
+        unread = false;
         const correct = w === word;
         state.words[word.id] = answer(state.words[word.id], correct, isoDate());
         if (!correct) state.perfectRow = 0; // at once, so closing the game mid-race can't rescue the count
