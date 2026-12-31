@@ -50,14 +50,14 @@ export function unlockAudio() {
 
 // His Funkspruch recording goes through the same audio engine, which, once unlocked by a tap,
 // may play later without a new one (a plain <audio> element after a 3-second recording may be blocked).
-// Plays only the last `keep` seconds: before that the microphone was still waking up. Returns the decoded recording.
-export async function playBlob({ blob, keep }) {
+// Returns the decoded recording.
+export async function playBlob(blob) {
   try {
     await audio().resume();
     const src = ctx.createBufferSource();
     src.buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
     src.connect(ctx.destination);
-    await new Promise((r) => { src.onended = r; src.start(0, Math.max(0, src.buffer.duration - keep)); });
+    await new Promise((r) => { src.onended = r; src.start(); });
     return src.buffer;
   } catch {} // a recording that won't play must never stop the race
 }
