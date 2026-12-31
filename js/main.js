@@ -9,7 +9,7 @@ import { place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, 
 import { DEFS, CODE_ROCKETS, rocketSVG, SCENES, addFill, ITEM_IDS, addItemDrawing, itemSVG, BOLT, MYSTERY_BOX, WRECK, WARNING,
   COIN, VAULT, COUNTER, STAR, ICONS, medal, CONSTELLATIONS } from './art.js';
 import { sfx, unlockAudio, playBlob } from './sound.js';
-import { record, micOff } from './mic.js';
+import { openMic, record, closeMic } from './mic.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -428,6 +428,7 @@ function trackScreen() {
   }));
   $('go').onclick = () => {
     unlockSpeech(); // the first riddle is read a moment later, and the iPad only allows speech that a tap has started
+    unlockAudio(); // the same goes for the audio engine, which measures the microphone before he taps it
     race(picked);
   };
   show('tracks');
@@ -984,25 +985,24 @@ async function funkspruch(word) {
   $('funk-replay').onclick = hear;
   for (const id of ['funk-mic', 'funk-ring', 'funk-aloud', 'funk-replay', 'funk-done', 'funk-test']) $(id).hidden = true;
   $('funk').hidden = false;
+  const opening = openMic(); // warms up while the word is spoken, so his tap records at once
   await hear();
+  const mic = await opening;
 
   let rec = null;
-  if (!micOff()) {
-    $('funk-mic').hidden = $('funk-mic').disabled = false;
+  if (mic) {
+    $('funk-mic').hidden = false;
     await tapped($('funk-mic'));
     unlockAudio();
-    $('funk-mic').disabled = true; // dimmed while the microphone wakes up, so he sees that his tap worked
-    rec = await record(3000, () => {
-      $('funk-mic').hidden = true;
-      countdown();
-    });
-    $('funk-mic').hidden = true; // also when the microphone was denied
+    $('funk-mic').hidden = true;
+    countdown();
+    rec = await record(3000);
     $('funk-ring').hidden = true;
   }
   if (rec) {
     const both = async () => { await hear(); return playBlob(rec); };
     const sound = await both();
-    if (TEST && sound) micNote(rec, sound);
+    if (TEST && sound) micNote(mic, sound);
     state.balance += SPEAK_REWARD;
     save();
     comic('KLING!', $('funk'));
@@ -1021,13 +1021,14 @@ async function funkspruch(word) {
   $('funk-done').hidden = false;
   await tapped($('funk-next'));
   $('funk-again').onclick = null; // drops the last reference, so the recording is discarded
+  closeMic();
   $('funk').hidden = true;
 }
 
 // Test page only: what this iPad's microphone really did, because it can't be measured anywhere else.
-function micNote(rec, sound) {
+function micNote(mic, sound) {
   const wave = sound.getChannelData(0), loud = (v) => Math.abs(v) > 0.005, s = (n) => n.toFixed(1), at = (i) => s(i / sound.sampleRate);
-  $('funk-test').textContent = ui.micTest.replace('{woke}', s(rec.woke / 1000)).replace('{len}', s(sound.duration)).replace('{keep}', s(Math.min(rec.keep, sound.duration)))
+  $('funk-test').textContent = ui.micTest.replace('{woke}', s(mic.woke / 1000)).replace('{len}', s(sound.duration))
     .replace('{from}', at(wave.findIndex(loud))).replace('{to}', at(wave.findLastIndex(loud)));
   $('funk-test').hidden = false;
 }
