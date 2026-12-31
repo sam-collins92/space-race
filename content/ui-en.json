@@ -194,6 +194,7 @@
   "quitNote": "You can't come back to it, but you can start a new race.",
   "keepRacing": "Keep racing",
   "startGame": "Spiel beginnen",
+  "micTest": "Test: microphone ready after {woke} s. Recording {len} s long, last {keep} s played. Sound from {from} s to {to} s.",
   "testNote": "Test mode: pretend progress. Nothing is saved, and his real progress is not touched.",
   "parents": "Parents",
   "pinChoose": "Parents: choose a 4-digit PIN for the parent area.",

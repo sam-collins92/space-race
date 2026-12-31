@@ -982,7 +982,7 @@ async function funkspruch(word) {
   $('funk-noun').textContent = word.word;
   $('funk-emoji').textContent = word.emoji;
   $('funk-replay').onclick = hear;
-  for (const id of ['funk-mic', 'funk-ring', 'funk-aloud', 'funk-replay', 'funk-done']) $(id).hidden = true;
+  for (const id of ['funk-mic', 'funk-ring', 'funk-aloud', 'funk-replay', 'funk-done', 'funk-test']) $(id).hidden = true;
   $('funk').hidden = false;
   await hear();
 
@@ -1000,8 +1000,9 @@ async function funkspruch(word) {
     $('funk-ring').hidden = true;
   }
   if (rec) {
-    const both = async () => { await hear(); await playBlob(rec); };
-    await both();
+    const both = async () => { await hear(); return playBlob(rec); };
+    const sound = await both();
+    if (TEST && sound) micNote(rec, sound);
     state.balance += SPEAK_REWARD;
     save();
     comic('KLING!', $('funk'));
@@ -1021,6 +1022,14 @@ async function funkspruch(word) {
   await tapped($('funk-next'));
   $('funk-again').onclick = null; // drops the last reference, so the recording is discarded
   $('funk').hidden = true;
+}
+
+// Test page only: what this iPad's microphone really did, because it can't be measured anywhere else.
+function micNote(rec, sound) {
+  const wave = sound.getChannelData(0), loud = (v) => Math.abs(v) > 0.005, s = (n) => n.toFixed(1), at = (i) => s(i / sound.sampleRate);
+  $('funk-test').textContent = ui.micTest.replace('{woke}', s(rec.woke / 1000)).replace('{len}', s(sound.duration)).replace('{keep}', s(Math.min(rec.keep, sound.duration)))
+    .replace('{from}', at(wave.findIndex(loud))).replace('{to}', at(wave.findLastIndex(loud)));
+  $('funk-test').hidden = false;
 }
 
 function countdown() {
