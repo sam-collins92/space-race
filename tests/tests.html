@@ -24,7 +24,8 @@
     import { rivalP, place, canRace, countRace, pickRivals, SHIPS, TIERS, myShip, shipLook, shipGoal, buyShip, sellPrice, canSell, sellShip, earnShips, afterRiddle, useItem, boxItem, itemPool, wreckSlot, salvageWord,
       TRACKS, trackGoal, countPerfect, earnTracks, boxesOn, BOX_AT, WRECK_AT, ORBIT_MAX, trackLen, BOX_FULL_REWARD, BOOSTS, BASE_ITEMS, SHOP_ITEMS, LAST_HIT, FIRE_GAP,
       MODULES, ENERGY_MAX, RECHARGE_PRICE, FUEL, buyModule, fitModule, removeModule, inSlot, working, orbitMax, openBox, lowEnergy, useEnergy, needsCharge, recharge,
-      payRace, buy, interestOn, PRICES, INTEREST_CAP, useHint, hintCost, INTEREST_SHOWN, FREE_HINTS, HINT_PRICE } from '../js/race.js';
+      payRace, buy, interestOn, PRICES, INTEREST_CAP, useHint, hintCost, INTEREST_SHOWN, FREE_HINTS, HINT_PRICE,
+      INTEREST, CARGO_MAX, CLAW_FUEL, CLAW_LOSS, TURBO_EVERY, TURBO_STEPS, DOUBLE } from '../js/race.js';
 
     const results = [];
     const check = (name, ok, detail = '') => results.push({ name, ok, detail });
@@ -722,6 +723,15 @@
     check('UI text file loads', !!ui);
     check('Modules: every module has a name, an effect line and an icon', ALL.every((id) => ui?.modules[id]?.name && ui.modules[id].effect && ICONS[id]));
 
+    // The numbers live in js/race.js, but these texts repeat them: this fails if one is tuned without the other.
+    const says = (text, ...parts) => parts.every((p) => text.includes(p));
+    check('Texts: the numbers he reads match the numbers in the game', !!ui && says(ui.bankExplain, INTEREST * 100 + '%')
+      && says(ui.modules.cargo.effect, `${CARGO_MAX} items`, `of ${ORBIT_MAX}`) && says(ui.modules.claw.effect, `+${CLAW_FUEL} `, 'costs nothing') && CLAW_LOSS === 0
+      && says(ui.modules.turbo.effect, `${TURBO_EVERY}rd`, `+${TURBO_STEPS} `) && says(ui.modules.turbo.use, `+${TURBO_STEPS} `)
+      && says(ui.tracks.mondkrater.twist, `${boxesOn('mondkrater').length} mystery`, `of ${BOX_AT.length}`)
+      && says(ui.tracks.kometenschweif.twist, `last ${RACE_LEN - TRACKS.kometenschweif.doubleFrom + 1} `, 'double') && DOUBLE === 2
+      && says(ui.items['triple-boosters'].use, `Next ${BOOSTS['triple-boosters']} `) && says(ui.items['double-boosters'].use, `Next ${BOOSTS['double-boosters']} `));
+
     check('Tracks: every track has a name and a twist line', TR.every((id) => ui?.tracks[id]?.name && ui.tracks[id].twist));
 
     const sw = await fetch('../sw.js').then((r) => r.text());
@@ -766,9 +776,10 @@
     const broken = { words: [
       { id: 'a', emoji: '', riddles: [] },
       { id: 'a', emoji: '🐶', riddles: [{ de: 'Kein Fragezeichen' }] },
+      { id: 'b', emoji: '🐶', riddles: [{ de: 'Wer?' }] },
     ] };
     const caught = checkContent(broken).filter((r) => r.fails.length).length;
-    check('Content checker catches broken data', caught === 4, caught + ' of 4 problems caught');
+    check('Content checker catches broken data', caught === 5, caught + ' of 5 problems caught');
 
     // ---- Recording (SPEC §12): the real js/mic.js with a pretend microphone. began / sound: ms until the recorder reports its
     // start / until real sound arrives; null = never ----
