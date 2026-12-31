@@ -505,13 +505,13 @@
       const race = { ...newRace(0, 0, 0, ...mods), doubleFrom: TRACKS[track].doubleFrom }, [me, ...riv] = race.racers;
       return [...answers].map((c, i) => { if (i === itemAt) useItem('triple-boosters', me, riv); return afterRiddle(race, c === '1').moved; }).join('');
     };
-    check('Tracks: Kometenschweif doubles the steps of riddles 10, 11 and 12; no other track does',
-      lap('kometenschweif', '111111111111') === '111111111222' && others('kometenschweif').every((t) => lap(t, '111111111111') === '111111111111'));
+    check('Tracks: Kometenschweif doubles the steps of riddles 11 and 12; no other track does',
+      lap('kometenschweif', '111111111111') === '111111111122' && others('kometenschweif').every((t) => lap(t, '111111111111') === '111111111111'));
     check('Tracks: Kometenschweif doubles boosters and the Turbo engine too, and a wrong answer still moves 0',
-      lap('kometenschweif', '111111111111', [], 9) === '111111111444' && lap('kometenschweif', '111111111111', ['turbo']) === '112112112224' && lap('kometenschweif', '111111111010') === '111111111020');
+      lap('kometenschweif', '111111111111', [], 9) === '111111111244' && lap('kometenschweif', '111111111111', ['turbo']) === '112112112124' && lap('kometenschweif', '111111111101') === '111111111102');
     check('Tracks: Kometenschweif never doubles the Fuel boost or a wrong salvage', (() => {
-      const at10 = (ok) => { const race = { ...newRace(5), n: 9, doubleFrom: TRACKS.kometenschweif.doubleFrom }; afterRiddle(race, ok, true); return race.racers[0].dist; };
-      return at10(true) === 5 + 2 + 3 && at10(false) === 4;
+      const at11 = (ok) => { const race = { ...newRace(5), n: 10, doubleFrom: TRACKS.kometenschweif.doubleFrom }; afterRiddle(race, ok, true); return race.racers[0].dist; };
+      return at11(true) === 5 + 2 + 3 && at11(false) === 4;
     })());
     check('Tracks: Asteroidengürtel is earned at 10 finished races, Kometenschweif at 30 mastered words, once', (() => {
       const got = (more) => earnTracks(pilot(more)).join(), s = pilot({ racesPlayed: 12, words: masteredWords(30) });

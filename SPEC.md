@@ -370,7 +370,7 @@ The track is picked on the **Track select** screen after tapping Race (section 3
 | *Sternenstraße* (Star Road) | Standard rules (sections 4–7) | Open from the start |
 | *Asteroidengürtel* (Asteroid Belt) | The Wreck appears in **every** race | **Earned:** finish 10 races |
 | *Mondkrater* (Moon Crater) | **4 mystery boxes**, at riddles 3, 6, 9 and 12 | **Earned:** finish 3 perfect races in a row |
-| *Kometenschweif* (Comet Tail) | On riddles **10, 11 and 12**, the steps from a correct answer are **doubled** (boosters included) | **Earned:** master 30 words |
+| *Kometenschweif* (Comet Tail) | On riddles **11 and 12**, the steps from a correct answer are **doubled** (boosters included) | **Earned:** master 30 words |
 
 - **A perfect race** means all 12 riddles answered correctly **and** 1st place. The Wreck's salvage riddle counts as one of the 12. Races on different days count, as long as no other race is in between. A race that isn't perfect sets the count back to 0, and so does quitting a race.
 - **Earnings are the same on every track.**

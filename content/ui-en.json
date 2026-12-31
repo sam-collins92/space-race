@@ -95,7 +95,7 @@
     },
     "kometenschweif": {
       "name": "Kometenschweif",
-      "twist": "Your last 3 answers count double.",
+      "twist": "Your last 2 answers count double.",
       "use": "Comet tail! Answers count double now."
     }
   },
